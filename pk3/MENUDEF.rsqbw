@@ -27,6 +27,8 @@ OptionMenu "RSQBW_Options"
 	Option "Grab Ammo With", "rsqbw_grabbutton", "RSQBW_GrabWith"
 	// tip: Low = reach down to your hip for a magazine
 	Option "Magazine From", "rsqbw_pouch", "RSQBW_Pouch"
+	// tip: shells or revolver rounds you take per handful
+	Slider "Shells Per Handful", "rsqbw_shells", 1, 4, 1, 0
 	StaticText " "
 	StaticText "Combat", 1
 	Option "Recoil", "rsqbw_recoil", "OnOff"

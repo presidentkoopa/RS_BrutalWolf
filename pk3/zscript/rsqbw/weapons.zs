@@ -1,0 +1,367 @@
+// The Brutal Wolf VR guns. Every number for the attack (damage, spread, pellets, puff, fire time,
+// sound, casing) is Brutal Wolfenstein v0.2's own; the rig numbers are measured on the meshes
+// (gun frame: metres, x forward, y left, z up, origin at the grip).
+
+// ---------------- slot 2: pistols ----------------
+
+class RSQBW_Colt1911 : RSQBW_Gun
+{
+	Default { Weapon.SlotNumber 2; Weapon.SelectionOrder 1900; Inventory.PickupMessage "Picked up a Colt M1911 (SLOT 2)"; Tag "Colt M1911"; }
+	override void SetupRig()
+	{
+		RigAmmo('Colt1911', 'ThompsonMag', 'ColtAmmo', 'RQC1', 8);
+		RigMag((0.03, 0, 0.05), (0.384, 0, 0.923), 0.06, (-0.005, 0, -0.035), (0.007, 0, -0.061));
+		RigAction(A_CLOSED, (0.0, 0, 0.055), (-1, 0, 0), 0.04); rLockBack = true;
+		RigBullets("1911F1", 1, 1, -1, 30, '1911PUFF', 6, false, '45acpCasingSpawn');
+		RigSounds("1911R1", "1911R2", "1911R3", "1911R3", "1911R2");
+		rKick = 0.02;
+	}
+}
+
+class RSQBW_WaltherP38 : RSQBW_Gun
+{
+	Default { Weapon.SlotNumber 2; Weapon.SelectionOrder 1950; Inventory.PickupMessage "Picked up a Walther P38 (SLOT 2)"; Tag "Walther P38"; }
+	override void SetupRig()
+	{
+		RigAmmo('WaltherP38', '9mmMag', 'P38Ammo', 'RQP3', 8);
+		RigMag((0.015, 0.006, 0.05), (0.276, 0, 0.961), 0.06, (-0.016, 0.006, -0.06), (-0.002, 0.006, -0.093));
+		RigBullets("38FIRE", 1, 1, -1, 20, 'HITPUFF', 6, false, 'BW9MMCaseSpawn');
+		RigSounds("38R1", "38R2", "38R3", "38R3", "38R2");
+		rKick = 0.018;
+	}
+}
+
+class RSQBW_LugerP08 : RSQBW_Gun
+{
+	Default { Weapon.SlotNumber 2; Weapon.SelectionOrder 1920; Inventory.PickupMessage "Picked up a Luger P08 (SLOT 2)"; Tag "Luger P08"; }
+	override void SetupRig()
+	{
+		RigAmmo('LugerP08', '9mmMag', 'P08Ammo', 'RQLU', 8);
+		RigMag((0.035, 0, 0.055), (0.447, 0, 0.894), 0.06, (-0.012, 0, -0.035), (0.005, 0, -0.059));
+		RigAction(A_CLOSED, (-0.03, 0, 0.06), (-0.6, 0, 0.8), 0.03); rLockBack = true;
+		rExtra = X_CHAMBER;
+		RigBullets("LUGFIRE", 1, 1, -1, 20, 'HITPUFF', 6, false, 'BW9MMCaseSpawn');
+		RigSounds("LUGR1", "LUGR2", "LUGR3", "LUGR3", "LUGR2");
+		rKick = 0.018;
+	}
+}
+
+class RSQBW_Revolver : RSQBW_Gun
+{
+	Default { Weapon.SlotNumber 2; Weapon.SelectionOrder 1800; Inventory.PickupMessage "Picked up a .357 Revolver (SLOT 2)"; Tag ".357 Revolver"; }
+	override void SetupRig()
+	{
+		RigAmmo('BWRevolver', 'RevolverReserve', 'RevolverAmmo', 'RQRV', 6);
+		RigPort((0.044, 0, 0.039), (0.067, 0, 0.13), 0, true);
+		RigAction(A_BREAK, (0.069, 0, 0.039), (0, 1, 0), 0.035);	// the cylinder swings out to the left
+		RigBullets("REVF1", 2, 3, -1, 60, 'RevolverPUFF', 9, false, 'None');
+		RigSounds("REVR1", "REVR2", "REVR1", "REVR4", "REVR3");
+		rKick = 0.025;
+	}
+}
+
+// ---------------- slot 3: submachine guns, automatic rifles ----------------
+
+class RSQBW_MP40 : RSQBW_Gun
+{
+	Default { Weapon.SlotNumber 3; Weapon.SelectionOrder 700; Inventory.PickupSound "SMGPCK"; Inventory.PickupMessage "Picked up a Machine Pistole 1940(SLOT 3)"; Obituary "%o was shot down by %k's MP40."; Tag "Machine Pistole 1940"; }
+	override void SetupRig()
+	{
+		RigAmmo('MP40', '9mmMag', 'MPAmmo', 'RQMP', 32);
+		RigMag((0.3205, 0.002, 0.101), (0, 0, 1), 0.10, (0.3205, 0.002, -0.07), (0.3205, 0.002, -0.129));
+		RigAction(A_OPEN, (0.262, 0.036, 0.117), (-1, 0, 0), 0.085);
+		RigBullets("MP40F1", 3, 3, -1, 20, 'HITPUFF', 4, true, 'BW9MMCaseSpawn');
+		RigSounds("MP40R1", "MP40R2", "MP40R3", "MP40R3", "MP40R2");
+		rKick = 0.014;
+	}
+}
+
+class RSQBW_Thompson : RSQBW_Gun
+{
+	Default { Weapon.SlotNumber 3; Weapon.SelectionOrder 650; Inventory.PickupMessage "Picked up a Thompson M1A1 (SLOT 3)"; Tag "Thompson M1A1"; }
+	override void SetupRig()
+	{
+		RigAmmo('BWThompson', 'ThompsonMag', 'TommyAmmo', 'RQTH', 30);
+		RigMag((0.139, 0, 0.12), (0, 0, 1), 0.09, (0.139, 0, -0.06), (0.139, 0, -0.094));
+		RigBullets("THOMF1", 3, 3, -1, 30, '1911PUFF', 3, true, '45acpCasingSpawn');
+		RigSounds("THOMR1", "THOMR2", "THOMR3", "THOMR3", "THOMR2");
+		rKick = 0.014;
+	}
+}
+
+class RSQBW_PPSh41 : RSQBW_Gun
+{
+	Default { Weapon.SlotNumber 3; Weapon.SelectionOrder 640; Inventory.PickupMessage "Picked up a PPSh-41 (SLOT 3)"; Tag "PPSh-41"; }
+	override void SetupRig()
+	{
+		RigAmmo('BWPapasha', 'PPSHReserve', 'PPSHAmmo', 'RQPP', 71);
+		RigMag((0.182, 0.003, 0.055), (0, 0, 1), 0.06, (0.182, 0.003, -0.05), (0.182, 0.003, -0.092));
+		RigAction(A_OPEN, (0.225, 0, 0.054), (-1, 0, 0), 0.07);
+		RigBullets("PPSHF1", 4, 5, -1, 20, 'HITPUFF', 2, true, '45acpCasingSpawn');
+		RigSounds("PPSHR1", "PPSHR2", "PPSHR3", "PPSHR3", "PPSHR2");
+		rKick = 0.012;
+	}
+}
+
+class RSQBW_StG44 : RSQBW_Gun
+{
+	Default { Weapon.SlotNumber 3; Weapon.SelectionOrder 600; Inventory.PickupMessage "Picked up a StG 44 (SLOT 3)"; Tag "StG 44"; }
+	override void SetupRig()
+	{
+		RigAmmo('BWSTG44', 'STG44Reserve', 'STGAmmo', 'RQSG', 30);
+		RigMag((0.16, 0.002, 0.075), (-0.15, 0, 0.989), 0.06, (0.19, 0.002, -0.08), (0.191, 0.002, -0.194));
+		RigAction(A_CLOSED, (0.16, 0, 0.083), (-1, 0, 0), 0.08);
+		RigBullets("STG44F1", 2, 2, -1, 40, 'STG44Puff', 5, true, 'MauserCaseSpawn');
+		RigSounds("STG44R1", "STG44R2", "STG44R3", "STG44R3", "STG44R2");
+		rKick = 0.016;
+	}
+}
+
+class RSQBW_FG42 : RSQBW_Gun
+{
+	Default { Weapon.SlotNumber 3; Weapon.SelectionOrder 590; Inventory.PickupMessage "Picked up an FG 42 (SLOT 3)"; Tag "FG 42"; }
+	override void SetupRig()
+	{
+		RigAmmo('BWFG42', 'STG44Reserve', 'FG42Ammo', 'RQFG', 20);
+		RigMag((0.033, 0.0, 0.088), (0, -1, 0), 0.06, (0.033, 0.09, 0.088), (0.033, 0.057, 0.078));	// from the left side
+		RigAction(A_CLOSED, (0.188, -0.06, 0.06), (-1, 0, 0), 0.08);
+		RigBullets("FG42F1", 2, 2, -1, 40, 'STG44Puff', 3, true, 'MauserCaseSpawn');
+		RigSounds("FG42R1", "FG42R2", "FG42R3", "FG42R3", "FG42R2");
+		rKick = 0.016;
+	}
+}
+
+class RSQBW_BAR : RSQBW_Gun
+{
+	Default { Weapon.SlotNumber 3; Weapon.SelectionOrder 580; Inventory.PickupMessage "Picked up a Browning Automatic Rifle (SLOT 3)"; Tag "BAR"; }
+	override void SetupRig()
+	{
+		RigAmmo('BWBAR', '3006Reserve', 'barAmmo', 'RQBA', 20);
+		RigMag((0.163, 0, 0.055), (0, 0, 1), 0.07, (0.163, 0, -0.05), (0.163, 0, -0.079));
+		RigAction(A_OPEN, (0.13, -0.045, 0.074), (-1, 0, 0), 0.08);
+		RigBullets("BARF1", 5, 5, -1, 100, 'barpuff', 5, true, 'MauserCaseSpawn');
+		RigSounds("BARR1", "BARR2", "BARR3", "BARR4", "BARR2");
+		rKick = 0.02;
+	}
+}
+
+// ---------------- slot 4: shotguns ----------------
+
+class RSQBW_TrenchGun : RSQBW_Gun
+{
+	Default { Weapon.SlotNumber 4; Weapon.SelectionOrder 400; Inventory.PickupMessage "Picked up a Trench Gun (SLOT 4)"; Tag "Trench Gun"; }
+	override void SetupRig()
+	{
+		RigAmmo('BWTGUN', 'BWShells', 'TGUNAmmo', 'RQTR', 8);
+		RigPort((0.122, 0, 0.044), (0.122, 0, 0.044), 0, false);
+		RigAction(A_MANUAL, (0.25, 0, 0.09), (-1, 0, 0), 0.08);	// pump: back, then forward
+		RigBullets("THRGF1", 4, 2, 7, 25, 'ShotgunPuff', 12, false, 'ShotCaseSpawn'); rTracer = false;
+		RigSounds("THRGR1", "THRGR1", "THRGR2", "THRGR3", "THRGR1");
+		rKick = 0.03;
+	}
+}
+
+class RSQBW_Auto5 : RSQBW_Gun
+{
+	Default { Weapon.SlotNumber 4; Weapon.SelectionOrder 420; Inventory.PickupMessage "Picked up a Browning Auto-5 (SLOT 4)"; Tag "Browning Auto-5"; }
+	override void SetupRig()
+	{
+		RigAmmo('BWAuto5', 'BWShells', 'Auto5Ammo', 'RQA5', 5);
+		RigPort((0.163, 0, 0.039), (0.163, 0, 0.039), 0, false);
+		RigAction(A_CLOSED, (0.16, -0.035, 0.115), (-1, 0, 0), 0.07); rLockBack = true;
+		RigBullets("BR5F1", 5, 3, 10, 16, 'ShotgunPuff', 11, false, 'ShotCaseSpawn'); rTracer = false;
+		RigSounds("BR5R1", "BR5R1", "BR5R2", "BR5R2", "BR5R1");
+		rKick = 0.028;
+	}
+}
+
+class RSQBW_M30 : RSQBW_Gun
+{
+	Default { Weapon.SlotNumber 4; Weapon.SelectionOrder 380; Inventory.PickupMessage "Picked up an M30 Drilling (SLOT 4)"; Tag "M30 Drilling"; }
+	override void SetupRig()
+	{
+		RigAmmo('BWM30', 'BWShells', 'M30Ammo', 'RQM3', 2);
+		RigPort((0.12, 0, 0.104), (0.122, 0, 0.104), 0, true);
+		RigAction(A_BREAK, (0.3, 0, 0.1), (0, 0, -1), 0.0);
+		rHinge = (0.11, 0, 0.088);
+		rHingeRot = (0, 35, 0);	// the barrels drop on the hinge
+		RigBullets("M30F2", 10, 1, 9, 13, 'ShotgunPuff', 15, false, 'None'); rTracer = false;
+		RigSounds("M30R1", "M30R2", "M30R1", "M30R3", "M30R2");
+		rKick = 0.035;
+	}
+}
+
+class RSQBW_AA12 : RSQBW_Gun
+{
+	Default { Weapon.SlotNumber 4; Weapon.SelectionOrder 360; Inventory.PickupMessage "Picked up an AA-12 (SLOT 4)"; Tag "AA-12"; }
+	override void SetupRig()
+	{
+		RigAmmo('BWAA12', 'BWShells', 'AA12Ammo', 'RQAA', 20);
+		RigMag((0.11, 0, 0.075), (0, 0, 1), 0.07, (0.11, 0, -0.06), (0.11, 0, -0.123));
+		RigAction(A_CLOSED, (0.14, 0, 0.16), (-1, 0, 0), 0.07);
+		RigBullets("AA12F1", 4, 2, 10, 16, 'ShotgunPuff', 6, true, 'ShotCaseSpawn'); rTracer = false;
+		RigSounds("AA12R1", "AA12R2", "AA12R3", "AA12R3", "AA12R2");
+		rKick = 0.025;
+	}
+}
+
+// ---------------- slot 5: rifles ----------------
+
+class RSQBW_G43 : RSQBW_Gun
+{
+	Default { Weapon.SlotNumber 5; Weapon.SelectionOrder 500; Inventory.PickupMessage "Picked up a Gewehr 43 (SLOT 5)"; Tag "Gewehr 43"; }
+	override void SetupRig()
+	{
+		RigAmmo('BWG43', 'G43Reserve', 'G43Ammo', 'RQG4', 10);
+		RigMag((0.202, 0, 0.06), (0, 0, 1), 0.05, (0.202, 0, 0.0), (0.202, 0, -0.021));
+		RigBullets("G43F1", 3, 3, -1, 80, 'G43Puff', 10, false, 'MauserCaseSpawn');
+		RigSounds("G43R1", "G43R2", "G43R3", "G43R4", "G43R2");
+		rKick = 0.022;
+	}
+}
+
+class RSQBW_Garand : RSQBW_Gun
+{
+	Default { Weapon.SlotNumber 5; Weapon.SelectionOrder 520; Inventory.PickupMessage "Picked up an M1 Garand (SLOT 5)"; Tag "M1 Garand"; }
+	override void SetupRig()
+	{
+		RigAmmo('BWGarand', '3006Reserve', 'GarandAmmo', 'RQGA', 8);
+		RigMag((0.14, 0.008, 0.044), (0, 0, -1), 0.05, (0.14, 0.008, 0.09), (0.14, 0.008, 0.044));	// en-bloc clip, down from the top
+		rMagEjectEmpty = true;	// ping
+		RigBullets("GARF1", 3, 3, -1, 100, 'G43Puff', 8, false, 'MauserCaseSpawn');
+		RigSounds("GARF2", "GARR2", "GARR3", "GARR3", "GARR2");
+		rKick = 0.024;
+	}
+}
+
+class RSQBW_Kar98k : RSQBW_Gun
+{
+	Default { Weapon.SlotNumber 5; Weapon.SelectionOrder 540; Inventory.PickupMessage "Picked up a Karabiner 98k (SLOT 5)"; Tag "Karabiner 98k"; }
+	override void SetupRig()
+	{
+		RigAmmo('BWKar98', 'MauserClip', 'KarAmmo', 'RQKA', 5);
+		RigPort((0.13, 0, 0.085), (0.127, 0, 0.09), 5, true);	// a stripper clip into the open bolt
+		RigAction(A_MANUAL, (0.05, -0.045, 0.02), (-1, 0, 0), 0.08);
+		RigBullets("K98F1", 0, 0, -1, 100, 'K98Puff', 11, false, 'MauserCaseSpawn');
+		RigSounds("K98R1", "K98R2", "K98R1", "K98R2", "K98R2");
+		rKick = 0.03;
+	}
+}
+
+// ---------------- slot 6: machine guns ----------------
+
+class RSQBW_MG42 : RSQBW_Gun
+{
+	Default { Weapon.SlotNumber 6; Weapon.SelectionOrder 300; Inventory.PickupMessage "Picked up an MG 42 (SLOT 6)"; Tag "MG 42"; }
+	override void SetupRig()
+	{
+		RigAmmo('BWMG42', 'MG42Reserve', 'MG42Ammo', 'RQMG', 100);
+		RigMag((0.03, 0.09, 0.05), (0, 0, 1), 0.05, (0.03, 0.09, -0.05), (0.03, 0.09, -0.094));	// belt box
+		RigBullets("MG42F2", 6, 4, -1, 40, 'MG42Puff', 3, true, 'MG42CaseSpawn');
+		RigSounds("MG42R1", "MG42R2", "MG42R3", "MG42R3", "MG42R2");
+		rKick = 0.012;
+	}
+}
+
+class RSQBW_Gatling : RSQBW_Gun
+{
+	Default { Weapon.SlotNumber 6; Weapon.SelectionOrder 280; Inventory.PickupMessage "Picked up a Gatling Gun (SLOT 6)"; Tag "Gatling Gun"; }
+	override void SetupRig()
+	{
+		RigAmmo('BWGatling', 'MG42Reserve', 'None', 'RQGT', 0);
+		rFeed = F_DIRECT;
+		rExtra = X_SPIN;
+		rSpinPivot = (0.7, 0.09, -0.025);
+		RigBullets("GATF1", 8, 6, -1, 40, 'MG42Puff', 2, true, 'MG42CaseSpawn');
+		rKick = 0.008;
+	}
+}
+
+// ---------------- slot 7: launchers ----------------
+
+class RSQBW_Panzerfaust : RSQBW_Gun
+{
+	Default { Weapon.SlotNumber 7; Weapon.SelectionOrder 2500; Inventory.PickupMessage "Picked up a Panzerfaust (SLOT 7)"; Tag "Panzerfaust"; }
+	override void SetupRig()
+	{
+		RigAmmo('BWPANZERFAUST', 'FaustAmmo', 'None', 'RQPF', 1);
+		RigMag((0.161, 0.027, 0.06), (-1, 0, 0), 0.12, (0.7, 0.027, 0.06), (0.496, 0.027, -0.038));	// warhead, from the front
+		rMagConsume = true;
+		RigMissile("PANUP", 'PanzerFaustGrenade', 17, false);
+		RigSounds("PANUP", "PANUP", "PANUP", "PANUP", "PANUP");
+		rKick = 0.04;
+	}
+}
+
+class RSQBW_Panzerschreck : RSQBW_Gun
+{
+	Default { Weapon.SlotNumber 7; Weapon.SelectionOrder 2600; Inventory.PickupMessage "Picked up a Panzerschreck (SLOT 7)"; Tag "Panzerschreck"; }
+	override void SetupRig()
+	{
+		RigAmmo('Panzerschreck', 'PanzerReserve', 'PanzerAmmo', 'RQPS', 1);
+		RigMag((0.03, 0, 0.145), (1, 0, 0), 0.25, (-0.55, 0, 0.145), (-0.305, 0, 0.104));	// rocket, in at the back
+		rMagConsume = true;
+		RigMissile("", 'PanRocket', 27, false);
+		RigSounds("PANUP", "PANUP", "PANUP", "PANUP", "PANUP");
+		rKick = 0.04;
+	}
+}
+
+// ---------------- slot 8: special ----------------
+
+class RSQBW_Flammenwerfer : RSQBW_Gun
+{
+	Default { Weapon.SlotNumber 8; Weapon.SelectionOrder 2700; Inventory.PickupMessage "Picked up a Flammenwerfer (SLOT 8)"; Tag "Flammenwerfer"; }
+	override void SetupRig()
+	{
+		RigAmmo('BWFM', 'FlammenReserve', 'None', 'RQFL', 0);
+		rFeed = F_DIRECT;
+		RigMissile("FLAMEF1", 'FlamethrowerMissile', 4, true);
+		rKick = 0.004;
+	}
+}
+
+class RSQBW_Tesla : RSQBW_Gun
+{
+	Default { Weapon.SlotNumber 8; Weapon.SelectionOrder 2800; Inventory.PickupMessage "Picked up a Tesla Gewehr (SLOT 8)"; Tag "Tesla Gewehr"; }
+	override void SetupRig()
+	{
+		RigAmmo('BWTesla', 'EnergyReserve', 'TeslaAmmo', 'RQTE', 50);
+		RigMag((-0.186, 0, 0.096), (0, 0, -1), 0.06, (-0.186, 0, 0.15), (-0.186, 0, 0.096));	// battery, down into the top
+		rTics = 6; rAuto = true;
+		RigSounds("TESR1", "TESR2", "TESR1", "TESR2", "TESR2");
+		rKick = 0.01;
+	}
+	States
+	{
+	Shoot:
+		#### # 1 Bright
+		{
+			A_Light(1);
+			A_StartSound("TESLAF1", CHAN_WEAPON);
+			A_AlertMonsters();
+			class<Actor> tp = RSQBW_Util.ClsActor('TeslaPuff');
+			class<Actor> ts = RSQBW_Util.ClsActor('BlueShoqueNoSfx');
+			A_RailAttack(45, 0, false, "", "", RGF_SILENT | RGF_FULLBRIGHT, 0, tp, 0, 0, 500, 35, 20.0, 1.0, ts, -12, 270, 0);
+			A_RailAttack(8, 10, false, "", "", RGF_SILENT | RGF_FULLBRIGHT, 0, tp, 0, 0, 500, 35, 20.0, 1.0, ts, -12, 270, 0);
+			A_RailAttack(8, -15, false, "", "", RGF_SILENT | RGF_FULLBRIGHT, 0, tp, 0, 0, 500, 35, 20.0, 1.0, ts, -12, 270, 0);
+			invoker.Shot();
+		}
+		#### # 1 { A_Light(0); return A_RSQBWWait(); }
+		Goto FireEnd;
+	}
+}
+
+// sprite names (registers them for MODELDEF and the psprite code)
+class RSQBW_Sprites : Actor
+{
+	States
+	{
+	Spawn:
+		RQMP ABCDEF 0; RQC1 ABCDEF 0; RQP3 ABCDEF 0; RQLU ABCDEF 0; RQRV ABCDEF 0; RQTH ABCDEF 0; RQPP ABCDEF 0;
+		RQSG ABCDEF 0; RQFG ABCDEF 0; RQBA ABCDEF 0; RQTR ABCDEF 0; RQA5 ABCDEF 0; RQM3 ABCDEF 0; RQAA ABCDEF 0;
+		RQG4 ABCDEF 0; RQGA ABCDEF 0; RQKA ABCDEF 0; RQMG ABCDEF 0; RQGT ABCDEF 0; RQPF ABCDEF 0; RQPS ABCDEF 0;
+		RQFL ABCDEF 0; RQTE ABCDEF 0; RQKN ABCDEF 0; RQAX ABCDEF 0; RQSD ABCDEF 0;
+		Stop;
+	}
+}

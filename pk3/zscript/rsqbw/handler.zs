@@ -3,12 +3,18 @@
 
 class RSQBW_Handler : EventHandler
 {
-	static const string kFrom[] = { "MP40" };
-	static const string kTo[]   = { "RSQBW_MP40" };
+	static const string kFrom[] = {
+		"MP40", "Colt1911", "WaltherP38", "LugerP08", "BWRevolver", "BWThompson", "BWPapasha", "BWSTG44", "BWFG42", "BWBAR", "BWTGUN", "BWAuto5", "BWM30", "BWAA12", "BWG43", "BWGarand", "BWKar98", "BWKar98Classic", "BWMG42", "BWGatling", "BWPANZERFAUST", "Panzerschreck", "BWFM", "BWTesla", "BWKnifeAndMelee", "BWAxe2", "BWSOD"
+	};
+	static const string kTo[] = {
+		"RSQBW_MP40", "RSQBW_Colt1911", "RSQBW_WaltherP38", "RSQBW_LugerP08", "RSQBW_Revolver", "RSQBW_Thompson", "RSQBW_PPSh41", "RSQBW_StG44", "RSQBW_FG42", "RSQBW_BAR", "RSQBW_TrenchGun", "RSQBW_Auto5", "RSQBW_M30", "RSQBW_AA12", "RSQBW_G43", "RSQBW_Garand", "RSQBW_Kar98k", "RSQBW_Kar98k", "RSQBW_MG42", "RSQBW_Gatling", "RSQBW_Panzerfaust", "RSQBW_Panzerschreck", "RSQBW_Flammenwerfer", "RSQBW_Tesla", "RSQBW_Knife", "RSQBW_Axe", "RSQBW_Spear"
+	};
 
 	override void CheckReplacement(ReplaceEvent e)
 	{
 		if (!e.Replacee) return;
+		let on = CVar.FindCVar("sv_rsqbw_replace");
+		if (on && !on.GetBool()) return;
 		Name n = e.Replacee.GetClassName();
 		for (int i = 0; i < kFrom.Size(); i++)
 		{

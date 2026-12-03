@@ -1,60 +1,68 @@
 // RSQBW_Gun: base of every Brutal Wolf VR gun.
 //
 // The gun is drawn from separate meshes, one psprite layer per moving part, each with its own
-// MODELDEF frame (sprite letter A body, B magazine, C bolt/handle). Parts move through
-// ModifyBobLayer3D, so nothing is hidden or swapped: the magazine you pull out is the same mesh
-// that was in the gun. A part held by the off hand is drawn on a layer of the off-hand weapon
-// (RSQBW_Hands), which QuestZDoom renders at the off controller.
+// MODELDEF frame of the gun's sprite:
+//   A body   B magazine / clip / warhead (or the held round)   C action (bolt, slide, pump, barrels)
+//   D extra (chambered round, spinning barrels)   E a loose round / shell held in the off hand
+// Parts move through ModifyBobLayer3D (translation) and ModifyBobPivotLayer3D (hinges), so nothing
+// is hidden or swapped. A part in the off hand is a layer of the off-hand weapon (RSQBW_Hands),
+// which QuestZDoom renders at the off controller.
 //
-// Reload loop (per weapon rig data, gun frame metres):
-//   pouch  -> off trigger low at the hip pulls a loaded magazine (rounds taken from reserve)
-//   held   -> magazine rides the off hand
-//   rail   -> brought to the magwell and lined up, it locks onto the rail and slides with the hand
-//   seated -> pushed home: rounds move into the gun
-//   release-> reload button drops the magazine; or grab it with the off hand and pull it out
-//   bolt   -> grab the handle and pull it back to cock (open bolt stays back until the mag runs dry)
+// Feeds:   MAG    detachable magazine on a rail (pouch -> hand -> rail -> seated; drop / pull out)
+//          PORT   rounds or shells pushed in one handful at a time at a loading port
+//          DIRECT fires straight from the reserve (flamethrower, Gatling)
+// Actions: NONE   self-loading, nothing to work
+//          OPEN   open bolt: cock once, it stays back, closes when the magazine runs dry (MP40)
+//          CLOSED spring-return bolt or slide: rack to chamber; may lock back when empty
+//          MANUAL bolt or pump that stays where you leave it: back to eject, forward to chamber
+//          BREAK  hinge or swing-out (M30 barrels, revolver cylinder): open to load, close to fire
 
 class RSQBW_Gun : Weapon abstract
 {
-	const L_MAG  = 2140;	// magazine on the gun
-	const L_BOLT = 2141;	// bolt / charging handle
-	const L_HELD = 2240;	// part in the off hand (caller: RSQBW_Hands)
+	const L_MAG   = 2140;
+	const L_BOLT  = 2141;
+	const L_EXTRA = 2142;
+	const L_HELD  = 2240;	// caller: RSQBW_Hands
 
-	enum EHeld
-	{
-		H_NONE,
-		H_MAG,		// magazine free in the off hand
-		H_RAIL,		// magazine on the magwell rail, following the off hand
-		H_BOLT		// off hand on the charging handle
-	};
+	enum EFeed { F_MAG, F_PORT, F_DIRECT };
+	enum EAct { A_NONE, A_OPEN, A_CLOSED, A_MANUAL, A_BREAK };
+	enum EHeld { H_NONE, H_MAG, H_RAIL, H_BOLT, H_ROUND };
+	enum EExtra { X_NONE, X_CHAMBER, X_SPIN };
 
-	// ---- rig data, set by SetupRig() in each gun ----
-	Name rReserve, rLoaded;			// BWolf ammo: reserve rounds, rounds in the gun
-	Name rSprite;					// A body, B magazine, C bolt
-	Vector3 rMagTop;				// seated magazine: top centre (the well point)
-	Vector3 rMagRail;				// direction the magazine travels to seat (unit)
-	double rMagRailLen;				// how far the magazine slides on the rail
-	Vector3 rMagGrab;				// where the off hand holds the magazine (seated coordinates)
-	Vector3 rMagBottom;				// bottom centre of the seated magazine (origin of the world mesh)
+	// ---- rig (gun frame: metres, x forward, y left, z up, origin at the grip) ----
+	Name rReserve, rLoaded, rOriginal;
+	Name rSprite;
+	int rFeed, rAction, rExtra;
 	int rMagCap;
-	Vector3 rBoltGrab;				// charging handle at rest
-	Vector3 rBoltAxis;				// pull direction (unit)
+	// magazine
+	Vector3 rMagTop, rMagRail, rMagGrab, rMagBottom;
+	double rMagRailLen;
+	bool rMagConsume;		// spent with its last round (warheads)
+	bool rMagEjectEmpty;	// flies out when emptied (Garand clip)
+	// loading port
+	Vector3 rPort, rRoundGrab;
+	int rPortLoad;			// rounds per handful (0: rsqbw_shells)
+	bool rPortNeedOpen;
+	// action
+	Vector3 rBoltGrab, rBoltAxis;
 	double rBoltTravel;
-	bool rOpenBolt;					// fires from an open bolt (MP40): stays back when cocked
-	Sound sMagOut, sMagIn, sBoltBack, sBoltFwd, sDry;
-	double rKick;					// visual recoil per shot (metres)
+	bool rLockBack;
+	Vector3 rHinge;			// BREAK: hinge point
+	Vector3 rHingeRot;		// BREAK: rotation when fully open (yaw, pitch, roll degrees)
+	// extra
+	Vector3 rSpinPivot;
+	// fire
+	Sound sFire, sMagOut, sMagIn, sBoltBack, sBoltFwd, sDry, sLoad;
+	double rSpreadXY, rSpreadZ;
+	int rBullets, rDamage, rTics;
+	Name rPuff, rCasing, rProjectile;
+	bool rAuto, rTracer;
+	double rKick;
 
 	// ---- live state ----
-	bool magIn;
-	int magRounds;
-	bool cocked;
-	int held;
-	int heldRounds;
-	double grabOfs;
-	double railS, railSOld;
-	double bolt, boltOld;
-	int boltSnap;					// tics the bolt shows forward after a shot
-	double kick, kickOld;
+	bool magIn, chambered, cocked, lockedBack, isOpen, racked, needRelease;
+	int magRounds, held, heldRounds, boltSnap;
+	double railS, railSOld, bolt, boltOld, kick, kickOld, grabOfs, spin, spinOld, spinVel, openF, openFOld;
 	Vector3 offOld, offVel;
 	bool trigOld;
 	RSQBW_Hands hands;
@@ -79,20 +87,69 @@ class RSQBW_Gun : Weapon abstract
 
 	virtual void SetupRig() {}
 
+	// ---- compact rig setters for SetupRig() ----
+	void RigAmmo(Name orig, Name reserve, Name loaded, Name spr, int cap)
+	{
+		rOriginal = orig; rReserve = reserve; rLoaded = loaded; rSprite = spr; rMagCap = cap;
+	}
+	void RigMag(Vector3 top, Vector3 rail, double len, Vector3 grab, Vector3 bottom)
+	{
+		rFeed = F_MAG; rMagTop = top; rMagRail = rail.Unit(); rMagRailLen = len; rMagGrab = grab; rMagBottom = bottom;
+	}
+	void RigPort(Vector3 port, Vector3 roundGrab, int perLoad, bool needOpen)
+	{
+		rFeed = F_PORT; rPort = port; rRoundGrab = roundGrab; rPortLoad = perLoad; rPortNeedOpen = needOpen;
+	}
+	void RigAction(int kind, Vector3 grab, Vector3 axis, double travel)
+	{
+		rAction = kind; rBoltGrab = grab; rBoltAxis = axis.Unit(); rBoltTravel = travel;
+	}
+	void RigBullets(Sound snd, double sxy, double sz, int n, int dmg, Name puff, int tics, bool isAuto, Name casing)
+	{
+		sFire = snd; rSpreadXY = sxy; rSpreadZ = sz; rBullets = n; rDamage = dmg; rPuff = puff; rTics = tics; rAuto = isAuto; rCasing = casing;
+	}
+	void RigMissile(Sound snd, Name proj, int tics, bool isAuto)
+	{
+		sFire = snd; rProjectile = proj; rTics = tics; rAuto = isAuto; rTracer = false;
+	}
+	void RigSounds(Sound magOut, Sound magIn, Sound back, Sound fwd, Sound load)
+	{
+		sMagOut = magOut; sMagIn = magIn; sBoltBack = back; sBoltFwd = fwd; sLoad = load;
+	}
+
 	override void BeginPlay()
 	{
 		Super.BeginPlay();
 		gp = new("RSQBW_Pose");
 		op = new("RSQBW_Pose");
-		rKick = 0.015;
+		rKick = 0.012;
+		rBullets = -1;
+		rTics = 4;
+		rMagRail = (0, 0, 1);
+		rBoltAxis = (-1, 0, 0);
+		rPortLoad = 1;
+		rTracer = true;
+		sDry = "weapons/empty";
 		SetupRig();
-		AmmoType1 = RSQBW_Util.ClsAmmo(rReserve);
-		AmmoType2 = RSQBW_Util.ClsAmmo(rLoaded);
+		if (rReserve != 'None') AmmoType1 = RSQBW_Util.ClsAmmo(rReserve);
+		if (rLoaded != 'None') AmmoType2 = RSQBW_Util.ClsAmmo(rLoaded);
+		let orig = RSQBW_Util.ClsActor(rOriginal);
+		if (orig)
+		{
+			let def = Weapon(GetDefaultByType(orig));
+			if (def) AmmoGive1 = def.AmmoGive1;
+		}
 		sprIdx = GetSpriteIndex(rSprite);
-		// a gun comes ready: full magazine seated, cocked
+		// a gun comes ready to fire
 		magIn = true;
 		magRounds = rMagCap;
 		cocked = true;
+		if (rAction == A_CLOSED || rAction == A_MANUAL)
+		{
+			chambered = true;
+			magRounds = max(0, rMagCap - 1);
+		}
+		if (rAction == A_OPEN && rBoltTravel > 0) bolt = boltOld = rBoltTravel;
 		rigReady = true;
 	}
 
@@ -110,6 +167,8 @@ class RSQBW_Gun : Weapon abstract
 		if (m == 2) return BT_OFFHANDATTACK | grip;
 		return BT_OFFHANDATTACK;
 	}
+
+	int Loaded() { return (rFeed == F_DIRECT) ? (Ammo1 ? Ammo1.Amount : 0) : (magIn ? magRounds : 0) + (chambered ? 1 : 0); }
 
 	// ------------------------------------------------------------------
 	// Per tic
@@ -133,9 +192,14 @@ class RSQBW_Gun : Weapon abstract
 		railSOld = railS;
 		boltOld = bolt;
 		kickOld = kick;
+		spinOld = spin;
+		openFOld = openF;
 		kick *= 0.5;
 		if (kick < 0.0004) kick = 0;
 		if (boltSnap > 0) boltSnap--;
+		spin += spinVel;
+		spinVel *= 0.93;
+		if (!(plr.cmd.buttons & BT_ATTACK)) needRelease = false;
 
 		gp.SetFrom(pm.AttackPos, pm.AttackDir(pm, pm.angle, pm.pitch), pm.AttackDir(pm, pm.angle + 90, pm.pitch));
 		op.SetFrom(pm.OffhandPos, pm.OffhandDir(pm, pm.angle, pm.pitch), pm.OffhandDir(pm, pm.angle + 90, pm.pitch));
@@ -150,6 +214,10 @@ class RSQBW_Gun : Weapon abstract
 		bool release = !trig && trigOld;
 		trigOld = trig;
 
+		// the break action eases open / shut
+		double ot = isOpen ? 1 : 0;
+		openF += clamp(ot - openF, -0.2, 0.2);
+
 		switch (held)
 		{
 		case H_NONE:
@@ -159,18 +227,17 @@ class RSQBW_Gun : Weapon abstract
 		case H_MAG:
 		{
 			if (release) { LetGo(pm, true); break; }
-			// the held magazine's top and rail axis, seen from the gun
 			Vector3 topG = offG + gp.DirToLocal(op.DirToWorld(rMagTop - rMagGrab));
 			Vector3 axisG = gp.DirToLocal(op.DirToWorld(rMagRail));
 			Vector3 d = topG - rMagTop;
 			double s = d dot rMagRail;
 			double lat = (d - rMagRail * s).Length();
-			if (!magIn && lat < 0.045 && s > -rMagRailLen - 0.03 && s < 0.03 && (axisG dot rMagRail) > 0.8)
+			if (!magIn && lat < 0.05 && s > -rMagRailLen - 0.03 && s < 0.03 && (axisG dot rMagRail) > 0.75)
 			{
 				held = H_RAIL;
 				railS = railSOld = clamp(s, -rMagRailLen, 0);
 				ShowGunMag(plr, true);
-				ShowHeld(plr, false);
+				ShowHeld(plr, false, 1);
 				Owner.A_StartSound("rsqbw/railon", CHAN_AUTO, CHANF_DEFAULT, 0.6);
 			}
 			break;
@@ -178,24 +245,19 @@ class RSQBW_Gun : Weapon abstract
 
 		case H_RAIL:
 		{
-			// on the rail the magazine keeps the gun's orientation and follows the hand along it
 			Vector3 d = offG + (rMagTop - rMagGrab) - rMagTop;
 			double s = d dot rMagRail;
 			double lat = (d - rMagRail * s).Length();
 			railS = clamp(s, -rMagRailLen, 0);
 			if (s >= -0.008)
 			{
-				// home
-				magIn = true;
-				magRounds = heldRounds;
+				SeatMag(heldRounds);
 				heldRounds = 0;
 				held = H_NONE;
 				railS = railSOld = 0;
-				Owner.A_StartSound(sMagIn, CHAN_AUTO);
 			}
 			else if (release)
 			{
-				// let go on the rail: it falls out
 				DropMagOnGun(heldRounds, railS, true);
 				heldRounds = 0;
 				held = H_NONE;
@@ -203,10 +265,38 @@ class RSQBW_Gun : Weapon abstract
 			}
 			else if (lat > 0.07 || s < -rMagRailLen - 0.05)
 			{
-				// pulled clear of the well: back in the hand
 				held = H_MAG;
 				ShowGunMag(plr, false);
-				ShowHeld(plr, true);
+				ShowHeld(plr, true, 1);
+			}
+			break;
+		}
+
+		case H_ROUND:
+		{
+			if (release)
+			{
+				// put the rounds back
+				if (Ammo1) Ammo1.Amount = min(Ammo1.MaxAmount, Ammo1.Amount + heldRounds);
+				heldRounds = 0;
+				held = H_NONE;
+				ShowHeld(plr, false, 4);
+				break;
+			}
+			// the round's centre, seen from the gun
+			Vector3 rG = offG;
+			if ((rG - PortNow()).Length() < 0.06 && (!rPortNeedOpen || isOpen) && magRounds < rMagCap)
+			{
+				int n = min(heldRounds, rMagCap - magRounds);
+				magRounds += n;
+				heldRounds -= n;
+				Owner.A_StartSound(sLoad, CHAN_AUTO);
+				if (rAction == A_CLOSED && lockedBack && !chambered) ReleaseSlide();
+				if (heldRounds <= 0)
+				{
+					held = H_NONE;
+					ShowHeld(plr, false, 4);
+				}
 			}
 			break;
 		}
@@ -215,46 +305,136 @@ class RSQBW_Gun : Weapon abstract
 		{
 			double p = (offG dot rBoltAxis) - grabOfs;
 			bolt = clamp(p, 0, rBoltTravel);
-			if (!cocked && bolt >= rBoltTravel * 0.9)
-			{
-				cocked = true;
-				Owner.A_StartSound(sBoltBack, CHAN_AUTO);
-			}
+			ActionMoved(bolt);
 			if (release)
 			{
 				held = H_NONE;
-				if (!(cocked && rOpenBolt))
-				{
-					bolt = 0;
-					Owner.A_StartSound(sBoltFwd, CHAN_AUTO);
-				}
-				else bolt = rBoltTravel;
+				ActionLetGo();
 			}
 			break;
 		}
 		}
 
-		if (held == H_NONE && boltSnap <= 0)
-			bolt = (cocked && rOpenBolt) ? rBoltTravel : 0;
-
+		if (held != H_BOLT && boltSnap <= 0) ActionRest();
 		SyncAmmo();
 	}
+
+	// where the loading port is right now (it rides the swing-out cylinder)
+	Vector3 PortNow()
+	{
+		if (rAction == A_BREAK) return rPort + rBoltAxis * (rBoltTravel * openF);
+		return rPort;
+	}
+
+	// ---- actions -------------------------------------------------------
+
+	void ActionMoved(double b)
+	{
+		bool back = b >= rBoltTravel * 0.9;
+		switch (rAction)
+		{
+		case A_OPEN:
+			if (back && !cocked) { cocked = true; Owner.A_StartSound(sBoltBack, CHAN_AUTO); }
+			break;
+		case A_CLOSED:
+			if (back && !racked)
+			{
+				racked = true;
+				if (chambered) chambered = false;	// the round in the chamber flies out
+				lockedBack = false;
+				Owner.A_StartSound(sBoltBack, CHAN_AUTO);
+			}
+			break;
+		case A_MANUAL:
+			if (back && !isOpen)
+			{
+				isOpen = true;
+				if (chambered) chambered = false;	// eject the live round
+				cocked = false;						// and the spent case
+				Owner.A_StartSound(sBoltBack, CHAN_AUTO);
+			}
+			else if (isOpen && b <= rBoltTravel * 0.1)
+			{
+				isOpen = false;
+				if (magIn && magRounds > 0) { magRounds--; chambered = true; }
+				Owner.A_StartSound(sBoltFwd, CHAN_AUTO);
+			}
+			break;
+		}
+	}
+
+	void ActionLetGo()
+	{
+		switch (rAction)
+		{
+		case A_CLOSED:
+			if (racked)
+			{
+				racked = false;
+				if (magIn && magRounds > 0) { magRounds--; chambered = true; }
+				else if (rLockBack) { lockedBack = true; return; }
+			}
+			Owner.A_StartSound(sBoltFwd, CHAN_AUTO);
+			break;
+		case A_OPEN:
+			if (!cocked) Owner.A_StartSound(sBoltFwd, CHAN_AUTO);
+			break;
+		}
+	}
+
+	void ActionRest()
+	{
+		switch (rAction)
+		{
+		case A_OPEN:   bolt = cocked ? rBoltTravel : 0; break;
+		case A_CLOSED: bolt = lockedBack ? rBoltTravel : 0; break;
+		case A_BREAK:  bolt = 0; break;
+		// MANUAL: stays where it was left
+		}
+	}
+
+	void ReleaseSlide()
+	{
+		lockedBack = false;
+		if (magIn && magRounds > 0) { magRounds--; chambered = true; }
+		Owner.A_StartSound(sBoltFwd, CHAN_AUTO);
+	}
+
+	void ToggleBreak()
+	{
+		isOpen = !isOpen;
+		Owner.A_StartSound(isOpen ? sBoltBack : sBoltFwd, CHAN_AUTO);
+	}
+
+	void SeatMag(int rounds)
+	{
+		magIn = true;
+		magRounds = rounds;
+		Owner.A_StartSound(sMagIn, CHAN_AUTO);
+		if (rAction == A_CLOSED && lockedBack) ReleaseSlide();	// slide stop: drops on a fresh magazine
+	}
+
+	// ---- grabbing ------------------------------------------------------
 
 	void TryGrab(PlayerPawn pm, Vector3 offG)
 	{
 		let plr = pm.player;
 
-		// charging handle
-		Vector3 hg = rBoltGrab + rBoltAxis * bolt;
-		if (rBoltTravel > 0 && (offG - hg).Length() < 0.07)
+		// action: bolt, slide, pump, barrels, cylinder
+		if (rAction != A_NONE && rBoltTravel + rHingeRot.Length() > 0)
 		{
-			held = H_BOLT;
-			grabOfs = (offG dot rBoltAxis) - bolt;
-			return;
+			Vector3 hg = rBoltGrab + rBoltAxis * (rAction == A_BREAK ? rBoltTravel * openF : bolt);
+			if ((offG - hg).Length() < 0.075)
+			{
+				if (rAction == A_BREAK) { ToggleBreak(); return; }
+				held = H_BOLT;
+				grabOfs = (offG dot rBoltAxis) - bolt;
+				return;
+			}
 		}
 
 		// seated magazine: pull it out along the rail
-		if (magIn && (offG - rMagGrab).Length() < 0.08)
+		if (rFeed == F_MAG && magIn && !rMagConsume && (offG - rMagGrab).Length() < 0.08)
 		{
 			magIn = false;
 			heldRounds = magRounds;
@@ -265,18 +445,33 @@ class RSQBW_Gun : Weapon abstract
 			return;
 		}
 
-		// pouch: the off hand low at the hip
-		if (InPouch(pm))
+		if (rFeed == F_DIRECT || !InPouch(pm)) return;
+		int have = Ammo1 ? Ammo1.Amount : 0;
+		if (rFeed == F_MAG)
 		{
-			int have = Ammo1 ? Ammo1.Amount : 0;
 			int n = min(rMagCap, have);
 			if (n <= 0) return;
 			Ammo1.Amount -= n;
 			heldRounds = n;
 			held = H_MAG;
-			ShowHeld(plr, true);
-			Owner.A_StartSound("rsqbw/pouch", CHAN_AUTO, CHANF_DEFAULT, 0.7);
+			ShowHeld(plr, true, 1);
 		}
+		else
+		{
+			int per = rPortLoad;
+			if (per <= 0)
+			{
+				let sc = CVar.GetCVar("rsqbw_shells", plr);
+				per = sc ? clamp(sc.GetInt(), 1, 8) : 1;
+			}
+			int n = min(per, have);
+			if (n <= 0) return;
+			Ammo1.Amount -= n;
+			heldRounds = n;
+			held = H_ROUND;
+			ShowHeld(plr, true, 4);
+		}
+		Owner.A_StartSound("rsqbw/pouch", CHAN_AUTO, CHANF_DEFAULT, 0.7);
 	}
 
 	bool InPouch(PlayerPawn pm)
@@ -299,14 +494,18 @@ class RSQBW_Gun : Weapon abstract
 		{
 		case H_MAG:
 			DropMagInHand(pm, heldRounds, fling);
-			ShowHeld(plr, false);
+			ShowHeld(plr, false, 1);
 			break;
 		case H_RAIL:
 			DropMagOnGun(heldRounds, railS, fling);
 			ShowGunMag(plr, false);
 			break;
+		case H_ROUND:
+			if (Ammo1) Ammo1.Amount = min(Ammo1.MaxAmount, Ammo1.Amount + heldRounds);
+			ShowHeld(plr, false, 4);
+			break;
 		case H_BOLT:
-			if (!(cocked && rOpenBolt)) bolt = 0;
+			ActionLetGo();
 			break;
 		}
 		heldRounds = 0;
@@ -332,12 +531,15 @@ class RSQBW_Gun : Weapon abstract
 		if (fling) m.Vel = offVel;
 	}
 
-	// Reload button: drop the magazine (physical), or a full quick reload when rsqbw_buttonreload is on.
+	// Reload button: drop the magazine / open the action (VR reloading),
+	// or a whole reload in one press (rsqbw_vrreload off).
 	void ReloadButton(PlayerPawn pm)
 	{
 		let cv = CVar.GetCVar("rsqbw_vrreload", pm.player);
 		bool quick = cv && !cv.GetBool();
-		if (magIn)
+		if (quick) { QuickReload(pm); return; }
+		if (rAction == A_BREAK) { ToggleBreak(); return; }
+		if (rFeed == F_MAG && magIn && !rMagConsume)
 		{
 			magIn = false;
 			DropMagOnGun(magRounds, 0, false);
@@ -345,44 +547,114 @@ class RSQBW_Gun : Weapon abstract
 			ShowGunMag(pm.player, false);
 			Owner.A_StartSound(sMagOut, CHAN_AUTO);
 		}
-		if (quick && held == H_NONE)
+	}
+
+	void QuickReload(PlayerPawn pm)
+	{
+		if (rFeed == F_DIRECT || held != H_NONE || !Ammo1) return;
+		int room = rMagCap - (magIn ? magRounds : 0);
+		if (rFeed == F_MAG)
 		{
-			int have = Ammo1 ? Ammo1.Amount : 0;
-			int n = min(rMagCap, have);
-			if (n <= 0) return;
+			if (Ammo1.Amount <= 0) return;
+			if (magIn && magRounds > 0 && !rMagConsume) Ammo1.Amount = min(Ammo1.MaxAmount, Ammo1.Amount + magRounds);
+			int n = min(rMagCap, Ammo1.Amount);
 			Ammo1.Amount -= n;
 			magIn = true;
 			magRounds = n;
 			ShowGunMag(pm.player, true);
 			Owner.A_StartSound(sMagIn, CHAN_AUTO);
-			if (!cocked) { cocked = true; Owner.A_StartSound(sBoltBack, CHAN_AUTO); }
 		}
+		else
+		{
+			int n = min(room, Ammo1.Amount);
+			if (n <= 0) return;
+			Ammo1.Amount -= n;
+			magRounds += n;
+			Owner.A_StartSound(sLoad, CHAN_AUTO);
+		}
+		isOpen = false;
+		lockedBack = false;
+		if ((rAction == A_CLOSED || rAction == A_MANUAL) && !chambered && magRounds > 0) { magRounds--; chambered = true; }
+		if (rAction == A_OPEN) cocked = true;
+		if (rAction == A_MANUAL) bolt = 0;
+		Owner.A_StartSound(sBoltFwd, CHAN_AUTO);
 	}
 
 	void SyncAmmo()
 	{
-		if (Ammo2) Ammo2.Amount = magIn ? magRounds : 0;
+		if (Ammo2) Ammo2.Amount = clamp(Loaded(), 0, Ammo2.MaxAmount);
 	}
 
-	bool CanShoot()
+	// ------------------------------------------------------------------
+	// Firing
+	// ------------------------------------------------------------------
+
+	virtual bool CanShoot()
 	{
-		return magIn && magRounds > 0 && (cocked || !rOpenBolt) && held != H_BOLT;
+		if (needRelease || held == H_BOLT) return false;
+		switch (rFeed)
+		{
+		case F_DIRECT: return Ammo1 && Ammo1.Amount > 0;
+		}
+		switch (rAction)
+		{
+		case A_OPEN:   return magIn && magRounds > 0 && cocked;
+		case A_CLOSED: return chambered && !racked;
+		case A_MANUAL: return chambered && !isOpen;
+		case A_BREAK:  return !isOpen && openF < 0.05 && magRounds > 0;
+		}
+		return magIn && magRounds > 0;
 	}
 
-	void Shot(Actor shooter)
+	void Shot()
 	{
-		magRounds--;
 		let rc = Owner && Owner.player ? CVar.GetCVar("rsqbw_recoil", Owner.player) : null;
 		kick = (!rc || rc.GetBool()) ? rKick : 0;
 		kickOld = kick * 0.3;
-		if (rOpenBolt)
+		if (!rAuto) needRelease = true;
+		if (rExtra == X_SPIN) spinVel = 40;
+
+		if (rFeed == F_DIRECT)
 		{
+			if (Ammo1) Ammo1.Amount--;
+			SyncAmmo();
+			return;
+		}
+		switch (rAction)
+		{
+		case A_OPEN:
+			magRounds--;
 			boltSnap = 1;
 			bolt = 0;
-			if (magRounds <= 0)
+			if (magRounds <= 0) { cocked = false; boltSnap = 0; }
+			break;
+		case A_CLOSED:
+			chambered = false;
+			boltSnap = 1;
+			bolt = rBoltTravel * 0.6;
+			if (magIn && magRounds > 0) { magRounds--; chambered = true; }
+			else if (rLockBack) lockedBack = true;
+			break;
+		case A_MANUAL:
+			chambered = false;	// the spent case waits for the bolt / pump
+			break;
+		default:
+			magRounds--;
+			break;
+		}
+		if (rFeed == F_MAG && magIn && magRounds <= 0 && !chambered)
+		{
+			if (rMagConsume)
 			{
-				cocked = false;	// the bolt closes on an empty magazine
-				boltSnap = 0;
+				magIn = false;
+				ShowGunMag(Owner.player, false);
+			}
+			else if (rMagEjectEmpty)
+			{
+				magIn = false;
+				DropMagOnGun(0, 0, false);
+				ShowGunMag(Owner.player, false);
+				Owner.A_StartSound(sMagOut, CHAN_AUTO);
 			}
 		}
 		SyncAmmo();
@@ -420,7 +692,7 @@ class RSQBW_Gun : Weapon abstract
 
 	void SetPart(PlayerInfo plr, int id, bool on, int frame, Actor caller)
 	{
-		if (!on || sprIdx < 0)
+		if (!on || sprIdx < 0 || !caller)
 		{
 			if (plr.FindPSprite(id)) plr.SetPsprite(id, null);
 			return;
@@ -437,15 +709,29 @@ class RSQBW_Gun : Weapon abstract
 		}
 	}
 
-	void ShowGunMag(PlayerInfo plr, bool on) { SetPart(plr, L_MAG, on, 1, self); }
-	void ShowHeld(PlayerInfo plr, bool on) { if (hands) SetPart(plr, L_HELD, on, 1, hands); }
+	void ShowGunMag(PlayerInfo plr, bool on) { if (rFeed == F_MAG) SetPart(plr, L_MAG, on, 1, self); }
+	void ShowHeld(PlayerInfo plr, bool on, int frame) { if (hands) SetPart(plr, L_HELD, on, frame, hands); }
 
 	void ShowAll(PlayerInfo plr)
 	{
 		let psp = plr.FindPSprite(PSP_WEAPON);
 		if (psp && sprIdx >= 0) { psp.Sprite = sprIdx; psp.Frame = 0; }
 		ShowGunMag(plr, magIn || held == H_RAIL);
-		if (rBoltTravel > 0) SetPart(plr, L_BOLT, true, 2, self);
+		SetPart(plr, L_BOLT, rAction != A_NONE && (rBoltTravel > 0 || rHingeRot.Length() > 0), 2, self);
+		ShowExtra(plr);
+	}
+
+	void ShowExtra(PlayerInfo plr)
+	{
+		bool on = rExtra == X_SPIN || (rExtra == X_CHAMBER && chambered);
+		let psp = plr.FindPSprite(L_EXTRA);
+		if (on != (psp != null)) SetPart(plr, L_EXTRA, on, 3, self);
+	}
+
+	override void Tick()
+	{
+		Super.Tick();
+		if (rExtra == X_CHAMBER && Owner && Owner.player && Owner.player.ReadyWeapon == self) ShowExtra(Owner.player);
 	}
 
 	// ------------------------------------------------------------------
@@ -463,16 +749,36 @@ class RSQBW_Gun : Weapon abstract
 		}
 		else if (layer == L_BOLT)
 		{
-			double b = boltSnap > 0 ? 0 : boltOld + (bolt - boltOld) * ticfrac;
-			g += rBoltAxis * b;
+			if (rAction == A_BREAK)
+			{
+				double o = openFOld + (openF - openFOld) * ticfrac;
+				g += rBoltAxis * (rBoltTravel * o);
+				r += (rHingeRot.x * o, rHingeRot.y * o, rHingeRot.z * o);
+			}
+			else
+			{
+				double b = boltSnap > 0 ? bolt : boltOld + (bolt - boltOld) * ticfrac;
+				g += rBoltAxis * b;
+			}
+		}
+		else if (layer == L_EXTRA && rExtra == X_SPIN)
+		{
+			r.z += spinOld + (spin - spinOld) * ticfrac;
 		}
 		return t + RSQBW_Util.ToHud(g), r;
+	}
+
+	override Vector3 ModifyBobPivotLayer3D(int layer, double ticfrac)
+	{
+		if (layer == L_BOLT && rAction == A_BREAK) return RSQBW_Util.ToHud(rHinge);
+		if (layer == L_EXTRA && rExtra == X_SPIN) return RSQBW_Util.ToHud(rSpinPivot);
+		return BobPivot3D;
 	}
 
 	// translation of the off-hand layer: the grab point sits at the off controller
 	clearscope Vector3 HeldTranslation()
 	{
-		return RSQBW_Util.ToHud(-rMagGrab);
+		return RSQBW_Util.ToHud(held == H_ROUND ? -rRoundGrab : -rMagGrab);
 	}
 
 	// ------------------------------------------------------------------
@@ -486,15 +792,36 @@ class RSQBW_Gun : Weapon abstract
 
 	action state A_RSQBWTryFire()
 	{
-		// ResolveState looks the label up in the real gun class (a Goto would bind to this base)
 		if (invoker.CanShoot()) return ResolveState("Shoot");
+		if (invoker.needRelease) return ResolveState("ReadyLoop");
 		return ResolveState("Dry");
 	}
 
-	// bookkeeping for one shot: call it from the gun's Shoot state
-	action void A_RSQBWShot()
+	// one shot of the gun's own BWolf attack (ammo and parts are handled by Shot())
+	action void A_RSQBWFire()
 	{
-		invoker.Shot(self);
+		let w = invoker;
+		if (w.sFire) A_StartSound(w.sFire, CHAN_WEAPON);
+		A_AlertMonsters();
+		if (w.rProjectile != 'None')
+		{
+			class<Actor> pr = RSQBW_Util.ClsActor(w.rProjectile);
+			if (pr) A_FireProjectile(pr, 0, false, 0, -5);
+		}
+		else if (w.rDamage > 0)
+		{
+			class<Actor> puff = RSQBW_Util.ClsActor(w.rPuff);
+			if (!puff) puff = "BulletPuff";
+			A_FireBullets(w.rSpreadXY, w.rSpreadZ, w.rBullets, w.rDamage, puff, FBF_NORANDOM);
+			if (w.rTracer)
+			{
+				class<Actor> tr = RSQBW_Util.ClsActor('DecorativeTracer');
+				if (tr) A_FireProjectile(tr, frandom(-1, 1), false, 0, -12, 0, frandom(-1, 1));
+			}
+		}
+		class<Actor> cs = RSQBW_Util.ClsActor(w.rCasing);
+		if (cs && w.rAction != A_MANUAL && w.rAction != A_BREAK) A_FireProjectile(cs, -5, false, 8, -4);
+		w.Shot();
 	}
 
 	action void A_RSQBWDry()
@@ -512,6 +839,14 @@ class RSQBW_Gun : Weapon abstract
 		if (invoker.held != H_NONE) invoker.LetGo(PlayerPawn(self), false);
 		invoker.ShowGunMag(player, false);
 		invoker.SetPart(player, L_BOLT, false, 2, invoker);
+		invoker.SetPart(player, L_EXTRA, false, 3, invoker);
+	}
+
+	action state A_RSQBWWait()
+	{
+		// the BWolf fire time between shots
+		A_SetTics(max(1, invoker.rTics - 1));
+		return null;
 	}
 
 	States
@@ -533,7 +868,8 @@ class RSQBW_Gun : Weapon abstract
 		#### # 0 A_RSQBWTryFire;
 		Goto ReadyLoop;
 	Shoot:
-		#### # 1 A_RSQBWShot;
+		#### # 1 Bright { A_Light(1); A_RSQBWFire(); }
+		#### # 1 { A_Light(0); return A_RSQBWWait(); }
 	FireEnd:
 		#### # 0 A_ReFire;
 		Goto ReadyLoop;
@@ -547,5 +883,15 @@ class RSQBW_Gun : Weapon abstract
 	Part:
 		#### # -1;
 		Stop;
+	Spawn:
+		TNT1 A 0 NoDelay { invoker.SetWorldLook(); }
+		#### # -1;
+		Stop;
+	}
+
+	// on the ground: the whole gun as one mesh (frame F)
+	void SetWorldLook()
+	{
+		if (sprIdx >= 0) { sprite = sprIdx; frame = 5; }
 	}
 }

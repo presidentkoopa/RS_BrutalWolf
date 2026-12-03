@@ -4,3 +4,8 @@ user int   rsqbw_grabbutton = 0;		// 0 trigger, 1 grip, 2 either
 user int   rsqbw_pouch = 0;			// 0 anywhere, 1 low (hip)
 user float rsqbw_pouchdrop = 0.35;		// hip pouch: metres below the eyes
 user bool  rsqbw_recoil = true;
+
+// replace Brutal Wolfenstein's guns with the VR ones
+server bool sv_rsqbw_replace = true;
+// shells (and revolver rounds) per handful
+user int rsqbw_shells = 2;
