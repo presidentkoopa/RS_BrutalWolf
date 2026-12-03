@@ -1,6 +1,6 @@
-// off-hand grab: 0 trigger, 1 off-hand alt (grip on some setups), 2 either
-user int rsqbw_grabbutton = 0;
-// reload button does a full quick reload instead of only dropping the magazine
-user bool rsqbw_buttonreload = false;
-// how far below the eyes (metres) the off hand must be to reach the hip pouch
-user float rsqbw_pouchdrop = 0.35;
+// RS Brutal Wolf VR Weapons
+user bool  rsqbw_vrreload = true;		// off: the reload button does the whole reload
+user int   rsqbw_grabbutton = 0;		// 0 trigger, 1 grip, 2 either
+user int   rsqbw_pouch = 0;			// 0 anywhere, 1 low (hip)
+user float rsqbw_pouchdrop = 0.35;		// hip pouch: metres below the eyes
+user bool  rsqbw_recoil = true;

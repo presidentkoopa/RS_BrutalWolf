@@ -1,0 +1,42 @@
+// RS Brutal Wolf VR Weapons options. Short labels, On / Off; tuning on "Test and Debug".
+AddOptionMenu "OptionsMenu"
+{
+	Submenu "Brutal Wolf VR Weapons", "RSQBW_Options"
+}
+
+OptionValue "RSQBW_GrabWith"
+{
+	0, "Trigger"
+	1, "Grip"
+	2, "Either"
+}
+
+OptionValue "RSQBW_Pouch"
+{
+	0, "Anywhere"
+	1, "Low"
+}
+
+OptionMenu "RSQBW_Options"
+{
+	Title "BRUTAL WOLF VR WEAPONS"
+	StaticText "Reloading", 1
+	// tip: off = the reload button reloads the whole gun
+	Option "VR Reloading", "rsqbw_vrreload", "OnOff"
+	// tip: which off-hand button grabs magazines, bolts and handles
+	Option "Grab Ammo With", "rsqbw_grabbutton", "RSQBW_GrabWith"
+	// tip: Low = reach down to your hip for a magazine
+	Option "Magazine From", "rsqbw_pouch", "RSQBW_Pouch"
+	StaticText " "
+	StaticText "Combat", 1
+	Option "Recoil", "rsqbw_recoil", "OnOff"
+	StaticText " "
+	Submenu "Test and Debug", "RSQBW_Debug"
+}
+
+OptionMenu "RSQBW_Debug"
+{
+	Title "TEST AND DEBUG"
+	StaticText "Reloading", 1
+	Slider "Hip Pouch Depth (m)", "rsqbw_pouchdrop", 0.15, 0.80, 0.05, 2
+}

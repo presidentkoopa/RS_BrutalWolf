@@ -104,8 +104,10 @@ class RSQBW_Gun : Weapon abstract
 	{
 		let cv = CVar.GetCVar("rsqbw_grabbutton", plr);
 		int m = cv ? cv.GetInt() : 0;
-		if (m == 1) return BT_OFFHANDALTATTACK;
-		if (m == 2) return BT_OFFHANDATTACK | BT_OFFHANDALTATTACK;
+		// the off grip reaches ZScript as BT_USER4 with QuestZDoom's default bindings (rig-measured)
+		int grip = BT_USER4 | BT_OFFHANDALTATTACK;
+		if (m == 1) return grip;
+		if (m == 2) return BT_OFFHANDATTACK | grip;
 		return BT_OFFHANDATTACK;
 	}
 
@@ -279,6 +281,8 @@ class RSQBW_Gun : Weapon abstract
 
 	bool InPouch(PlayerPawn pm)
 	{
+		let where = CVar.GetCVar("rsqbw_pouch", pm.player);
+		if (!where || where.GetInt() == 0) return true;	// anywhere away from the gun's parts
 		double s = RSQBW_Util.Stretch(), u = RSQBW_Util.VUPM();
 		double handH = (pm.OffhandPos.z - pm.pos.z) * s / u;
 		double eyeH = (pm.player.viewz - pm.pos.z) * s / u;
@@ -331,8 +335,8 @@ class RSQBW_Gun : Weapon abstract
 	// Reload button: drop the magazine (physical), or a full quick reload when rsqbw_buttonreload is on.
 	void ReloadButton(PlayerPawn pm)
 	{
-		let cv = CVar.GetCVar("rsqbw_buttonreload", pm.player);
-		bool quick = cv && cv.GetBool();
+		let cv = CVar.GetCVar("rsqbw_vrreload", pm.player);
+		bool quick = cv && !cv.GetBool();
 		if (magIn)
 		{
 			magIn = false;
@@ -368,7 +372,8 @@ class RSQBW_Gun : Weapon abstract
 	void Shot(Actor shooter)
 	{
 		magRounds--;
-		kick = rKick;
+		let rc = Owner && Owner.player ? CVar.GetCVar("rsqbw_recoil", Owner.player) : null;
+		kick = (!rc || rc.GetBool()) ? rKick : 0;
 		kickOld = kick * 0.3;
 		if (rOpenBolt)
 		{

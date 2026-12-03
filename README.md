@@ -13,14 +13,15 @@ Load order: `Brutal Wolfenstein` then `RSQBW.pk3`.
 
 ## How to reload (MP40)
 - **Drop the magazine:** reload button. Or grab the magazine with the off-hand trigger and pull it down out of the gun.
-- **New magazine:** off hand down at your hip, squeeze the off-hand trigger: a loaded magazine comes out of the pouch (rounds come from your 9mm reserve). Keep holding the trigger.
+- **New magazine:** squeeze the off-hand trigger: a loaded magazine comes out of the pouch (rounds come from your 9mm reserve). Keep holding the trigger.
 - **Insert:** bring the magazine up under the magwell, upright; it locks onto the rail, push it home.
 - **Cock:** grab the charging handle (left side) with the off-hand trigger and pull it back. The MP40 fires from an open bolt: it stays back until the magazine runs dry.
 - Dropped magazines with rounds left go back into your reserve when you walk over them.
 
 ## Options (console)
-- `rsqbw_grabbutton` 0 trigger (default) / 1 off-hand alt / 2 either
-- `rsqbw_buttonreload` 1 = the reload button does a whole reload in one press
+- `rsqbw_grabbutton` 0 trigger (default) / 1 grip / 2 either
+- `rsqbw_vrreload` 0 = the reload button does a whole reload in one press
+- `rsqbw_pouch` 0 anywhere (default) / 1 low: reach to the hip
 - `rsqbw_pouchdrop` how far below your eyes (metres) the off hand must be to reach the pouch (0.35)
 
 ## How it works
