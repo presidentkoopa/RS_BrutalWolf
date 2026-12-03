@@ -1,0 +1,34 @@
+RS Brutal Wolf VR Weapons (RSQBW) - model credits
+All meshes were split into parts, re-scaled and re-textured for QuestZDoom; the originals are
+by the authors below, used under the licence named. CC-BY: https://creativecommons.org/licenses/by/4.0/
+
+MP40 ............ "MP40" by Moony_State (Sketchfab) - CC-BY 4.0
+Colt 1911 ....... Hung Do (Sketchfab) - CC-BY 4.0
+Walther P38 ..... DavidFalke (Sketchfab) - CC-BY 4.0
+Luger P08 ....... "Red Baron's P08" by Sean Eisenhardt (Sketchfab) - CC-BY 4.0
+Thompson M1A1 ... Asad.Habib (Sketchfab) - CC-BY 4.0
+PPSh-41 ......... frankestudios71 (Sketchfab) - CC-BY 4.0
+BAR ............. Peanut_Butcher (Sketchfab) - CC-BY 4.0
+FG42 ............ Shorty_Digitan (Sketchfab) - CC-BY 4.0
+StG44 ........... ELIZION (Sketchfab) - CC-BY 4.0
+Trench gun ...... "Winchester Model 1897" by buh-late (Sketchfab) - CC-BY 4.0
+M1 Garand ....... Sky_Hunter (Sketchfab) - CC-BY 4.0
+G43 ............. Losss / lossgraph (Sketchfab) - CC-BY-SA 4.0
+Kar98k .......... "Kar 98" by buh-late (Sketchfab) - CC-BY 4.0
+MG42 ............ Losss (Sketchfab) - CC-BY-SA 4.0
+.357 revolver ... "Revolver .357 Magnum" by Artem.Goyko (Sketchfab) - CC-BY 4.0
+AA-12 ........... "low-poly AA-12" by DU1701 (Sketchfab) - CC-BY 4.0
+Gatling ......... "Minigun animated" by bumstrum (Sketchfab) - CC-BY 4.0
+M30 ............. "Double Barrel Shotgun" by Pepego (Sketchfab) - CC-BY 4.0
+Knife ........... "Seitengewehr 42" by C.U.V (Sketchfab) - CC-BY 4.0
+Axe ............. "Woodsman Heavy Duty Hatchet" by re1monsen (Sketchfab) - CC-BY 4.0
+Flamethrower .... "Flamethrower" by Tnkii (Sketchfab) - CC-BY 4.0
+Tesla gun ....... "Improvised Lightgun" by ChristianRudorff (Sketchfab) - CC-BY 4.0
+Spear of Destiny  "short spear" by KIFIR (Sketchfab) - CC BY-NC 4.0 (non-commercial)
+Auto-5 .......... "Auto-5 Low-Poly [FREE]" by JDAM-2000 (Sketchfab) - CC-BY 4.0
+Panzerfaust 60 .. marcusww (Sketchfab) - CC-BY 4.0
+Panzerschreck ... Tactical_Beard (Sketchfab) - CC-BY 4.0
+
+The CC-BY-SA meshes (G43, MG42) and their derivatives stay under CC-BY-SA 4.0.
+The Spear of Destiny mesh is non-commercial (CC BY-NC 4.0).
+Code (zscript, MODELDEF, tools) by Radiant Silvergun.

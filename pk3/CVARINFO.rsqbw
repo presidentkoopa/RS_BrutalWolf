@@ -1,0 +1,6 @@
+// off-hand grab: 0 trigger, 1 off-hand alt (grip on some setups), 2 either
+user int rsqbw_grabbutton = 0;
+// reload button does a full quick reload instead of only dropping the magazine
+user bool rsqbw_buttonreload = false;
+// how far below the eyes (metres) the off hand must be to reach the hip pouch
+user float rsqbw_pouchdrop = 0.35;

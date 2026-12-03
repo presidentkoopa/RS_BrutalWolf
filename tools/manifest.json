@@ -1,0 +1,616 @@
+{
+ "LugerP08": {
+  "flip": false,
+  "roles": {
+   "mag": [
+    {
+     "src": "Magazine_01|Magazine_Follower|Magazine_Plate|Magazine_Spring"
+    }
+   ],
+   "rounds": [
+    {
+     "src": "Bullet_0[2-9]"
+    }
+   ],
+   "chambered": [
+    {
+     "src": "Bullet_01"
+    }
+   ],
+   "toggle": [
+    {
+     "src": "Toggle_Link|Breachlock|Extractor|Locking_Bolt"
+    }
+   ],
+   "trigger": [
+    {
+     "src": "M_Trigger_01"
+    }
+   ]
+  }
+ },
+ "AA12": {
+  "flip": false,
+  "scale_ref": {
+   "role": "body",
+   "length": 0.966
+  },
+  "roles": {
+   "drop": [
+    {
+     "src": "8rnd mag empty|20rnd drum mag empty|^1270n1$"
+    }
+   ],
+   "mag": [
+    {
+     "src": "8rnd mag $|8rnd mag$"
+    }
+   ],
+   "drum": [
+    {
+     "src": "20rnd drum mag$"
+    }
+   ],
+   "shell": [
+    {
+     "src": "12x70"
+    }
+   ],
+   "bolt": [
+    {
+     "src": "bolt carrier"
+    }
+   ],
+   "handle": [
+    {
+     "src": "reload handle"
+    }
+   ],
+   "magrelease": [
+    {
+     "src": "mag release"
+    }
+   ]
+  }
+ },
+ "Auto5": {
+  "flip": false,
+  "roles": {
+   "shell": [
+    {
+     "src": "12G Shell"
+    }
+   ],
+   "bolt": [
+    {
+     "src": "^Bolt$|ChargingHandle"
+    }
+   ],
+   "boltcatch": [
+    {
+     "src": "boltcatch"
+    }
+   ],
+   "trigger": [
+    {
+     "src": "^Trigger$"
+    }
+   ]
+  }
+ },
+ "BAR": {
+  "flip": false,
+  "scale_ref": {
+   "role": "body",
+   "length": 1.214
+  },
+  "roles": {
+   "mag": [
+    {
+     "src": "^Magazine"
+    }
+   ],
+   "bolt": [
+    {
+     "src": "^Bolt"
+    }
+   ],
+   "handle": [
+    {
+     "src": "^Charging Handle_LOW"
+    }
+   ],
+   "trigger": [
+    {
+     "src": "^Trigger_LOW"
+    }
+   ]
+  },
+  "rot": [
+   -90,
+   0,
+   0
+  ]
+ },
+ "FG42": {
+  "flip": false,
+  "roles": {
+   "mag": [
+    {
+     "src": "^Magazine$"
+    }
+   ],
+   "bolt": [
+    {
+     "src": "^Bolt$"
+    }
+   ],
+   "bipod": [
+    {
+     "src": "Bipod"
+    }
+   ],
+   "trigger": [
+    {
+     "src": "^Trigger$"
+    }
+   ]
+  }
+ },
+ "StG44": {
+  "flip": false,
+  "roles": {
+   "mag": [
+    {
+     "src": "^Magazine$"
+    }
+   ],
+   "bolt": [
+    {
+     "src": "Body_Bolt"
+    }
+   ],
+   "trigger": [
+    {
+     "src": "Body_Trigger"
+    }
+   ],
+   "drop": []
+  }
+ },
+ "Gatling": {
+  "flip": true,
+  "roles": {
+   "barrels": [
+    {
+     "src": "^barrels$"
+    }
+   ],
+   "mag": [
+    {
+     "src": "^mag$"
+    }
+   ],
+   "lid": [
+    {
+     "src": "^lid$"
+    }
+   ],
+   "round": [
+    {
+     "src": "^bullet$"
+    }
+   ]
+  }
+ },
+ "Knife": {
+  "flip": false,
+  "roles": {
+   "drop": [
+    {
+     "src": "Multitool"
+    }
+   ],
+   "scabbard": [
+    {
+     "src": "Scabbard"
+    }
+   ]
+  }
+ },
+ "M1Garand": {
+  "flip": false,
+  "roles": {
+   "clip": [
+    {
+     "src": "^meshId0$"
+    }
+   ]
+  }
+ },
+ "M30": {
+  "flip": false,
+  "roles": {
+   "barrels": [
+    {
+     "src": "barrel_low|chambers_low"
+    }
+   ],
+   "release": [
+    {
+     "src": "release_low"
+    }
+   ],
+   "trigger": [
+    {
+     "src": "trigger_low"
+    }
+   ]
+  }
+ },
+ "TeslaGewehr": {
+  "flip": true,
+  "roles": {
+   "battery": [
+    {
+     "src": "^battery"
+    }
+   ],
+   "trigger": [
+    {
+     "src": "^trigger_low"
+    }
+   ]
+  }
+ },
+ "TrenchGun": {
+  "flip": false,
+  "roles": {
+   "shell": [
+    {
+     "src": "^12 cal$"
+    }
+   ],
+   "pump": [
+    {
+     "src": "m 97 add1"
+    }
+   ],
+   "hammer": [
+    {
+     "src": "m 97 add3"
+    }
+   ],
+   "trigger": [
+    {
+     "src": "m 97 add4"
+    }
+   ]
+  }
+ },
+ "Panzerfaust": {
+  "flip": false,
+  "scale_ref": {
+   "role": "body",
+   "length": 1.045
+  },
+  "roles": {
+   "drop": [
+    {
+     "src": "^tube$|patrone2|d11|d22|d33|d44|spring1|^\u04325$"
+    }
+   ],
+   "warhead": [
+    {
+     "src": "^patrone$"
+    }
+   ],
+   "sight": [
+    {
+     "src": "^circle$|^pin$"
+    }
+   ]
+  }
+ },
+ "PPSh41": {
+  "flip": false,
+  "roles": {
+   "drum": [
+    {
+     "src": "Drum Magazine"
+    }
+   ],
+   "round": [
+    {
+     "src": "^Bullet$"
+    }
+   ],
+   "bolt": [
+    {
+     "ids": [
+      13,
+      14
+     ]
+    }
+   ]
+  }
+ },
+ "Axe": {
+  "flip": false,
+  "roles": {}
+ },
+ "SpearOfDestiny": {
+  "flip": false,
+  "roles": {}
+ },
+ "Flammenwerfer": {
+  "rot": [
+   0,
+   90,
+   0
+  ],
+  "scale_ref": {
+   "role": "body",
+   "length": 0.95
+  },
+  "roles": {
+   "drop": [
+    {
+     "minsize": 1.2
+    }
+   ],
+   "pack": [
+    {
+     "box": [
+      [
+       -9,
+       -9,
+       -9
+      ],
+      [
+       9,
+       0.33,
+       9
+      ]
+     ]
+    },
+    {
+     "box": [
+      [
+       -9,
+       -9,
+       -9
+      ],
+      [
+       0.02,
+       9,
+       9
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "Kar98k": {
+  "flip": true,
+  "roles": {
+   "bolt": [
+    {
+     "src": "^K_Met4$"
+    }
+   ]
+  }
+ },
+ "Panzerschreck": {
+  "flip": false,
+  "roles": {}
+ },
+ "MP40": {
+  "flip": false,
+  "roles": {
+   "mag": [
+    {
+     "box": [
+      [
+       0.1,
+       -1,
+       -0.16
+      ],
+      [
+       0.19,
+       1,
+       -0.02
+      ]
+     ]
+    },
+    {
+     "ids": [
+      14
+     ]
+    }
+   ],
+   "bolt": [
+    {
+     "ids": [
+      9,
+      10,
+      18,
+      19
+     ]
+    }
+   ]
+  }
+ },
+ "ThompsonM1A1": {
+  "flip": true,
+  "roles": {
+   "mag": [
+    {
+     "ids": [
+      8,
+      13
+     ]
+    }
+   ]
+  }
+ },
+ "Colt1911": {
+  "flip": true,
+  "roles": {
+   "slide": [
+    {
+     "ids": [
+      1,
+      13
+     ]
+    }
+   ],
+   "barrel": [
+    {
+     "ids": [
+      3
+     ]
+    }
+   ],
+   "mag": [
+    {
+     "ids": [
+      2
+     ]
+    }
+   ],
+   "rounds": [
+    {
+     "ids": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ]
+    }
+   ],
+   "hammer": [
+    {
+     "ids": [
+      4
+     ]
+    }
+   ]
+  }
+ },
+ "G43": {
+  "flip": false,
+  "roles": {
+   "mag": [
+    {
+     "ids": [
+      1,
+      11
+     ]
+    }
+   ]
+  }
+ },
+ "Revolver357": {
+  "flip": true,
+  "roles": {
+   "round": [
+    {
+     "ids": [
+      10
+     ]
+    }
+   ],
+   "cylinder": [
+    {
+     "box": [
+      [
+       -0.026,
+       -0.026,
+       -0.009
+      ],
+      [
+       0.027,
+       0.026,
+       0.036
+      ]
+     ],
+     "maxsize": 0.05
+    }
+   ]
+  }
+ },
+ "MG42": {
+  "flip": true,
+  "roles": {
+   "cover": [
+    {
+     "ids": [
+      9
+     ]
+    }
+   ]
+  }
+ },
+ "WaltherP38": {
+  "rot": [
+   0,
+   -147,
+   0
+  ],
+  "scale_ref": {
+   "role": "body",
+   "length": 0.216
+  },
+  "roles": {
+   "round": [
+    {
+     "ids": [
+      13
+     ]
+    }
+   ],
+   "mag": [
+    {
+     "ids": [
+      2,
+      37
+     ]
+    }
+   ],
+   "drop": [
+    {
+     "box": [
+      [
+       -9,
+       -9,
+       -9
+      ],
+      [
+       1.5,
+       9,
+       9
+      ]
+     ]
+    },
+    {
+     "box": [
+      [
+       2.5,
+       -9,
+       -3
+      ],
+      [
+       8,
+       9,
+       0.3
+      ]
+     ]
+    }
+   ]
+  }
+ }
+}

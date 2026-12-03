@@ -1,0 +1,9 @@
+version "4.14"
+
+// RS Brutal Wolf VR Weapons (RSQBW) for QuestZDoom 17.3
+#include "zscript/rsqbw/util.zs"
+#include "zscript/rsqbw/gun.zs"
+#include "zscript/rsqbw/hands.zs"
+#include "zscript/rsqbw/drop.zs"
+#include "zscript/rsqbw/handler.zs"
+#include "zscript/rsqbw/mp40.zs"

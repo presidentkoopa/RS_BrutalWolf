@@ -1,0 +1,60 @@
+// RS Brutal Wolf VR weapons. Meshes are metre-scale OBJs with the origin at the pistol grip.
+// HUD: Scale 100 makes one OBJ unit one metre in the controller's space; Offset cancels the
+// engine's built-in (0, 5, 30) cm shift so the grip sits on the controller.
+// One part per Model block: a block draws every model it lists on each of its frames.
+// World: Scale 34 = vr_vunits_per_meter (vertical / 1.2 for the pixel stretch).
+
+Model RSQBW_MP40
+{
+	Path "models/rs_bw/mp40"
+	Model 0 "body.obj"
+	Scale 100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQMP A 0 0
+}
+
+Model RSQBW_MP40
+{
+	Path "models/rs_bw/mp40"
+	Model 0 "mag.obj"
+	Scale 100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQMP B 0 0
+}
+
+Model RSQBW_MP40
+{
+	Path "models/rs_bw/mp40"
+	Model 0 "bolt.obj"
+	Scale 100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQMP C 0 0
+}
+
+Model RSQBW_MP40
+{
+	Path "models/rs_bw/mp40"
+	Model 0 "body.obj"
+	Scale 34 34 28.33
+	USEACTORPITCH
+	FrameIndex RQMW A 0 0
+}
+
+Model RSQBW_Hands
+{
+	Path "models/rs_bw/mp40"
+	Model 0 "mag.obj"
+	Scale 100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQMP B 0 0
+}
+
+Model RSQBW_DropMag
+{
+	Path "models/rs_bw/mp40"
+	Model 0 "mag_w.obj"
+	Scale 34 34 28.33
+	USEACTORPITCH
+	USEACTORROLL
+	FrameIndex RQMP B 0 0
+}

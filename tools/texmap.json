@@ -1,0 +1,6 @@
+{
+ "Kar98k": {"^Met1": "K_Metal_A_2_1.png", "^Met2": "k_met_2_2_a.png", "^Wood": "k_wood_2_a.png"},
+ "Axe": {"^axe": "tools_12_axe_low_axe_BaseColor.jpeg"},
+ "Panzerschreck": {"Material_0": "Main_001_albedo.jpeg"},
+ "TrenchGun": {"007": "m97_a.png", "008": "m97_1_a.png", "002": "12c_a.png"}
+}
