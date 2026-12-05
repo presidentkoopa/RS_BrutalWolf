@@ -1289,10 +1289,30 @@ Model RSQBW_Nebelwerfer
 Model RSQBW_Nebelwerfer
 {
 	Path "models/rs_bw/nebelwerfer"
+	Model 0 "rockets.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQNB D 0 0
+}
+
+Model RSQBW_Nebelwerfer
+{
+	Path "models/rs_bw/nebelwerfer"
 	Model 0 "body.obj"
+	Model 1 "rockets.obj"
 	Scale 34 34 28.33
 	USEACTORPITCH
 	FrameIndex RQNB F 0 0
+	FrameIndex RQNB F 1 0
+}
+
+Model RSQ_Hands
+{
+	Path "models/rs_bw/nebelwerfer"
+	Model 0 "round_h.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQNB E 0 0
 }
 
 // leichenfaust
@@ -1308,10 +1328,40 @@ Model RSQBW_Leichenfaust
 Model RSQBW_Leichenfaust
 {
 	Path "models/rs_bw/leichenfaust"
+	Model 0 "cell.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQLF B 0 0
+}
+
+Model RSQBW_Leichenfaust
+{
+	Path "models/rs_bw/leichenfaust"
 	Model 0 "body.obj"
+	Model 1 "cell.obj"
 	Scale 34 34 28.33
 	USEACTORPITCH
 	FrameIndex RQLF F 0 0
+	FrameIndex RQLF F 1 0
+}
+
+Model RSQ_Hands
+{
+	Path "models/rs_bw/leichenfaust"
+	Model 0 "cell_h.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQLF B 0 0
+}
+
+Model RSQBW_DropMag
+{
+	Path "models/rs_bw/leichenfaust"
+	Model 0 "cell_w.obj"
+	Scale 34 34 28.33
+	USEACTORPITCH
+	USEACTORROLL
+	FrameIndex RQLF B 0 0
 }
 
 // knife
@@ -2176,10 +2226,21 @@ Model RSQBW_Leichenfaust1943
 Model RSQBW_Leichenfaust1943
 {
 	Path "models/rs_bw/leichenfaust"
+	Model 0 "cell.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQLF B 0 0
+}
+
+Model RSQBW_Leichenfaust1943
+{
+	Path "models/rs_bw/leichenfaust"
 	Model 0 "body.obj"
+	Model 1 "cell.obj"
 	Scale 34 34 28.33
 	USEACTORPITCH
 	FrameIndex RQLF F 0 0
+	FrameIndex RQLF F 1 0
 }
 
 // debris chips for enhanced ballistics (BD22 VR Weapons): A-D chips, E-H chunks, I-L clods

@@ -445,10 +445,12 @@ class RSQBW_Nebelwerfer : RSQBW_Gun
 	Default { Weapon.SlotNumber 7; Weapon.SelectionOrder 2700; Inventory.PickupSound "PNZPCK"; Inventory.PickupMessage "Picked up an experimental portable NebelWerfer (SLOT 7)"; Tag "Portable NebelWerfer"; }
 	override void SetupRig()
 	{
-		RigAmmo('NebelWerfer', 'NebelReserve', 'None', 'RQNB', 0);
-		rFeed = F_DIRECT;
+		// six tubes: rockets go in one at a time at the front of the cluster, from the pouch; shown in the tubes while any is loaded
+		RigAmmo('NebelWerfer', 'NebelReserve', 'None', 'RQNB', 6);
+		RigPort((0.42, 0, 0.048), (0.44, 0, 0.048), 1, false);
+		rExtra = X_LOADED;
 		RigMissile("NEBF1", 'NebRocket', 21, false);
-		sCycle = "NEBR1"; rCycleAt = 11;
+		RigSounds("NEBR1", "NEBR1", "NEBR1", "NEBR1", "NEBR1");
 		rKick = 0.05;
 		sDraw = "PANUP";
 	}
@@ -459,9 +461,12 @@ class RSQBW_Leichenfaust : RSQBW_Gun
 	Default { Weapon.SlotNumber 9; Weapon.SelectionOrder 2900; Inventory.PickupMessage "Picked up an experimental Leichenfaust 1944 (SLOT 9)"; Tag "LeichenFaust 1944"; Obituary "%o was blown up by %k's Leichenfaust."; }
 	override void SetupRig()
 	{
-		RigAmmo('Leichenfaust', 'EnergyReserve', 'None', 'RQLF', 0);
-		rFeed = F_DIRECT; rPerShot = 50;
+		// an energy cell (the Tesla's battery) pushed down into the top of the stock: 200 energy, 50 a shot, as Brutal Wolfenstein
+		RigAmmo('Leichenfaust', 'EnergyReserve', 'None', 'RQLF', 200);
+		RigMag((-0.043, 0, 0.150), (0, 0, -1), 0.06, (-0.043, 0, 0.204), (-0.043, 0, 0.150));
+		rPerShot = 50;
 		RigMissile("LCHF1", 'LFBALL', 30, false);
+		RigSounds("TESR1", "TESR2", "TESR1", "TESR2", "TESR2");
 		rKick = 0.06;
 		sDraw = "LCHUP";
 	}
@@ -473,7 +478,7 @@ class RSQBW_Leichenfaust1943 : RSQBW_Leichenfaust
 	override void SetupRig()
 	{
 		Super.SetupRig();
-		RigAmmo('Leichenfaust_1943', 'LeichenfaustAmmo', 'None', 'RQLF', 0);
+		RigAmmo('Leichenfaust_1943', 'LeichenfaustAmmo', 'None', 'RQLF', 3);	// its own charges, one a shot
 		rPerShot = 1;
 		RigMissile("LCHF1", 'LFBALL_2', 30, false);
 	}

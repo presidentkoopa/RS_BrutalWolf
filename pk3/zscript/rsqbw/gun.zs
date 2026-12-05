@@ -46,7 +46,7 @@ class RSQBW_Gun : Weapon abstract
 		let rr = Owner.FindInventory('MauserClip');
 		if (rr && rr.Amount > 0) { rr.Amount--; rifleLoaded = true; }
 	}
-	enum EExtra { X_NONE, X_CHAMBER, X_SPIN, X_LID, X_BOLT };
+	enum EExtra { X_NONE, X_CHAMBER, X_SPIN, X_LID, X_BOLT, X_LOADED };	// X_LOADED: shown while anything is loaded (the Nebelwerfer's rockets)
 
 	// ---- rig (gun frame: metres, x forward, y left, z up, origin at the grip) ----
 	Name rReserve, rLoaded, rOriginal;
@@ -825,7 +825,7 @@ class RSQBW_Gun : Weapon abstract
 		case A_MANUAL: return chambered && !isOpen;
 		case A_BREAK:  return !isOpen && openF < 0.05 && magRounds > 0;
 		}
-		return magIn && magRounds > 0;
+		return (magIn || rFeed == F_PORT) && magRounds >= max(1, rPerShot);
 	}
 
 	// ---- the empty case, out of the gun's own ejection port (after BD22 VR Weapons' RSA_Casings) ----
@@ -909,7 +909,7 @@ class RSQBW_Gun : Weapon abstract
 			hasCase = true;
 			break;
 		default:
-			magRounds--;
+			magRounds = max(0, magRounds - max(1, rPerShot));
 			if (rAction == A_BREAK) spent++;
 			break;
 		}
@@ -992,7 +992,7 @@ class RSQBW_Gun : Weapon abstract
 
 	void ShowExtra(PlayerInfo plr)
 	{
-		bool on = rExtra == X_SPIN || rExtra == X_LID || rExtra == X_BOLT || (rExtra == X_CHAMBER && chambered);
+		bool on = rExtra == X_SPIN || rExtra == X_LID || rExtra == X_BOLT || (rExtra == X_CHAMBER && chambered) || (rExtra == X_LOADED && magRounds > 0);
 		let psp = plr.FindPSprite(bOffhandWeapon ? L_EXTRA + OFF_LAYERS : L_EXTRA);
 		if (on != (psp != null)) SetPart(plr, L_EXTRA, on, 3, self);
 	}
@@ -1000,7 +1000,7 @@ class RSQBW_Gun : Weapon abstract
 	override void Tick()
 	{
 		Super.Tick();
-		if (rExtra == X_CHAMBER && Owner && Owner.player && Mine(Owner.player)) ShowExtra(Owner.player);
+		if ((rExtra == X_CHAMBER || rExtra == X_LOADED) && Owner && Owner.player && Mine(Owner.player)) ShowExtra(Owner.player);
 	}
 
 	// ------------------------------------------------------------------

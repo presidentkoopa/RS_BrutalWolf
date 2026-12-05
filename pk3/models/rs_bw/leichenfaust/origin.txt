@@ -1,2 +1,3 @@
 "energy gun prototype (project c0r3)" by AbyssIktyjjjrthbhvrtggfgvb, Sketchfab, CC-BY 4.0: the Leichenfaust
 tools/import_special.py: 0.95 m long, gun hand at the origin
+cell.obj: the Tesla gun's battery (teslagewehr/battery.obj) moved +0.143 F, +0.054 U onto the top of the stock

@@ -28,8 +28,8 @@ W = {
  'panzerschreck': ('RSQBW_Panzerschreck', 'RQPS', {'B': 'rocket'}),
  'flammenwerfer': ('RSQBW_Flammenwerfer', 'RQFL', {}),
  'teslagewehr': ('RSQBW_Tesla', 'RQTE', {'B': 'battery'}),
- 'nebelwerfer': ('RSQBW_Nebelwerfer', 'RQNB', {}),
- 'leichenfaust': ('RSQBW_Leichenfaust', 'RQLF', {}),
+ 'nebelwerfer': ('RSQBW_Nebelwerfer', 'RQNB', {'D': 'rockets', 'E': 'round'}),
+ 'leichenfaust': ('RSQBW_Leichenfaust', 'RQLF', {'B': 'cell'}),
  'knife': ('RSQBW_Knife', 'RQKN', {}),
  'axe': ('RSQBW_Axe', 'RQAX', {}),
  'spearofdestiny': ('RSQBW_Spear', 'RQSD', {}),
@@ -41,6 +41,6 @@ HOLD = {
  'mp40': 'D', 'thompsonm1a1': 'D', 'stg44': 'A', 'fg42': 'H', 'bar': 'H', 'g43': 'H', 'aa12': 'A',
  'colt1911': 'B', 'waltherp38': 'B', 'lugerp08': 'B',
  'ppsh41': 'E', 'mg42': 'Q', 'teslagewehr': 'H', 'm1garand': 'X',
- 'panzerfaust': 'D', 'panzerschreck': 'D',
+ 'panzerfaust': 'D', 'panzerschreck': 'D', 'leichenfaust': 'H', 'nebelwerfer': 'T',
  'trenchgun': 'X', 'auto5': 'X', 'm30': 'X', 'revolver357': 'W', 'kar98k': 'W',
 }

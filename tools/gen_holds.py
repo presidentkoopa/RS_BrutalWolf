@@ -12,7 +12,7 @@ REF = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'h
 REF = {v['letter']: v for v in REF.values()}
 PALM = np.array([-1.5, 2.0, -4.5])		# BD22 VR RSR.PalmGrab: the middle of the closed off hand, cm
 UPRIGHT = ('mg42',)			# boxes: kept as they sit in the gun, centre on the reference object's centre
-FLIP = ('teslagewehr',)		# parts pushed DOWN into the gun: the leading end leaves the bottom of the fist
+FLIP = ('teslagewehr', 'leichenfaust')		# parts pushed DOWN into the gun: the leading end leaves the bottom of the fist
 GRIP_AT = {'panzerfaust': 30.0, 'panzerschreck': 30.0}	# cm from the trailing end: the hand closes on the stem behind the warhead
 
 def rigs():
