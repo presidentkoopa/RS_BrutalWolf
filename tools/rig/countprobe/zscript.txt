@@ -1,0 +1,21 @@
+version "4.10"
+class TProbe : EventHandler
+{
+	int dt, rnd, dots;
+	override void OnRegister() { SetOrder(-100000); }
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		if (!e.Thing) return;
+		Name n = e.Thing.GetClassName();
+		if (n == 'DecorativeTracer') dt++;
+		else if (n == 'RSQ_PlayerRound') rnd++;
+		else if (n == 'RSQ_DakkaDot') dots++;
+	}
+	int tt;
+	override void WorldTick()
+	{
+		{ let it = ThinkerIterator.Create('Actor'); Actor a; while (a = Actor(it.Next())) if ((a.GetClassName() == 'DecorativeTracer' || a.GetClassName() == 'RSQ_NoTracer') && !a.bInvisible) { tt++; if (a.GetAge() <= 1) Console.Printf("TPN t%d new %s age %d target %s", level.maptime, a.GetClassName(), a.GetAge(), a.target ? a.target.GetClassName() : 'none'); } }
+		if (level.maptime % 35 == 0 && (dt || rnd)) Console.Printf("TPR tracer-tics %d t%d rounds %d dots %d live %d", tt, level.maptime, rnd, dots, CountLive());
+	}
+	int CountLive() { int c; let it = ThinkerIterator.Create('Actor'); Actor a; while (a = Actor(it.Next())) if (a.GetClassName() == 'DecorativeTracer') { c++; Console.Printf("TPL live tracer target %s player %d age? vel %.1f", a.target ? a.target.GetClassName() : 'none', a.target && a.target.player, a.vel.Length()); } return c; }
+}
