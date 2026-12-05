@@ -1,0 +1,2 @@
+"energy gun prototype (project c0r3)" by AbyssIktyjjjrthbhvrtggfgvb, Sketchfab, CC-BY 4.0: the Leichenfaust
+tools/import_special.py: 0.95 m long, gun hand at the origin

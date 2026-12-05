@@ -28,6 +28,8 @@ W = {
  'panzerschreck': ('RSQBW_Panzerschreck', 'RQPS', {'B': 'rocket'}),
  'flammenwerfer': ('RSQBW_Flammenwerfer', 'RQFL', {}),
  'teslagewehr': ('RSQBW_Tesla', 'RQTE', {'B': 'battery'}),
+ 'nebelwerfer': ('RSQBW_Nebelwerfer', 'RQNB', {}),
+ 'leichenfaust': ('RSQBW_Leichenfaust', 'RQLF', {}),
  'knife': ('RSQBW_Knife', 'RQKN', {}),
  'axe': ('RSQBW_Axe', 'RQAX', {}),
  'spearofdestiny': ('RSQBW_Spear', 'RQSD', {}),

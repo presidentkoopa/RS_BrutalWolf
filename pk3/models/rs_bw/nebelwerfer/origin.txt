@@ -1,0 +1,2 @@
+"Launcher-X" by Vijaysarathi (vjprojects2020), Sketchfab, CC-BY 4.0: Brutal Wolfenstein's portable Nebelwerfer
+tools/import_special.py: 1.15 m long, gun hand at the origin

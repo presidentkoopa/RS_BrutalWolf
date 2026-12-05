@@ -92,6 +92,8 @@ class RSQBW_Gun : Weapon abstract
 	Sound sFire2;		// fire, every other shot (MG 42: F2 / F3)
 	Sound sFireBoth;	// both barrels at once (M30: M30F1)
 	Sound sFireStop;	// trigger let go after firing (Gatling spin-down, flamethrower cut-off, Tesla power-off)
+	int rPerShot;		// a direct-fed gun's ammunition per shot (the Leichenfaust 1944: 50 energy); 0 = 1
+	Sound sCycle; int rCycleAt, cycleTic;	// a reload sound this many tics after each shot (the Nebelwerfer's next rocket)
 	bool rFireLoops;	// sFire is a loop held while firing (the flamethrower), not a shot
 	Sound sIdle;		// a loop while the gun is in the hand (the flamethrower's pilot light)
 	Sound lastSnd; int lastSndTic; bool firing, fireFlip;
@@ -814,7 +816,7 @@ class RSQBW_Gun : Weapon abstract
 		if (rExtra == X_LID && (lidOpen || lidF > 0.05)) return false;
 		switch (rFeed)
 		{
-		case F_DIRECT: return Ammo1 && Ammo1.Amount > 0;
+		case F_DIRECT: return Ammo1 && Ammo1.Amount >= max(1, rPerShot);
 		}
 		switch (rAction)
 		{
@@ -882,7 +884,8 @@ class RSQBW_Gun : Weapon abstract
 
 		if (rFeed == F_DIRECT)
 		{
-			if (Ammo1) Ammo1.Amount--;
+			if (Ammo1) Ammo1.Amount = max(0, Ammo1.Amount - max(1, rPerShot));
+			if (sCycle) cycleTic = level.maptime + rCycleAt;
 			SyncAmmo();
 			return;
 		}
@@ -1071,6 +1074,7 @@ class RSQBW_Gun : Weapon abstract
 			if (rFireLoops) Owner.A_StopSound(CHAN_WEAPON);
 			if (sFireStop) Owner.A_StartSound(sFireStop, CHAN_AUTO);
 		}
+		if (cycleTic > 0 && level.maptime >= cycleTic) { cycleTic = 0; if (sCycle && mine) Owner.A_StartSound(sCycle, CHAN_AUTO); }
 		if (sIdle)
 		{
 			int ch = bOffhandWeapon ? CHAN_7 + 1 : CHAN_7;

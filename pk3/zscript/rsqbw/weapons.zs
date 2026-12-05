@@ -401,7 +401,7 @@ class RSQBW_Sprites : Actor
 	Spawn:
 		RQMP ABCDEF 0; RQC1 ABCDEF 0; RQP3 ABCDEF 0; RQLU ABCDEF 0; RQRV ABCDEF 0; RQTH ABCDEF 0; RQPP ABCDEF 0;
 		RQSG ABCDEF 0; RQFG ABCDEF 0; RQBA ABCDEF 0; RQTR ABCDEF 0; RQA5 ABCDEF 0; RQM3 ABCDEF 0; RQAA ABCDEF 0;
-		RQG4 ABCDEF 0; RQGA ABCDEF 0; RQKA ABCDEF 0; RQMG ABCDEFG 0; RQGT ABCDEF 0; RQPF ABCDEF 0; RQPS ABCDEF 0;
+		RQG4 ABCDEF 0; RQGA ABCDEF 0; RQKA ABCDEF 0; RQMG ABCDEFG 0; RQNB ABCDEF 0; RQLF ABCDEF 0; RQGT ABCDEF 0; RQPF ABCDEF 0; RQPS ABCDEF 0;
 		RQFL ABCDEF 0; RQTE ABCDEF 0; RQKN ABCDEF 0; RQAX ABCDEF 0; RQSD ABCDEF 0; RQFS ABCDEF 0;
 		RQWH ABC 0; RQWF ABCDEFGHIJKLMNOPQRSTUVWXY 0;	// the off hand: free, and its holds
 		Stop;
@@ -435,5 +435,46 @@ class RSQBW_BlueMP40 : RSQBW_MP40
 		rCasing = 'None';
 		RigSounds("BMP40R1", "BMP40R2", "BMP40R3", "BMP40R3", "BMP40R2");
 		sDraw = "BMP40R3";
+	}
+}
+
+// Brutal Wolfenstein's experimental launchers (NebelWerfer.dec, Leichenfaust.dec): one shot, then an automatic reload, all from
+// the reserve. Models: tools/import_special.py.
+class RSQBW_Nebelwerfer : RSQBW_Gun
+{
+	Default { Weapon.SlotNumber 7; Weapon.SelectionOrder 2700; Inventory.PickupSound "PNZPCK"; Inventory.PickupMessage "Picked up an experimental portable NebelWerfer (SLOT 7)"; Tag "Portable NebelWerfer"; }
+	override void SetupRig()
+	{
+		RigAmmo('NebelWerfer', 'NebelReserve', 'None', 'RQNB', 0);
+		rFeed = F_DIRECT;
+		RigMissile("NEBF1", 'NebRocket', 21, false);
+		sCycle = "NEBR1"; rCycleAt = 11;
+		rKick = 0.05;
+		sDraw = "PANUP";
+	}
+}
+
+class RSQBW_Leichenfaust : RSQBW_Gun
+{
+	Default { Weapon.SlotNumber 9; Weapon.SelectionOrder 2900; Inventory.PickupMessage "Picked up an experimental Leichenfaust 1944 (SLOT 9)"; Tag "LeichenFaust 1944"; Obituary "%o was blown up by %k's Leichenfaust."; }
+	override void SetupRig()
+	{
+		RigAmmo('Leichenfaust', 'EnergyReserve', 'None', 'RQLF', 0);
+		rFeed = F_DIRECT; rPerShot = 50;
+		RigMissile("LCHF1", 'LFBALL', 30, false);
+		rKick = 0.06;
+		sDraw = "LCHUP";
+	}
+}
+
+class RSQBW_Leichenfaust1943 : RSQBW_Leichenfaust
+{
+	Default { Inventory.PickupSound "L43PCK"; Inventory.PickupMessage "Picked up an experimental Leichenfaust 1943 (SLOT 9)"; Tag "LeichenFaust 1943"; }
+	override void SetupRig()
+	{
+		Super.SetupRig();
+		RigAmmo('Leichenfaust_1943', 'LeichenfaustAmmo', 'None', 'RQLF', 0);
+		rPerShot = 1;
+		RigMissile("LCHF1", 'LFBALL_2', 30, false);
 	}
 }

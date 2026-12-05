@@ -95,5 +95,5 @@ if __name__ == '__main__':
     import re, glob
     here = os.path.dirname(os.path.abspath(__file__)); guns = []
     for p in ('weapons.zs', 'melee.zs'):
-        guns += re.findall(r'^class (RSQBW_(?!Off_)\w+) : RSQBW_(?:Gun|Melee|LugerP08|MP40)\s*$', open(here + '/../pk3/zscript/rsqbw/' + p).read(), re.M)
+        guns += re.findall(r'^class (RSQBW_(?!Off_)\w+) : RSQBW_(?:Gun|Melee|LugerP08|MP40|Leichenfaust)\s*$', open(here + '/../pk3/zscript/rsqbw/' + p).read(), re.M)
     build(guns, here + '/RSQBW-TestRoom.wad'); print(len(guns), 'weapons ->', here + '/RSQBW-TestRoom.wad')

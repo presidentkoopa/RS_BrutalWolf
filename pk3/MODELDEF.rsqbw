@@ -1276,6 +1276,44 @@ Model RSQBW_DropMag
 	FrameIndex RQTE B 0 0
 }
 
+// nebelwerfer
+Model RSQBW_Nebelwerfer
+{
+	Path "models/rs_bw/nebelwerfer"
+	Model 0 "body.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQNB A 0 0
+}
+
+Model RSQBW_Nebelwerfer
+{
+	Path "models/rs_bw/nebelwerfer"
+	Model 0 "body.obj"
+	Scale 34 34 28.33
+	USEACTORPITCH
+	FrameIndex RQNB F 0 0
+}
+
+// leichenfaust
+Model RSQBW_Leichenfaust
+{
+	Path "models/rs_bw/leichenfaust"
+	Model 0 "body.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQLF A 0 0
+}
+
+Model RSQBW_Leichenfaust
+{
+	Path "models/rs_bw/leichenfaust"
+	Model 0 "body.obj"
+	Scale 34 34 28.33
+	USEACTORPITCH
+	FrameIndex RQLF F 0 0
+}
+
 // knife
 Model RSQBW_Knife
 {
@@ -2123,6 +2161,25 @@ Model RSQBW_BlueMP40
 	FrameIndex RQMP F 0 0
 	FrameIndex RQMP F 1 0
 	FrameIndex RQMP F 2 0
+}
+
+// RSQBW_Leichenfaust1943
+Model RSQBW_Leichenfaust1943
+{
+	Path "models/rs_bw/leichenfaust"
+	Model 0 "body.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQLF A 0 0
+}
+
+Model RSQBW_Leichenfaust1943
+{
+	Path "models/rs_bw/leichenfaust"
+	Model 0 "body.obj"
+	Scale 34 34 28.33
+	USEACTORPITCH
+	FrameIndex RQLF F 0 0
 }
 
 // debris chips for enhanced ballistics (BD22 VR Weapons): A-D chips, E-H chunks, I-L clods

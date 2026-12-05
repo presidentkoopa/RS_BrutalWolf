@@ -68,7 +68,7 @@ for blk in out:
     if m and m.group(1) in _dual: _extra.append(blk.replace('Model RSQBW_' + m.group(1) + '\n', 'Model RSQBW_Off_' + m.group(1) + '\n', 1))
 out += ['// dual wield: the off-hand copies'] + _extra
 # special editions: the gun's own blocks, drawn from a recoloured copy of its folder (pk3/zscript/rsqbw/weapons.zs)
-VARIANTS = {'RSQBW_GoldenP08': ('RSQBW_LugerP08', 'lugerp08', 'lugerp08gold'), 'RSQBW_BlueMP40': ('RSQBW_MP40', 'mp40', 'mp40blue')}
+VARIANTS = {'RSQBW_GoldenP08': ('RSQBW_LugerP08', 'lugerp08', 'lugerp08gold'), 'RSQBW_BlueMP40': ('RSQBW_MP40', 'mp40', 'mp40blue'), 'RSQBW_Leichenfaust1943': ('RSQBW_Leichenfaust', 'leichenfaust', 'leichenfaust')}
 for vc, (bc, bd, vd) in VARIANTS.items():
     out.append('// ' + vc)
     for blk in list(out):

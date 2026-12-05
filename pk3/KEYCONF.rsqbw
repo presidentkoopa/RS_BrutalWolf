@@ -5,14 +5,14 @@
 weaponsection "RSQBW"
 
 setslot 1 RSQBW_Fists RSQBW_Knife BWKnifeAndMelee RSQBW_Axe BWAxe2 RSQBW_Spear BWSOD
-setslot 2 RSQBW_Colt1911 Colt1911 Dual1911 RSQBW_WaltherP38 WaltherP38 DualP38 RSQBW_LugerP08 LugerP08 DualP08 RSQBW_Revolver BWRevolver DualRevolver GoldenP08
-setslot 3 RSQBW_Thompson BWThompson DualTommy RSQBW_PPSh41 BWPapasha DualPPSH RSQBW_BAR BWBAR DualBAR BLUEMP40 BWCUM RSQBW_MP40 MP40 DualMP40 RSQBW_FG42 BWFG42 DualFG42 RSQBW_StG44 BWSTG44 DualSTG44
+setslot 2 RSQBW_Colt1911 Colt1911 Dual1911 RSQBW_WaltherP38 WaltherP38 DualP38 RSQBW_LugerP08 LugerP08 DualP08 RSQBW_GoldenP08 GoldenP08 RSQBW_Revolver BWRevolver DualRevolver
+setslot 3 RSQBW_Thompson BWThompson DualTommy RSQBW_PPSh41 BWPapasha DualPPSH RSQBW_BAR BWBAR DualBAR RSQBW_BlueMP40 BLUEMP40 BWCUM RSQBW_MP40 MP40 DualMP40 RSQBW_FG42 BWFG42 DualFG42 RSQBW_StG44 BWSTG44 DualSTG44
 setslot 4 RSQBW_Auto5 BWAuto5 DualAuto5 RSQBW_TrenchGun BWTGUN RSQBW_M30 BWM30 DualM30 RSQBW_AA12 BWAA12 DUALAA12
 setslot 5 RSQBW_Garand BWGarand DualGarand RSQBW_G43 BWG43 DualG43 BWKar98Classic RSQBW_Kar98k BWKar98
 setslot 6 RSQBW_MG42 BWMG42 DualMG42 RSQBW_Gatling BWGatling DualGatling
-setslot 7 RSQBW_Panzerfaust BWPANZERFAUST RSQBW_Panzerschreck Panzerschreck NebelWerfer
+setslot 7 RSQBW_Panzerfaust BWPANZERFAUST RSQBW_Panzerschreck Panzerschreck RSQBW_Nebelwerfer NebelWerfer
 setslot 8 RSQBW_Flammenwerfer BWFM RSQBW_Tesla BWTesla DualTesla
-setslot 9 Leichenfaust Leichenfaust_1943
+setslot 9 RSQBW_Leichenfaust Leichenfaust RSQBW_Leichenfaust1943 Leichenfaust_1943
 
 alias rsqbw_dual "netevent rsqbw_dual"
 addkeysection "Brutal Wolf VR Weapons" RSQBWKeys
