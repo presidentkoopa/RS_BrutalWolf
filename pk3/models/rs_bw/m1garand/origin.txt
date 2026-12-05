@@ -1,1 +1,3 @@
 gun-frame origin (F L U m) -0.25 0 -0.03
+
+2026-12-05: body, bolt and clip moved 0.83 cm right: the first seating centred the bounding box, which includes the operating-rod handle on the right, so the barrel sat left of the hand. RigMag / RigAction L changed with it.

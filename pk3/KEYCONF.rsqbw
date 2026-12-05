@@ -13,3 +13,7 @@ setslot 6 RSQBW_MG42 BWMG42 DualMG42 RSQBW_Gatling BWGatling DualGatling
 setslot 7 RSQBW_Panzerfaust BWPANZERFAUST RSQBW_Panzerschreck Panzerschreck NebelWerfer
 setslot 8 RSQBW_Flammenwerfer BWFM RSQBW_Tesla BWTesla DualTesla
 setslot 9 Leichenfaust Leichenfaust_1943
+
+alias rsqbw_dual "netevent rsqbw_dual"
+addkeysection "Brutal Wolf VR Weapons" RSQBWKeys
+addmenukey "Dual Wield (second gun in the off hand)" rsqbw_dual

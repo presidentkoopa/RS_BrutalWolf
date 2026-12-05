@@ -4,6 +4,13 @@
 
 class RSQBW_Util abstract
 {
+	// left-handed play (QuestZDoom's control scheme 10 and up): the gun is on the left controller, which the engine draws mirrored
+	static bool Lefty()
+	{
+		let cv = CVar.FindCVar('vr_control_scheme');
+		return cv && cv.GetInt() >= 10;
+	}
+
 	static double VUPM()
 	{
 		let cv = CVar.FindCVar("vr_vunits_per_meter");
@@ -76,13 +83,16 @@ class RSQBW_Pose
 	// Left is NOT asked of the engine: for the hand it reverses (the left controller, hw_vrmodes.cpp GetWeaponTransform)
 	// its matrix is mirrored left-right, so its "left" comes back as right and a frame built on it is upside down.
 	// Forward and up are the same either way; left is up x forward.
-	void SetFrom(Vector3 p, Vector3 fwdAP, Vector3 upAP)
+	// mirrored: this hand's model is drawn mirrored left-right by the engine and its gun-frame numbers must follow the drawing
+	// (the GUN in a left-handed player's hand): the frame's left is then the world's right.
+	void SetFrom(Vector3 p, Vector3 fwdAP, Vector3 upAP, bool mirrored = false)
 	{
 		pos = p;
 		f = DirOf(fwdAP);
 		Vector3 u0 = DirOf(upAP);
 		l = (u0 cross f).Unit();
 		u = f cross l;
+		if (mirrored) l = -l;
 		ang = atan2(f.y, f.x);
 		pit = -asin(clamp(f.z, -1, 1));
 		Vector3 hl = (-sin(ang), cos(ang), 0);

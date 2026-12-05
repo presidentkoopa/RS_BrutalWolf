@@ -13,6 +13,8 @@ class BWProbe : EventHandler
 			p.OffhandWeapon ? p.OffhandWeapon.GetClassName() : 'none', p.PendingWeapon == WP_NOCHANGE ? 'nochange' : p.PendingWeapon ? p.PendingWeapon.GetClassName() : 'null', p.cmd.buttons, ls);
 		Vector3 og = g ? g.gp.ToLocal(mo.OffhandPos) : (0,0,0);
 		if (g) Console.Printf("BWF t%d gun f %.2f %.2f %.2f l %.2f %.2f %.2f u %.2f %.2f %.2f | off f %.2f %.2f %.2f l %.2f %.2f %.2f u %.2f %.2f %.2f", level.maptime, g.gp.f.x, g.gp.f.y, g.gp.f.z, g.gp.l.x, g.gp.l.y, g.gp.l.z, g.gp.u.x, g.gp.u.y, g.gp.u.z, g.op.f.x, g.op.f.y, g.op.f.z, g.op.l.x, g.op.l.y, g.op.l.z, g.op.u.x, g.op.u.y, g.op.u.z);
+		let og2 = RSQBW_Gun(p.OffhandWeapon);
+		if (og2) Console.Printf("BWO t%d off gun %s mag %d chamb %d cocked %d aim down %.2f", level.maptime, og2.GetClassName(), og2.magRounds, og2.chambered, og2.cocked, og2.gp ? og2.gp.f.z : 0);
 		if (g) Console.Printf("BWL t%d lid %d lidF %.2f spent %d open %d", level.maptime, g.lidOpen, g.lidF, g.spent, g.isOpen);
 		if (g) Console.Printf("BWG t%d held %d heldRounds %d magIn %d mag %d chamb %d cocked %d bolt %.3f res %d offG %.3f %.3f %.3f", level.maptime, g.held, g.heldRounds, g.magIn, g.magRounds, g.chambered, g.cocked, g.bolt,
 			g.Ammo1 ? g.Ammo1.Amount : -1, og.x, og.y, og.z);

@@ -8,59 +8,59 @@
 Model RSQBW_Hands
 {
 	Path "models/rs_hands"
-	Model 0 "fbx_oh_free_R.md3"
-	Skin 0 "fbx_hand.png"
+	Model 7 "fbx_oh_free_R.md3"
+	Skin 7 "fbx_hand.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -24.0 -10.0
-	FrameIndex RQWH A 0 0
-	FrameIndex RQWH B 0 1
-	FrameIndex RQWH C 0 2
+	FrameIndex RQWH A 7 0
+	FrameIndex RQWH B 7 1
+	FrameIndex RQWH C 7 2
 }
 
 // the off hand, holding: one frame per kind of part (tools/wtable.py HOLD, tools/holdref.json)
 Model RSQBW_Hands
 {
 	Path "models/rs_hands"
-	Model 0 "fbx_oh_hold_R.md3"
-	Skin 0 "fbx_hand.png"
+	Model 7 "fbx_oh_hold_R.md3"
+	Skin 7 "fbx_hand.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -24.0 -10.0
-	FrameIndex RQWF A 0 0
-	FrameIndex RQWF B 0 1
-	FrameIndex RQWF C 0 2
-	FrameIndex RQWF D 0 3
-	FrameIndex RQWF E 0 4
-	FrameIndex RQWF F 0 5
-	FrameIndex RQWF G 0 6
-	FrameIndex RQWF H 0 7
-	FrameIndex RQWF I 0 8
-	FrameIndex RQWF J 0 9
-	FrameIndex RQWF K 0 10
-	FrameIndex RQWF L 0 11
-	FrameIndex RQWF M 0 12
-	FrameIndex RQWF N 0 13
-	FrameIndex RQWF O 0 14
-	FrameIndex RQWF P 0 15
-	FrameIndex RQWF Q 0 16
-	FrameIndex RQWF R 0 17
-	FrameIndex RQWF S 0 18
-	FrameIndex RQWF T 0 19
-	FrameIndex RQWF U 0 20
-	FrameIndex RQWF V 0 21
-	FrameIndex RQWF W 0 22
-	FrameIndex RQWF X 0 23
-	FrameIndex RQWF Y 0 24
+	FrameIndex RQWF A 7 0
+	FrameIndex RQWF B 7 1
+	FrameIndex RQWF C 7 2
+	FrameIndex RQWF D 7 3
+	FrameIndex RQWF E 7 4
+	FrameIndex RQWF F 7 5
+	FrameIndex RQWF G 7 6
+	FrameIndex RQWF H 7 7
+	FrameIndex RQWF I 7 8
+	FrameIndex RQWF J 7 9
+	FrameIndex RQWF K 7 10
+	FrameIndex RQWF L 7 11
+	FrameIndex RQWF M 7 12
+	FrameIndex RQWF N 7 13
+	FrameIndex RQWF O 7 14
+	FrameIndex RQWF P 7 15
+	FrameIndex RQWF Q 7 16
+	FrameIndex RQWF R 7 17
+	FrameIndex RQWF S 7 18
+	FrameIndex RQWF T 7 19
+	FrameIndex RQWF U 7 20
+	FrameIndex RQWF V 7 21
+	FrameIndex RQWF W 7 22
+	FrameIndex RQWF X 7 23
+	FrameIndex RQWF Y 7 24
 }
 
 // bare hands: the gun hand as a fist
 Model RSQBW_Fists
 {
 	Path "models/rs_hands"
-	Model 0 "fbx_oh_free_R.md3"
-	Skin 0 "fbx_hand.png"
+	Model 7 "fbx_oh_free_R.md3"
+	Skin 7 "fbx_hand.png"
 	Scale -1.0 1.0 1.0
 	Offset 0.0 -24.0 -10.0
-	FrameIndex RQFS A 0 1
+	FrameIndex RQFS A 7 1
 }
 
 // mp40
@@ -1061,6 +1061,15 @@ Model RSQBW_Hands
 	FrameIndex RQMG B 0 0
 }
 
+Model RSQBW_Hands
+{
+	Path "models/rs_bw/mg42"
+	Model 0 "belt_hl.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQMG G 0 0
+}
+
 Model RSQBW_DropMag
 {
 	Path "models/rs_bw/mg42"
@@ -1324,6 +1333,705 @@ Model RSQBW_Spear
 	FrameIndex RQSD F 0 0
 }
 
+// dual wield: the off-hand copies
+Model RSQBW_Off_MP40
+{
+	Path "models/rs_bw/mp40"
+	Model 0 "body.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQMP A 0 0
+}
+
+Model RSQBW_Off_MP40
+{
+	Path "models/rs_bw/mp40"
+	Model 0 "mag.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQMP B 0 0
+}
+
+Model RSQBW_Off_MP40
+{
+	Path "models/rs_bw/mp40"
+	Model 0 "bolt.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQMP C 0 0
+}
+
+Model RSQBW_Off_MP40
+{
+	Path "models/rs_bw/mp40"
+	Model 0 "body.obj"
+	Model 1 "mag.obj"
+	Model 2 "bolt.obj"
+	Scale 34 34 28.33
+	USEACTORPITCH
+	FrameIndex RQMP F 0 0
+	FrameIndex RQMP F 1 0
+	FrameIndex RQMP F 2 0
+}
+
+Model RSQBW_Off_Colt1911
+{
+	Path "models/rs_bw/colt1911"
+	Model 0 "body.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQC1 A 0 0
+}
+
+Model RSQBW_Off_Colt1911
+{
+	Path "models/rs_bw/colt1911"
+	Model 0 "mag.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQC1 B 0 0
+}
+
+Model RSQBW_Off_Colt1911
+{
+	Path "models/rs_bw/colt1911"
+	Model 0 "slide.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQC1 C 0 0
+}
+
+Model RSQBW_Off_Colt1911
+{
+	Path "models/rs_bw/colt1911"
+	Model 0 "body.obj"
+	Model 1 "mag.obj"
+	Model 2 "slide.obj"
+	Scale 34 34 28.33
+	USEACTORPITCH
+	FrameIndex RQC1 F 0 0
+	FrameIndex RQC1 F 1 0
+	FrameIndex RQC1 F 2 0
+}
+
+Model RSQBW_Off_WaltherP38
+{
+	Path "models/rs_bw/waltherp38"
+	Model 0 "body.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQP3 A 0 0
+}
+
+Model RSQBW_Off_WaltherP38
+{
+	Path "models/rs_bw/waltherp38"
+	Model 0 "mag.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQP3 B 0 0
+}
+
+Model RSQBW_Off_WaltherP38
+{
+	Path "models/rs_bw/waltherp38"
+	Model 0 "slide.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQP3 C 0 0
+}
+
+Model RSQBW_Off_WaltherP38
+{
+	Path "models/rs_bw/waltherp38"
+	Model 0 "body.obj"
+	Model 1 "mag.obj"
+	Model 2 "slide.obj"
+	Scale 34 34 28.33
+	USEACTORPITCH
+	FrameIndex RQP3 F 0 0
+	FrameIndex RQP3 F 1 0
+	FrameIndex RQP3 F 2 0
+}
+
+Model RSQBW_Off_LugerP08
+{
+	Path "models/rs_bw/lugerp08"
+	Model 0 "body.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQLU A 0 0
+}
+
+Model RSQBW_Off_LugerP08
+{
+	Path "models/rs_bw/lugerp08"
+	Model 0 "mag.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQLU B 0 0
+}
+
+Model RSQBW_Off_LugerP08
+{
+	Path "models/rs_bw/lugerp08"
+	Model 0 "toggle.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQLU C 0 0
+}
+
+Model RSQBW_Off_LugerP08
+{
+	Path "models/rs_bw/lugerp08"
+	Model 0 "chambered.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQLU D 0 0
+}
+
+Model RSQBW_Off_LugerP08
+{
+	Path "models/rs_bw/lugerp08"
+	Model 0 "body.obj"
+	Model 1 "mag.obj"
+	Model 2 "toggle.obj"
+	Model 3 "chambered.obj"
+	Scale 34 34 28.33
+	USEACTORPITCH
+	FrameIndex RQLU F 0 0
+	FrameIndex RQLU F 1 0
+	FrameIndex RQLU F 2 0
+	FrameIndex RQLU F 3 0
+}
+
+Model RSQBW_Off_Revolver
+{
+	Path "models/rs_bw/revolver357"
+	Model 0 "body.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQRV A 0 0
+}
+
+Model RSQBW_Off_Revolver
+{
+	Path "models/rs_bw/revolver357"
+	Model 0 "cylinder.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQRV C 0 0
+}
+
+Model RSQBW_Off_Revolver
+{
+	Path "models/rs_bw/revolver357"
+	Model 0 "body.obj"
+	Model 1 "cylinder.obj"
+	Scale 34 34 28.33
+	USEACTORPITCH
+	FrameIndex RQRV F 0 0
+	FrameIndex RQRV F 1 0
+}
+
+Model RSQBW_Off_Thompson
+{
+	Path "models/rs_bw/thompsonm1a1"
+	Model 0 "body.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQTH A 0 0
+}
+
+Model RSQBW_Off_Thompson
+{
+	Path "models/rs_bw/thompsonm1a1"
+	Model 0 "mag.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQTH B 0 0
+}
+
+Model RSQBW_Off_Thompson
+{
+	Path "models/rs_bw/thompsonm1a1"
+	Model 0 "bolt.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQTH C 0 0
+}
+
+Model RSQBW_Off_Thompson
+{
+	Path "models/rs_bw/thompsonm1a1"
+	Model 0 "body.obj"
+	Model 1 "mag.obj"
+	Model 2 "bolt.obj"
+	Scale 34 34 28.33
+	USEACTORPITCH
+	FrameIndex RQTH F 0 0
+	FrameIndex RQTH F 1 0
+	FrameIndex RQTH F 2 0
+}
+
+Model RSQBW_Off_PPSh41
+{
+	Path "models/rs_bw/ppsh41"
+	Model 0 "body.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQPP A 0 0
+}
+
+Model RSQBW_Off_PPSh41
+{
+	Path "models/rs_bw/ppsh41"
+	Model 0 "drum.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQPP B 0 0
+}
+
+Model RSQBW_Off_PPSh41
+{
+	Path "models/rs_bw/ppsh41"
+	Model 0 "bolt.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQPP C 0 0
+}
+
+Model RSQBW_Off_PPSh41
+{
+	Path "models/rs_bw/ppsh41"
+	Model 0 "body.obj"
+	Model 1 "drum.obj"
+	Model 2 "bolt.obj"
+	Scale 34 34 28.33
+	USEACTORPITCH
+	FrameIndex RQPP F 0 0
+	FrameIndex RQPP F 1 0
+	FrameIndex RQPP F 2 0
+}
+
+Model RSQBW_Off_StG44
+{
+	Path "models/rs_bw/stg44"
+	Model 0 "body.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQSG A 0 0
+}
+
+Model RSQBW_Off_StG44
+{
+	Path "models/rs_bw/stg44"
+	Model 0 "mag.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQSG B 0 0
+}
+
+Model RSQBW_Off_StG44
+{
+	Path "models/rs_bw/stg44"
+	Model 0 "bolt.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQSG C 0 0
+}
+
+Model RSQBW_Off_StG44
+{
+	Path "models/rs_bw/stg44"
+	Model 0 "body.obj"
+	Model 1 "mag.obj"
+	Model 2 "bolt.obj"
+	Scale 34 34 28.33
+	USEACTORPITCH
+	FrameIndex RQSG F 0 0
+	FrameIndex RQSG F 1 0
+	FrameIndex RQSG F 2 0
+}
+
+Model RSQBW_Off_FG42
+{
+	Path "models/rs_bw/fg42"
+	Model 0 "body.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQFG A 0 0
+}
+
+Model RSQBW_Off_FG42
+{
+	Path "models/rs_bw/fg42"
+	Model 0 "mag.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQFG B 0 0
+}
+
+Model RSQBW_Off_FG42
+{
+	Path "models/rs_bw/fg42"
+	Model 0 "bolt.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQFG C 0 0
+}
+
+Model RSQBW_Off_FG42
+{
+	Path "models/rs_bw/fg42"
+	Model 0 "body.obj"
+	Model 1 "mag.obj"
+	Model 2 "bolt.obj"
+	Scale 34 34 28.33
+	USEACTORPITCH
+	FrameIndex RQFG F 0 0
+	FrameIndex RQFG F 1 0
+	FrameIndex RQFG F 2 0
+}
+
+Model RSQBW_Off_BAR
+{
+	Path "models/rs_bw/bar"
+	Model 0 "body.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQBA A 0 0
+}
+
+Model RSQBW_Off_BAR
+{
+	Path "models/rs_bw/bar"
+	Model 0 "mag.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQBA B 0 0
+}
+
+Model RSQBW_Off_BAR
+{
+	Path "models/rs_bw/bar"
+	Model 0 "bolt.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQBA C 0 0
+}
+
+Model RSQBW_Off_BAR
+{
+	Path "models/rs_bw/bar"
+	Model 0 "carrier.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQBA D 0 0
+}
+
+Model RSQBW_Off_BAR
+{
+	Path "models/rs_bw/bar"
+	Model 0 "body.obj"
+	Model 1 "mag.obj"
+	Model 2 "bolt.obj"
+	Model 3 "carrier.obj"
+	Scale 34 34 28.33
+	USEACTORPITCH
+	FrameIndex RQBA F 0 0
+	FrameIndex RQBA F 1 0
+	FrameIndex RQBA F 2 0
+	FrameIndex RQBA F 3 0
+}
+
+Model RSQBW_Off_Auto5
+{
+	Path "models/rs_bw/auto5"
+	Model 0 "body.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQA5 A 0 0
+}
+
+Model RSQBW_Off_Auto5
+{
+	Path "models/rs_bw/auto5"
+	Model 0 "bolt.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQA5 C 0 0
+}
+
+Model RSQBW_Off_Auto5
+{
+	Path "models/rs_bw/auto5"
+	Model 0 "body.obj"
+	Model 1 "bolt.obj"
+	Scale 34 34 28.33
+	USEACTORPITCH
+	FrameIndex RQA5 F 0 0
+	FrameIndex RQA5 F 1 0
+}
+
+Model RSQBW_Off_M30
+{
+	Path "models/rs_bw/m30"
+	Model 0 "body.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQM3 A 0 0
+}
+
+Model RSQBW_Off_M30
+{
+	Path "models/rs_bw/m30"
+	Model 0 "barrels.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQM3 C 0 0
+}
+
+Model RSQBW_Off_M30
+{
+	Path "models/rs_bw/m30"
+	Model 0 "body.obj"
+	Model 1 "barrels.obj"
+	Scale 34 34 28.33
+	USEACTORPITCH
+	FrameIndex RQM3 F 0 0
+	FrameIndex RQM3 F 1 0
+}
+
+Model RSQBW_Off_AA12
+{
+	Path "models/rs_bw/aa12"
+	Model 0 "body.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQAA A 0 0
+}
+
+Model RSQBW_Off_AA12
+{
+	Path "models/rs_bw/aa12"
+	Model 0 "mag.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQAA B 0 0
+}
+
+Model RSQBW_Off_AA12
+{
+	Path "models/rs_bw/aa12"
+	Model 0 "handle.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQAA C 0 0
+}
+
+Model RSQBW_Off_AA12
+{
+	Path "models/rs_bw/aa12"
+	Model 0 "body.obj"
+	Model 1 "mag.obj"
+	Model 2 "handle.obj"
+	Scale 34 34 28.33
+	USEACTORPITCH
+	FrameIndex RQAA F 0 0
+	FrameIndex RQAA F 1 0
+	FrameIndex RQAA F 2 0
+}
+
+Model RSQBW_Off_G43
+{
+	Path "models/rs_bw/g43"
+	Model 0 "body.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQG4 A 0 0
+}
+
+Model RSQBW_Off_G43
+{
+	Path "models/rs_bw/g43"
+	Model 0 "mag.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQG4 B 0 0
+}
+
+Model RSQBW_Off_G43
+{
+	Path "models/rs_bw/g43"
+	Model 0 "bolt.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQG4 C 0 0
+}
+
+Model RSQBW_Off_G43
+{
+	Path "models/rs_bw/g43"
+	Model 0 "body.obj"
+	Model 1 "mag.obj"
+	Model 2 "bolt.obj"
+	Scale 34 34 28.33
+	USEACTORPITCH
+	FrameIndex RQG4 F 0 0
+	FrameIndex RQG4 F 1 0
+	FrameIndex RQG4 F 2 0
+}
+
+Model RSQBW_Off_Garand
+{
+	Path "models/rs_bw/m1garand"
+	Model 0 "body.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQGA A 0 0
+}
+
+Model RSQBW_Off_Garand
+{
+	Path "models/rs_bw/m1garand"
+	Model 0 "clip.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQGA B 0 0
+}
+
+Model RSQBW_Off_Garand
+{
+	Path "models/rs_bw/m1garand"
+	Model 0 "bolt.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQGA C 0 0
+}
+
+Model RSQBW_Off_Garand
+{
+	Path "models/rs_bw/m1garand"
+	Model 0 "body.obj"
+	Model 1 "clip.obj"
+	Model 2 "bolt.obj"
+	Scale 34 34 28.33
+	USEACTORPITCH
+	FrameIndex RQGA F 0 0
+	FrameIndex RQGA F 1 0
+	FrameIndex RQGA F 2 0
+}
+
+Model RSQBW_Off_MG42
+{
+	Path "models/rs_bw/mg42"
+	Model 0 "body.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQMG A 0 0
+}
+
+Model RSQBW_Off_MG42
+{
+	Path "models/rs_bw/mg42"
+	Model 0 "belt.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQMG B 0 0
+}
+
+Model RSQBW_Off_MG42
+{
+	Path "models/rs_bw/mg42"
+	Model 0 "handle.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQMG C 0 0
+}
+
+Model RSQBW_Off_MG42
+{
+	Path "models/rs_bw/mg42"
+	Model 0 "cover.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQMG D 0 0
+}
+
+Model RSQBW_Off_MG42
+{
+	Path "models/rs_bw/mg42"
+	Model 0 "body.obj"
+	Model 1 "belt.obj"
+	Model 2 "handle.obj"
+	Model 3 "cover.obj"
+	Scale 34 34 28.33
+	USEACTORPITCH
+	FrameIndex RQMG F 0 0
+	FrameIndex RQMG F 1 0
+	FrameIndex RQMG F 2 0
+	FrameIndex RQMG F 3 0
+}
+
+Model RSQBW_Off_Gatling
+{
+	Path "models/rs_bw/gatling"
+	Model 0 "body.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQGT A 0 0
+}
+
+Model RSQBW_Off_Gatling
+{
+	Path "models/rs_bw/gatling"
+	Model 0 "barrels.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQGT D 0 0
+}
+
+Model RSQBW_Off_Gatling
+{
+	Path "models/rs_bw/gatling"
+	Model 0 "body.obj"
+	Model 1 "barrels.obj"
+	Scale 34 34 28.33
+	USEACTORPITCH
+	FrameIndex RQGT F 0 0
+	FrameIndex RQGT F 1 0
+}
+
+Model RSQBW_Off_Tesla
+{
+	Path "models/rs_bw/teslagewehr"
+	Model 0 "body.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQTE A 0 0
+}
+
+Model RSQBW_Off_Tesla
+{
+	Path "models/rs_bw/teslagewehr"
+	Model 0 "battery.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQTE B 0 0
+}
+
+Model RSQBW_Off_Tesla
+{
+	Path "models/rs_bw/teslagewehr"
+	Model 0 "body.obj"
+	Model 1 "battery.obj"
+	Scale 34 34 28.33
+	USEACTORPITCH
+	FrameIndex RQTE F 0 0
+	FrameIndex RQTE F 1 0
+}
+
 Model RSQBW_Round
 {
 	Path "models/rs_bw/fx"
@@ -1334,4 +2042,125 @@ Model RSQBW_Round
 	USEACTORPITCH
 	USEACTORROLL
 	FrameIndex RQBT A 0 0
+}
+
+// debris chips for enhanced ballistics (BD22 VR Weapons): A-D chips, E-H chunks, I-L clods
+Model RSQBW_Debris
+{
+	Path "models/rs_bw/debris"
+	Model 0 "chip1.md3"
+	Skin 0 "debris_grey.png"
+	Scale 1.6 1.6 1.6
+	USEACTORPITCH
+	FrameIndex QDBR A 0 0
+}
+
+Model RSQBW_Debris
+{
+	Path "models/rs_bw/debris"
+	Model 0 "chip2.md3"
+	Skin 0 "debris_grey.png"
+	Scale 1.6 1.6 1.6
+	USEACTORPITCH
+	FrameIndex QDBR B 0 0
+}
+
+Model RSQBW_Debris
+{
+	Path "models/rs_bw/debris"
+	Model 0 "chip3.md3"
+	Skin 0 "debris_grey.png"
+	Scale 1.6 1.6 1.6
+	USEACTORPITCH
+	FrameIndex QDBR C 0 0
+}
+
+Model RSQBW_Debris
+{
+	Path "models/rs_bw/debris"
+	Model 0 "chip4.md3"
+	Skin 0 "debris_grey.png"
+	Scale 1.6 1.6 1.6
+	USEACTORPITCH
+	FrameIndex QDBR D 0 0
+}
+
+Model RSQBW_Debris
+{
+	Path "models/rs_bw/debris"
+	Model 0 "chunk1.md3"
+	Skin 0 "debris_brick.png"
+	Scale 1.6 1.6 1.6
+	USEACTORPITCH
+	FrameIndex QDBR E 0 0
+}
+
+Model RSQBW_Debris
+{
+	Path "models/rs_bw/debris"
+	Model 0 "chunk2.md3"
+	Skin 0 "debris_brick.png"
+	Scale 1.6 1.6 1.6
+	USEACTORPITCH
+	FrameIndex QDBR F 0 0
+}
+
+Model RSQBW_Debris
+{
+	Path "models/rs_bw/debris"
+	Model 0 "chunk3.md3"
+	Skin 0 "debris_brick.png"
+	Scale 1.6 1.6 1.6
+	USEACTORPITCH
+	FrameIndex QDBR G 0 0
+}
+
+Model RSQBW_Debris
+{
+	Path "models/rs_bw/debris"
+	Model 0 "chunk4.md3"
+	Skin 0 "debris_brick.png"
+	Scale 1.6 1.6 1.6
+	USEACTORPITCH
+	FrameIndex QDBR H 0 0
+}
+
+Model RSQBW_Debris
+{
+	Path "models/rs_bw/debris"
+	Model 0 "clod1.md3"
+	Skin 0 "debris_dirt.png"
+	Scale 1.6 1.6 1.6
+	USEACTORPITCH
+	FrameIndex QDBR I 0 0
+}
+
+Model RSQBW_Debris
+{
+	Path "models/rs_bw/debris"
+	Model 0 "clod2.md3"
+	Skin 0 "debris_dirt.png"
+	Scale 1.6 1.6 1.6
+	USEACTORPITCH
+	FrameIndex QDBR J 0 0
+}
+
+Model RSQBW_Debris
+{
+	Path "models/rs_bw/debris"
+	Model 0 "clod3.md3"
+	Skin 0 "debris_dirt.png"
+	Scale 1.6 1.6 1.6
+	USEACTORPITCH
+	FrameIndex QDBR K 0 0
+}
+
+Model RSQBW_Debris
+{
+	Path "models/rs_bw/debris"
+	Model 0 "clod4.md3"
+	Skin 0 "debris_dirt.png"
+	Scale 1.6 1.6 1.6
+	USEACTORPITCH
+	FrameIndex QDBR L 0 0
 }

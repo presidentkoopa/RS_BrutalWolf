@@ -5,3 +5,7 @@ straighten.py: roll 0.00 yaw -1.30 pitch 0.00 deg, shift F 0.00 L -10.10 U 0.00 
 straighten.py: mirrored left-right all parts
 
 straighten.py: part rocket moved F 0.00 L -8.93 U -3.12 cm
+
+rocket.obj 2026-12-05: RPzB Gr. 4322 from diakon22789's print model (CC-BY 4.0, tools/src_models), re-turned at 20 sides and painted by tools/import_ps_rocket.py; it replaces the stretched Panzerfaust warhead.
+
+rocket.obj 2026-12-05: RPzB Gr. 4322 from diakon22789's print model (CC-BY 4.0, tools/src_models), re-turned at 20 sides and painted by tools/import_ps_rocket.py; it replaces the stretched Panzerfaust warhead.

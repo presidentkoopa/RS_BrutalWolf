@@ -18,7 +18,7 @@ extend class RSQBW_Gun
 		if (s == 'RQA5') { rEject = (0.1600, -0.0422, 0.1156); rEjectMode = 1; return; }	// auto5
 		if (s == 'RQAA') { rEject = (0.1100, -0.0243, 0.1292); rEjectMode = 1; return; }	// aa12
 		if (s == 'RQG4') { rEject = (0.1900, -0.0177, 0.0940); rEjectMode = 1; return; }	// g43
-		if (s == 'RQGA') { rEject = (0.1400, -0.0377, 0.0980); rEjectMode = 1; return; }	// m1garand
+		if (s == 'RQGA') { rEject = (0.1400, -0.0418, 0.0980); rEjectMode = 1; return; }	// m1garand
 		if (s == 'RQKA') { rEject = (0.1300, -0.0277, 0.0900); rEjectMode = 1; return; }	// kar98k
 		if (s == 'RQMG') { rEject = (0.1500, 0.0000, 0.0464); rEjectMode = 4; return; }	// mg42
 		if (s == 'RQGT') { rEject = (0.2000, 0.0900, -0.1079); rEjectMode = 4; return; }	// gatling
@@ -42,7 +42,7 @@ extend class RSQBW_Gun
 		if (s == 'RQM3') { rMuzzle = (0.7389, 0.0000, 0.1000); return; }	// m30
 		if (s == 'RQAA') { rMuzzle = (0.5830, -0.0005, 0.0929); return; }	// aa12
 		if (s == 'RQG4') { rMuzzle = (0.8050, 0.0000, 0.0767); return; }	// g43
-		if (s == 'RQGA') { rMuzzle = (0.8000, 0.0083, 0.0902); return; }	// m1garand
+		if (s == 'RQGA') { rMuzzle = (0.8000, -0.0000, 0.0902); return; }	// m1garand
 		if (s == 'RQKA') { rMuzzle = (0.8050, -0.0000, 0.0802); return; }	// kar98k
 		if (s == 'RQMG') { rMuzzle = (0.8908, 0.0005, 0.0835); return; }	// mg42
 		if (s == 'RQGT') { rMuzzle = (1.0585, 0.0903, -0.0255); return; }	// gatling

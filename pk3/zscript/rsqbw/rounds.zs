@@ -108,8 +108,9 @@ class RSQBW_Rounds : EventHandler
 		if (delivering || !On()) return false;
 		let mo = PlayerPawn(e.Thing);
 		if (!mo || !mo.player) return false;
-		let g = RSQBW_Gun(mo.player.ReadyWeapon);
-		if (!g || (e.AttackLineFlags & LAF_ISOFFHAND) || (e.AttackLineFlags & LAF_ISMELEEATTACK)) return false;
+		bool off = (e.AttackLineFlags & LAF_ISOFFHAND) != 0;		// a dual-wield copy's shot
+		let g = RSQBW_Gun(off ? mo.player.OffhandWeapon : mo.player.ReadyWeapon);
+		if (!g || (e.AttackLineFlags & LAF_ISMELEEATTACK)) return false;
 		if (e.AttackDistance < MISSILERANGE || !e.AttackPuffType) return false;
 
 		// the start: the gun's drawn muzzle, unless a wall stands between the controller and it
@@ -117,16 +118,16 @@ class RSQBW_Rounds : EventHandler
 		if (e.AttackLineFlags & LAF_ABSPOSITION) at = (e.AttackOffsetForward, e.AttackOffsetSide, e.AttackZ);
 		else if (mo.OverrideAttackPosDir)
 		{
-			at = mo.AttackPos;
+			at = off ? mo.OffhandPos : mo.AttackPos;
 			if (g.gp && g.rMuzzle != (0, 0, 0))
 			{
 				Vector3 mz = g.gp.ToWorld(g.rMuzzle);
-				Vector3 d = level.Vec3Diff(mo.AttackPos, mz);
+				Vector3 d = level.Vec3Diff(at, mz);
 				double len = d.Length();
 				FLineTraceData t;
 				if (len > 0.5)
 				{
-					mo.LineTrace(atan2(d.y, d.x), len, -asin(clamp(d.z / len, -1, 1)), TRF_ABSPOSITION | TRF_THRUACTORS, mo.AttackPos.z, mo.AttackPos.x, mo.AttackPos.y, t);
+					mo.LineTrace(atan2(d.y, d.x), len, -asin(clamp(d.z / len, -1, 1)), TRF_ABSPOSITION | TRF_THRUACTORS, at.z, at.x, at.y, t);
 					if (t.HitType == TRACE_HitNone) at = mz;
 				}
 			}
@@ -137,7 +138,7 @@ class RSQBW_Rounds : EventHandler
 		double ang = e.AttackAngle, pit = e.AttackPitch;
 		if (mo.OverrideAttackPosDir)
 		{
-			Vector3 ap = mo.AttackDir(mo, ang, pit);
+			Vector3 ap = off ? mo.OffhandDir(mo, ang, pit) : mo.AttackDir(mo, ang, pit);
 			ang = ap.x; pit = ap.y;
 		}
 		let r = RSQBW_Round(Actor.Spawn('RSQBW_Round', at, ALLOW_REPLACE));

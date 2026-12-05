@@ -27,6 +27,23 @@ class RSQBW_Gun : Weapon abstract
 	enum EFeed { F_MAG, F_PORT, F_DIRECT };
 	enum EAct { A_NONE, A_OPEN, A_CLOSED, A_MANUAL, A_BREAK };
 	enum EHeld { H_NONE, H_MAG, H_RAIL, H_BOLT, H_ROUND };
+	// the secondary trigger (rsqbw_altfire), as agreed with the owner 2026-12-05:
+	//   ALT_SELECT   the fire selector: automatic / single shots (StG 44, FG 42, Thompson, PPSh-41)
+	//   ALT_DRILLING the M30: the secondary trigger alone fires its rifle barrel (one 7.92 round, loaded from the Mauser
+	//                reserve as the gun is shut); both triggers together fire both shotgun barrels
+	//   ALT_GRENADE  the Kar98k's cup launcher: one of Brutal Wolfenstein's grenades, thrown hard
+	// rSlam: a pump gun with no trigger disconnector (the M1897 trench gun) fires as the pump closes if the trigger is held.
+	// (Rifle butts and pistol whips are left to RSQ Melee.)
+	enum EAlt { ALT_NONE, ALT_SELECT, ALT_DRILLING, ALT_GRENADE };
+	int rAlt;
+	bool rSlam, semi, both, rifleLoaded, rifleInit;
+
+	void LoadRifleBarrel()
+	{
+		if (rAlt != ALT_DRILLING || rifleLoaded || !AltOn() || !Owner) return;
+		let rr = Owner.FindInventory('MauserClip');
+		if (rr && rr.Amount > 0) { rr.Amount--; rifleLoaded = true; }
+	}
 	enum EExtra { X_NONE, X_CHAMBER, X_SPIN, X_LID, X_BOLT };
 
 	// ---- rig (gun frame: metres, x forward, y left, z up, origin at the grip) ----
@@ -84,7 +101,14 @@ class RSQBW_Gun : Weapon abstract
 	bool railOut;			// the magazine on the rail has been outside the seat depth (one pulled from the gun starts inside it)
 	bool handsOn;			// our hand is the off-hand weapon: hand reloading works
 	int noAmmoTic;
+	// DUAL WIELD (dual.zs): an off-hand copy of a gun is the same class with bOffhandWeapon. It takes its pose and trigger
+	// from the off controller and draws its parts on layers of its own. With a gun in each hand nothing is free to work a
+	// magazine, so each gun reloads by BD22 VR's gesture: point it at the ground and pull its trigger.
+	const OFF_LAYERS = 30;
+	bool Mine(PlayerInfo plr) { return (bOffhandWeapon ? plr.OffhandWeapon : plr.ReadyWeapon) == self; }
+	static bool TwoGuns(PlayerInfo plr) { return RSQBW_Gun(plr.OffhandWeapon) != null; }
 	RSQBW_Pose gp, op;
+	bool lefty;
 	// the held part in the off hand (holds.zs, from tools/gen_holds.py): off hand's drawn frame, metres
 	int rHoldFrame;
 	Vector3 rHeldTop, rHeldAxis, rHeldGrip;
@@ -215,13 +239,14 @@ class RSQBW_Gun : Weapon abstract
 		if (!pm || !pm.player || !rigReady) return;
 		let plr = pm.player;
 
-		if (plr.ReadyWeapon != self)
+		if (!Mine(plr))
 		{
 			if (held != H_NONE) LetGo(pm, false);
 			return;
 		}
 
 		EnsureHands(pm);
+		if (bOffhandWeapon || TwoGuns(plr)) handsOn = false;
 		if (!handsOn && held != H_NONE) LetGo(pm, false);
 
 		railSOld = railS;
@@ -239,9 +264,12 @@ class RSQBW_Gun : Weapon abstract
 		if (boltSnap > 0) boltSnap--;
 		spin += spinVel;
 		spinVel *= 0.93;
-		if (!(plr.cmd.buttons & BT_ATTACK)) needRelease = false;
+		if (!(plr.cmd.buttons & (bOffhandWeapon ? BT_OFFHANDATTACK : BT_ATTACK))) needRelease = false;
 
-		gp.SetFrom(pm.AttackPos, pm.AttackDir(pm, pm.angle, pm.pitch), pm.AttackDir(pm, pm.angle, pm.pitch + 90));
+		lefty = RSQBW_Util.Lefty();
+		if (!rifleInit) { rifleInit = true; LoadRifleBarrel(); }	// picked up shut: the rifle barrel is loaded if there is a round for it
+		if (bOffhandWeapon) gp.SetFrom(pm.OffhandPos, pm.OffhandDir(pm, pm.angle, pm.pitch), pm.OffhandDir(pm, pm.angle, pm.pitch + 90), !lefty);
+		else gp.SetFrom(pm.AttackPos, pm.AttackDir(pm, pm.angle, pm.pitch), pm.AttackDir(pm, pm.angle, pm.pitch + 90), lefty);
 		op.SetFrom(pm.OffhandPos, pm.OffhandDir(pm, pm.angle, pm.pitch), pm.OffhandDir(pm, pm.angle, pm.pitch + 90));
 		offVel = pm.OffhandPos - offOld;
 		offOld = pm.OffhandPos;
@@ -428,6 +456,7 @@ class RSQBW_Gun : Weapon abstract
 				isOpen = false;
 				if (magIn && magRounds > 0) { magRounds--; chambered = true; }
 				Owner.A_StartSound(sBoltFwd, CHAN_AUTO);
+				if (rSlam && AltOn()) needRelease = false;	// slam fire: a held trigger fires as the pump comes home
 			}
 			break;
 		}
@@ -479,6 +508,7 @@ class RSQBW_Gun : Weapon abstract
 	void ToggleBreak()
 	{
 		isOpen = !isOpen;
+		if (!isOpen) LoadRifleBarrel();	// shutting the Drilling: its rifle barrel takes one round from the Mauser reserve
 		Owner.A_StartSound(isOpen ? sBoltBack : sBoltFwd, CHAN_AUTO);
 		if (isOpen && spent > 0)
 		{
@@ -591,8 +621,10 @@ class RSQBW_Gun : Weapon abstract
 
 	// a point / a direction given in the off hand's drawn frame (a right hand: the engine mirrors it left-right on the
 	// off controller), seen from the gun
-	Vector3 HandPt(Vector3 d) { return gp.ToLocal(op.ToWorld((d.x, -d.y, d.z))); }
-	Vector3 HandDir(Vector3 d) { return gp.DirToLocal(op.DirToWorld((d.x, -d.y, d.z))); }
+	// a point / direction of the off hand's DRAWN frame, seen from the gun. The off hand is the mirrored (left) controller for a
+	// right-handed player, so its drawn left is the world's right; for a left-handed player it is the right controller, unmirrored.
+	Vector3 HandPt(Vector3 d) { return gp.ToLocal(op.ToWorld((d.x, lefty ? d.y : -d.y, d.z))); }
+	Vector3 HandDir(Vector3 d) { return gp.DirToLocal(op.DirToWorld((d.x, lefty ? d.y : -d.y, d.z))); }
 
 	// what the off hand shows: a hold frame (0 and up) while it has this gun's part, else -1 open, -2 fist
 	clearscope int HandLook()
@@ -789,7 +821,7 @@ class RSQBW_Gun : Weapon abstract
 		let rc = Owner && Owner.player ? CVar.GetCVar("rsqbw_recoil", Owner.player) : null;
 		kick = (!rc || rc.GetBool()) ? rKick : 0;
 		kickOld = kick * 0.3;
-		if (!rAuto) needRelease = true;
+		if (!rAuto || semi) needRelease = true;
 		if (rExtra == X_SPIN) spinVel = 40;
 		if (rExtra == X_BOLT) carrier = 0;	// the bolt flies forward on the shot, then comes back if there is another round
 
@@ -850,11 +882,12 @@ class RSQBW_Gun : Weapon abstract
 	{
 		if (!hands || hands.Owner != pm) hands = RSQBW_Hands(pm.FindInventory("RSQBW_Hands"));
 		handsOn = hands && pm.player.OffhandWeapon == hands;
-		if (hands) hands.gun = self;
+		if (hands && !bOffhandWeapon) hands.gun = self;
 	}
 
 	void SetPart(PlayerInfo plr, int id, bool on, int frame, Actor caller)
 	{
+		if (bOffhandWeapon && id >= L_MAG && id <= L_EXTRA) id += OFF_LAYERS;
 		if (!on || sprIdx < 0 || !caller)
 		{
 			if (plr.FindPSprite(id)) plr.SetPsprite(id, null);
@@ -873,11 +906,18 @@ class RSQBW_Gun : Weapon abstract
 	}
 
 	void ShowGunMag(PlayerInfo plr, bool on) { if (rFeed == F_MAG) SetPart(plr, L_MAG, on, 1, self); }
-	void ShowHeld(PlayerInfo plr, bool on, int frame) { if (hands) hands.Part(plr, L_HELD, on, sprIdx, frame); }
+	override bool HandlePickup(Inventory item)
+	{
+		if (item.GetClass() == GetClass() && Owner && !bOffhandWeapon) RSQBW_Dual.Second(Owner, self);
+		return Super.HandlePickup(item);
+	}
+
+	bool rHeldHanded;	// the held magazine is not the same left and right (MG 42 drum): a left-handed player gets frame G
+	void ShowHeld(PlayerInfo plr, bool on, int frame) { if (hands) hands.Part(plr, L_HELD, on, sprIdx, (frame == 1 && rHeldHanded && lefty) ? 6 : frame); }
 
 	void ShowAll(PlayerInfo plr)
 	{
-		let psp = plr.FindPSprite(PSP_WEAPON);
+		let psp = plr.FindPSprite(bOffhandWeapon ? PSP_OFFHANDWEAPON : PSP_WEAPON);
 		if (psp && sprIdx >= 0) { psp.Sprite = sprIdx; psp.Frame = 0; }
 		ShowGunMag(plr, magIn || held == H_RAIL);
 		SetPart(plr, L_BOLT, rAction != A_NONE && (rBoltTravel > 0 || rHingeRot.Length() > 0), 2, self);
@@ -887,14 +927,14 @@ class RSQBW_Gun : Weapon abstract
 	void ShowExtra(PlayerInfo plr)
 	{
 		bool on = rExtra == X_SPIN || rExtra == X_LID || rExtra == X_BOLT || (rExtra == X_CHAMBER && chambered);
-		let psp = plr.FindPSprite(L_EXTRA);
+		let psp = plr.FindPSprite(bOffhandWeapon ? L_EXTRA + OFF_LAYERS : L_EXTRA);
 		if (on != (psp != null)) SetPart(plr, L_EXTRA, on, 3, self);
 	}
 
 	override void Tick()
 	{
 		Super.Tick();
-		if (rExtra == X_CHAMBER && Owner && Owner.player && Owner.player.ReadyWeapon == self) ShowExtra(Owner.player);
+		if (rExtra == X_CHAMBER && Owner && Owner.player && Mine(Owner.player)) ShowExtra(Owner.player);
 	}
 
 	// ------------------------------------------------------------------
@@ -903,6 +943,7 @@ class RSQBW_Gun : Weapon abstract
 
 	override Vector3, Vector3 ModifyBobLayer3D(Vector3 t, Vector3 r, int layer, double ticfrac)
 	{
+		if (bOffhandWeapon && layer >= L_MAG + OFF_LAYERS && layer <= L_EXTRA + OFF_LAYERS) layer -= OFF_LAYERS;
 		double k = kickOld + (kick - kickOld) * ticfrac;
 		Vector3 g = (-k, 0, 0);
 		Vector3 ra = (0, 0, 0);		// this part's own rotation, about pv (gun frame)
@@ -951,9 +992,75 @@ class RSQBW_Gun : Weapon abstract
 		invoker.ShowAll(player);
 	}
 
+	bool AltOn()
+	{
+		let c = Owner && Owner.player ? CVar.GetCVar("rsqbw_altfire", Owner.player) : null;
+		return !c || c.GetBool();
+	}
+
+	// the secondary trigger
+	action state A_RSQBWAlt()
+	{
+		let w = invoker;
+		if (!w.AltOn() || w.rAlt == ALT_NONE) return ResolveState("ReadyLoop");
+		if (w.rAlt == ALT_SELECT)
+		{
+			w.semi = !w.semi;
+			A_Print(w.semi ? "Single shots" : "Automatic", 1.0);
+			A_StartSound(w.sDry, CHAN_AUTO, CHANF_DEFAULT, 0.7);
+			return ResolveState("AltWait");
+		}
+		if (w.rAlt == ALT_DRILLING)
+		{
+			if (w.isOpen || w.openF > 0.05) return ResolveState("ReadyLoop");
+			if (player.cmd.buttons & (invoker.bOffhandWeapon ? BT_OFFHANDATTACK : BT_ATTACK))
+			{
+				// both triggers: both shotgun barrels
+				if (!w.CanShoot()) return ResolveState("Dry");
+				w.both = true;
+				return ResolveState("Shoot");
+			}
+			if (!w.rifleLoaded) return ResolveState("Dry");
+			w.rifleLoaded = false;
+			A_StartSound("K98F1", CHAN_WEAPON);
+			A_AlertMonsters();
+			class<Actor> rp = RSQBW_Util.ClsActor('K98Puff');
+			if (!rp) rp = "BulletPuff";
+			A_FireBullets(0, 0, -1, 100, rp, FBF_NORANDOM);	// the Kar98k's shot
+			w.kick = w.rKick * 1.3; w.kickOld = w.kick * 0.3;
+			return ResolveState("AltWait");
+		}
+		// ALT_GRENADE
+		let gr = FindInventory('BWGrenadeAmmo');
+		class<Actor> gc = RSQBW_Util.ClsActor('BWPlayerGranate');
+		if (!gc || !gr || gr.Amount < 1)
+		{
+			A_Print("No grenades", 1.0);
+			return ResolveState("Dry");
+		}
+		if (!FindInventory('InfiniteGrenades')) gr.Amount--;
+		A_StartSound("Launch/granate", CHAN_WEAPON);
+		A_AlertMonsters();
+		let g = A_FireProjectile(gc, 0, false, 0, 0);
+		if (g) g.vel *= 2.2;		// off a cup launcher, not out of the hand
+		w.kick = w.rKick * 1.5; w.kickOld = w.kick * 0.3;
+		return ResolveState("GrenadeWait");
+	}
+
 	action state A_RSQBWTryFire()
 	{
-		if (invoker.CanShoot()) return ResolveState("Shoot");
+		// a gun in each hand: pointed at the ground, the trigger reloads it (BD22 VR's gesture)
+		if (TwoGuns(player) && invoker.gp && invoker.gp.f.z < -0.8 && invoker.rFeed != F_DIRECT)
+		{
+			invoker.QuickReload(PlayerPawn(self));
+			invoker.needRelease = true;
+			return ResolveState("AltWait");
+		}
+		if (invoker.CanShoot())
+		{
+			if (invoker.rAlt == ALT_DRILLING && invoker.AltOn() && (player.cmd.buttons & BT_ALTATTACK)) invoker.both = true;
+			return ResolveState("Shoot");
+		}
 		if (invoker.needRelease) return ResolveState("ReadyLoop");
 		return ResolveState("Dry");
 	}
@@ -987,6 +1094,19 @@ class RSQBW_Gun : Weapon abstract
 			else if (cs) A_FireProjectile(cs, -5, false, 8, -4);	// flat screen: Brutal Wolfenstein's own throw
 		}
 		w.Shot();
+		if (w.both)
+		{
+			w.both = false;
+			if (w.rDamage > 0 && w.magRounds > 0)
+			{
+				w.needRelease = false;
+				class<Actor> puff2 = RSQBW_Util.ClsActor(w.rPuff);
+				if (!puff2) puff2 = "BulletPuff";
+				A_FireBullets(w.rSpreadXY, w.rSpreadZ, w.rBullets, w.rDamage, puff2, FBF_NORANDOM);
+				w.Shot();
+				w.kick *= 1.6;
+			}
+		}
 	}
 
 	action void A_RSQBWDry()
@@ -1027,7 +1147,7 @@ class RSQBW_Gun : Weapon abstract
 	Ready:
 		TNT1 A 0 A_RSQBWShowParts;	// a real sprite here: Weapon.TryPickup validates the Ready frame
 	ReadyLoop:
-		#### # 1 A_WeaponReady(WRF_ALLOWRELOAD | WRF_NOSECONDARY);
+		#### # 1 A_WeaponReady(WRF_ALLOWRELOAD);
 		Loop;
 	Fire:
 		#### # 0 A_RSQBWTryFire;
@@ -1040,6 +1160,17 @@ class RSQBW_Gun : Weapon abstract
 		Goto ReadyLoop;
 	Dry:
 		#### # 8 A_RSQBWDry;
+		Goto ReadyLoop;
+	AltFire:
+		#### # 0 A_JumpIf(invoker.rAlt != ALT_DRILLING, 2);
+		#### # 4;		// the Drilling: a moment for the other trigger, so both pulled together is both barrels
+		#### # 0 A_RSQBWAlt;
+		Goto ReadyLoop;
+	AltWait:
+		#### # 10;
+		Goto ReadyLoop;
+	GrenadeWait:
+		#### # 35;
 		Goto ReadyLoop;
 	Reload:
 		#### # 0 A_RSQBWReload;

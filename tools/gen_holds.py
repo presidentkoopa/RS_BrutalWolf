@@ -63,7 +63,11 @@ def seat(d, part, kind, top, rail, letter):
     if d in FLIP: ra = -ra
     Rm = rot_to(a, ra); c = (V.min(0) + V.max(0)) / 2
     if d in UPRIGHT:
-        Rm = np.eye(3); t = rc - c; ra = a
+        # The off hand is drawn mirrored by the engine, and a part kept "as it sits in the gun" is mirrored with it. That is
+        # invisible for a part that is the same left and right, but the MG 42's drum goes on SIDEWAYS: mirrored, its mouth
+        # faces away from the gun and it can never line up with its rail. So the held copy is stored mirrored left-right
+        # here (finish() turns its faces round), which the engine's mirror then puts right.
+        Rm = np.diag([1.0, -1.0, 1.0]); t = rc - Rm @ c; ra = Rm @ a
         return finish(d, part, L, V, Rm, t, top * 100.0, ra, rc, (V.max(0) - V.min(0)).max(), ref['ext'][0], letter)
     s = (V - c) @ a; lo, hi = s.min(), s.max(); Lp = hi - lo
     rs = (np.array([ref['lo'], ref['hi']]) - rc) @ ra; Lr = abs(rs[1] - rs[0]) if abs(ra[2]) > 0.9 or abs(ra[0]) > 0.9 else ref['ext'][0]
@@ -89,6 +93,8 @@ def finish(d, part, L, V, Rm, t, tip, ra, grip, Lp, Lr, letter):
         elif l.startswith('vn '):
             p = l.split(); g = o2g(np.array([[float(p[1]), float(p[2]), float(p[3])]])); o = g2o(g @ Rm.T)[0]
             out.append('vn %.4f %.4f %.4f' % tuple(o))
+        elif l.startswith('f ') and np.linalg.det(Rm) < 0:
+            p = l.split(); out.append('f ' + ' '.join(p[:0:-1]))		# a mirrored copy: faces turned round
         else: out.append(l)
     open(R + d + '/' + part + '_h.obj', 'w').write('\n'.join(out))
     htop = Rm @ tip + t

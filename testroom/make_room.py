@@ -1,6 +1,6 @@
 """make_room.py: writes RSQBW-TestRoom.wad: one empty, bright, square room (map RSQROOM) where the player starts with every
 RSQBW weapon and full reserve ammunition. Load order: Brutal Wolfenstein, RSQBW, then this wad. It adds "RSQBW Test Room" to
-the New Game episode list; from the console: map RSQROOM."""
+the New Game episode list, and it replaces Brutal Wolfenstein's own test map: New Game > Test map > any skill starts in the room. From the console: map RSQROOM."""
 import struct, os
 S = 640; H = 192
 verts = [(-S, -S), (-S, S), (S, S), (S, -S)]
@@ -37,17 +37,19 @@ class RSQROOM_Handler : EventHandler
 {
 	static const String GUNS[] = { %s };
 
-	bool Here() { return level.MapName ~== "RSQROOM"; }
+	bool Here() { return level.MapName ~== "RSQROOM" || level.MapName ~== "BWTEST"; }
 
 	void Stock(PlayerPawn mo, bool weapons)
 	{
 		if (!mo) return;
-		if (weapons)
 		{
 			for (int i = 0; i < GUNS.Size(); i++)
 			{
 				class<Inventory> c = GUNS[i];
 				if (c && !mo.FindInventory(c)) mo.GiveInventory(c, 1);
+				String n = GUNS[i];
+				class<Inventory> o = "RSQBW_Off_" .. n.Mid(6);		// the second gun of each pair, so dual wield can be tried at once
+				if (o && !mo.FindInventory(o)) mo.GiveInventory(o, 1);
 			}
 		}
 		for (int i = 0; i < AllActorClasses.Size(); i++)
@@ -68,7 +70,8 @@ class RSQROOM_Handler : EventHandler
 
 	override void WorldTick()
 	{
-		if (!Here() || (level.maptime %% 35) != 0) return;
+		if (!Here()) return;
+		if ((level.maptime %% 35) != 0) return;
 		for (int i = 0; i < MAXPLAYERS; i++)
 			if (playeringame[i]) Stock(players[i].mo, level.maptime == 35);
 	}
@@ -76,7 +79,7 @@ class RSQROOM_Handler : EventHandler
 '''
 def build(guns, out):
     z = ZSCRIPT % ', '.join('"%s"' % g for g in guns)
-    lumps = [('MAPINFO', MAPINFO.encode()), ('ZSCRIPT', z.encode()), ('RSQROOM', b''), ('TEXTMAP', TEXTMAP.encode()), ('ENDMAP', b'')]
+    lumps = [('MAPINFO', MAPINFO.encode()), ('ZSCRIPT', z.encode()), ('RSQROOM', b''), ('TEXTMAP', TEXTMAP.encode()), ('ENDMAP', b''), ('BWTEST', b''), ('TEXTMAP', TEXTMAP.encode()), ('ENDMAP', b'')]
     data = b''; d = []; off = 12
     for n, b in lumps: d.append((off, len(b), n)); data += b; off += len(b)
     with open(out, 'wb') as f:

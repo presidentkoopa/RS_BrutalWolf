@@ -3,3 +3,11 @@ gun-frame origin (F L U m) -0.28 0 -0.05
 straighten.py: roll 0.00 yaw 1.20 pitch 0.00 deg, shift F 0.00 L 2.30 U 0.00 cm
 
 straighten.py: roll 0.00 yaw 0.00 pitch 0.00 deg, shift F 0.00 L -1.20 U 0.00 cm
+
+meshops.py: islands [17, 9, 12, 13, 14, 15, 32, 35, 36, 45, 46, 61, 88, 64, 42, 31, 95, 78, 79, 80] of body.obj moved into belt.obj (2166 faces)
+
+meshops.py: islands [22] of body.obj moved into cover.obj (126 faces)
+
+2026-12-05: belt.obj is now the model's own drum (20 islands cut from body.obj; it was static) with four 7.92 mm rounds on links laid across
+the feed tray (tools/import_mg42_belt.py, from DavidFalke's belt box, CC-BY 4.0). The grey box borrowed from the Gatling is gone.
+Island 22 (a strip on top of the cover) moved from body to cover.

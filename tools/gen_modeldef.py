@@ -21,13 +21,14 @@ def block(cls, path, models, scale, frames, extra=''):
     for spr, fr, idx in frames: s += '\tFrameIndex %s %s %d 0\n' % (spr, fr, idx)
     return s + '}\n'
 # the off hand: BD22 VR Weapons' baked right hand, at its placement (the engine mirrors it on the off controller)
-HAND = '\tPath "models/rs_hands"\n\tModel 0 "%s"\n\tSkin 0 "fbx_hand.png"\n\tScale -1.0 1.0 1.0\n\tOffset 0.0 -24.0 -10.0\n'
+# model slot 7, which nothing else uses, so the Hand Skin Tone option can re-skin the hand and not the part it holds (as BD22 VR Weapons)
+HAND = '\tPath "models/rs_hands"\n\tModel 7 "%s"\n\tSkin 7 "fbx_hand.png"\n\tScale -1.0 1.0 1.0\n\tOffset 0.0 -24.0 -10.0\n'
 out.append('// the off hand, free: A open, B fist, C pinch')
-out.append('Model RSQBW_Hands\n{\n' + HAND % 'fbx_oh_free_R.md3' + ''.join('\tFrameIndex RQWH %s 0 %d\n' % (c, i) for i, c in enumerate('ABC')) + '}\n')
+out.append('Model RSQBW_Hands\n{\n' + HAND % 'fbx_oh_free_R.md3' + ''.join('\tFrameIndex RQWH %s 7 %d\n' % (c, i) for i, c in enumerate('ABC')) + '}\n')
 out.append('// the off hand, holding: one frame per kind of part (tools/wtable.py HOLD, tools/holdref.json)')
-out.append('Model RSQBW_Hands\n{\n' + HAND % 'fbx_oh_hold_R.md3' + ''.join('\tFrameIndex RQWF %s 0 %d\n' % (chr(65 + i), i) for i in range(25)) + '}\n')
+out.append('Model RSQBW_Hands\n{\n' + HAND % 'fbx_oh_hold_R.md3' + ''.join('\tFrameIndex RQWF %s 7 %d\n' % (chr(65 + i), i) for i in range(25)) + '}\n')
 out.append('// bare hands: the gun hand as a fist')
-out.append('Model RSQBW_Fists\n{\n' + HAND % 'fbx_oh_free_R.md3' + '\tFrameIndex RQFS A 0 1\n}\n')
+out.append('Model RSQBW_Fists\n{\n' + HAND % 'fbx_oh_free_R.md3' + '\tFrameIndex RQFS A 7 1\n}\n')
 for d, (cls, spr, parts) in W.items():
     if not os.path.isdir(R + d): print('missing', d); continue
     out.append('// ' + d)
@@ -43,10 +44,29 @@ for d, (cls, spr, parts) in W.items():
         if fr in parts:
             if not os.path.exists(R + d + '/' + parts[fr] + '_h.obj'): sys.exit('run tools/gen_holds.py first: no %s/%s_h.obj' % (d, parts[fr]))
             out.append(block('RSQBW_Hands', d, [parts[fr] + '_h'], HUD, [(spr, fr, 0)]))
+            if d == 'mg42' and fr == 'B':
+                # gen_holds stores this drum mirrored for the (engine-mirrored) left controller; a left-handed player holds it in
+                # the right hand, which is not mirrored, so that hand gets a copy turned back: frame G
+                o = []
+                for l in open(R + d + '/' + parts[fr] + '_h.obj'):
+                    t = l.split()
+                    if t and t[0] in ('v', 'vn'): t[3] = '%.6f' % -float(t[3]); l = ' '.join(t) + '\n'
+                    elif t and t[0] == 'f': l = 'f ' + ' '.join(reversed(t[1:])) + '\n'
+                    o.append(l)
+                open(R + d + '/' + parts[fr] + '_hl.obj', 'w').writelines(o)
+                out.append(block('RSQBW_Hands', d, [parts[fr] + '_hl'], HUD, [(spr, 'G', 0)]))
     # loose magazine in the world
     if 'B' in parts:
         sys.argv = ['x', '--world', R + d, parts['B']]; reseat.main()
         out.append(block('RSQBW_DropMag', d, [parts['B'] + '_w'], WORLD, [(spr, 'B', 0)], '\tUSEACTORPITCH\n\tUSEACTORROLL\n'))
+# dual wield: every off-hand copy (pk3/zscript/rsqbw/dual.zs) draws what its gun draws
+import re as _re
+_dual = _re.findall(r'class RSQBW_Off_(\w+) : RSQBW_', open(PK3 + 'zscript/rsqbw/dual.zs').read())
+_extra = []
+for blk in out:
+    m = _re.match(r'Model RSQBW_(\w+)\n', blk)
+    if m and m.group(1) in _dual: _extra.append(blk.replace('Model RSQBW_' + m.group(1) + '\n', 'Model RSQBW_Off_' + m.group(1) + '\n', 1))
+out += ['// dual wield: the off-hand copies'] + _extra
 open(PK3 + 'MODELDEF.rsqbw', 'w').write('\n'.join(out))
 # sprite placeholders
 from PIL import Image
@@ -60,6 +80,7 @@ for c in 'ABC': ph('RQWH' + c)
 for c in 'ABCDEF': ph('RQFS' + c)
 for i in range(25): ph('RQWF' + chr(65 + i))
 ph('RQBTA')
+for c in 'ABCDEFGHIJKL': ph('QDBR' + c)
 # the True Bullets round (rounds.zs): BD22 VR Weapons' btracer tube, at its "rifle" size, lying along the flight
 md = open(PK3 + 'MODELDEF.rsqbw').read()
 md += """
@@ -75,5 +96,6 @@ Model RSQBW_Round
 	FrameIndex RQBT A 0 0
 }
 """
+md += open(os.path.dirname(os.path.abspath(__file__)) + '/debris_modeldef.txt').read()
 open(PK3 + 'MODELDEF.rsqbw', 'w').write(md)
 print('ok', len(W))

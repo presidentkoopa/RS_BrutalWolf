@@ -17,6 +17,7 @@ G43 ............. Losss / lossgraph (Sketchfab) - CC-BY-SA 4.0
 Kar98k .......... "Kar 98" by buh-late (Sketchfab) - CC-BY 4.0
 Kar98k clip ..... from "Kar98k Mauser Karabiner 98k bolt action rifle" by Harri Snellman (Sketchfab) - CC-BY 4.0
 MG42 ............ Losss (Sketchfab) - CC-BY-SA 4.0
+MG42 belt rounds ... from "VR ready MG42 belt box - low poly" by DavidFalke (Sketchfab) - CC-BY 4.0
 .357 revolver ... "Revolver .357 Magnum" by Artem.Goyko (Sketchfab) - CC-BY 4.0
 AA-12 ........... "low-poly AA-12" by DU1701 (Sketchfab) - CC-BY 4.0
 Gatling ......... "Minigun animated" by bumstrum (Sketchfab) - CC-BY 4.0
@@ -29,6 +30,7 @@ Spear of Destiny  "short spear" by KIFIR (Sketchfab) - CC BY-NC 4.0 (non-commerc
 Auto-5 .......... "Auto-5 Low-Poly [FREE]" by JDAM-2000 (Sketchfab) - CC-BY 4.0
 Panzerfaust 60 .. marcusww (Sketchfab) - CC-BY 4.0
 Panzerschreck ... Tactical_Beard (Sketchfab) - CC-BY 4.0
+Panzerschreck rocket ... "Panzerschreck rocket for 3D printing" by diakon22789 (Sketchfab) - CC-BY 4.0
 
 The CC-BY-SA meshes (G43, MG42) and their derivatives stay under CC-BY-SA 4.0.
 The Spear of Destiny mesh is non-commercial (CC BY-NC 4.0).

@@ -89,6 +89,7 @@ class RSQBW_Thompson : RSQBW_Gun
 		RigBullets("THOMF1", 3, 3, -1, 30, '1911PUFF', 3, true, '45acpCasingSpawn');
 		RigSounds("THOMR1", "THOMR2", "THOMR3", "THOMR3", "THOMR2");
 		rKick = 0.014;
+		rAlt = ALT_SELECT;	// fire selector
 	}
 }
 
@@ -103,6 +104,7 @@ class RSQBW_PPSh41 : RSQBW_Gun
 		RigBullets("PPSHF1", 4, 5, -1, 20, 'HITPUFF', 2, true, '45acpCasingSpawn');
 		RigSounds("PPSHR1", "PPSHR2", "PPSHR3", "PPSHR3", "PPSHR2");
 		rKick = 0.012;
+		rAlt = ALT_SELECT;	// fire selector
 	}
 }
 
@@ -117,6 +119,7 @@ class RSQBW_StG44 : RSQBW_Gun
 		RigBullets("STG44F1", 2, 2, -1, 40, 'STG44Puff', 5, true, 'MauserCaseSpawn');
 		RigSounds("STG44R1", "STG44R2", "STG44R3", "STG44R3", "STG44R2");
 		rKick = 0.016;
+		rAlt = ALT_SELECT;	// fire selector
 	}
 }
 
@@ -131,6 +134,7 @@ class RSQBW_FG42 : RSQBW_Gun
 		RigBullets("FG42F1", 2, 2, -1, 40, 'STG44Puff', 3, true, 'MauserCaseSpawn');
 		RigSounds("FG42R1", "FG42R2", "FG42R3", "FG42R3", "FG42R2");
 		rKick = 0.016;
+		rAlt = ALT_SELECT;	// fire selector
 	}
 }
 
@@ -162,6 +166,7 @@ class RSQBW_TrenchGun : RSQBW_Gun
 		RigBullets("THRGF1", 4, 2, 7, 25, 'ShotgunPuff', 12, false, 'ShotCaseSpawn'); rTracer = false;
 		RigSounds("THRGR1", "THRGR1", "THRGR2", "THRGR3", "THRGR1");
 		rKick = 0.03;
+		rSlam = true;	// M1897: no disconnector
 	}
 }
 
@@ -193,6 +198,7 @@ class RSQBW_M30 : RSQBW_Gun
 		RigBullets("M30F2", 10, 1, 9, 13, 'ShotgunPuff', 15, false, 'None'); rTracer = false;
 		RigSounds("M30R1", "M30R2", "M30R1", "M30R3", "M30R2");
 		rKick = 0.035;
+		rAlt = ALT_DRILLING;	// secondary trigger: the rifle barrel; both triggers: both shotgun barrels
 	}
 }
 
@@ -232,9 +238,9 @@ class RSQBW_Garand : RSQBW_Gun
 	override void SetupRig()
 	{
 		RigAmmo('BWGarand', '3006Reserve', 'GarandAmmo', 'RQGA', 8);
-		RigMag((0.14, 0.008, 0.044), (0, 0, -1), 0.05, (0.14, 0.008, 0.09), (0.14, 0.008, 0.044));	// en-bloc clip, down from the top
+		RigMag((0.14, 0, 0.044), (0, 0, -1), 0.05, (0.14, 0, 0.09), (0.14, 0, 0.044));	// en-bloc clip, down from the top
 		rMagEjectEmpty = true;	// ping
-		RigAction(A_CLOSED, (0.15, -0.007, 0.095), (-1, 0, 0), 0.07); rLockBack = true; rSeatCloses = true;	// the bolt; a clip pushed home lets it fly forward, as on the real rifle
+		RigAction(A_CLOSED, (0.15, -0.015, 0.095), (-1, 0, 0), 0.07); rLockBack = true; rSeatCloses = true;	// the bolt; a clip pushed home lets it fly forward, as on the real rifle
 		RigBullets("GARF1", 3, 3, -1, 100, 'G43Puff', 8, false, 'MauserCaseSpawn');
 		RigSounds("GARF2", "GARR2", "GARR3", "GARR3", "GARR2");
 		rKick = 0.024;
@@ -252,6 +258,7 @@ class RSQBW_Kar98k : RSQBW_Gun
 		RigBullets("K98F1", 0, 0, -1, 100, 'K98Puff', 11, false, 'MauserCaseSpawn');
 		RigSounds("K98R1", "K98R2", "K98R1", "K98R2", "K98R2");
 		rKick = 0.03;
+		rAlt = ALT_GRENADE;	// cup launcher: Brutal Wolfenstein's grenades
 	}
 }
 
@@ -263,7 +270,7 @@ class RSQBW_MG42 : RSQBW_Gun
 	override void SetupRig()
 	{
 		RigAmmo('BWMG42', 'MG42Reserve', 'MG42Ammo', 'RQMG', 100);
-		RigMag((0.028, 0.102, 0.05), (0, 0, 1), 0.05, (0.028, 0.102, -0.064), (0.028, 0.102, -0.094));	// belt box
+		RigMag((0.170, 0.013, 0.088), (0, -1, 0), 0.05, (0.170, 0.095, 0.088), (0.170, 0.118, 0.088)); rHeldHanded = true;	// the belt drum: on from the left, at the feed (its belt lies across the tray)
 		RigAction(A_OPEN, (0.111, -0.088, 0.073), (-1, 0, 0), 0.08); rHandleStays = true;	// the charging handle on the right (cut from the body 2026-12-04)
 		// the top cover: hinged at the front, latched at the back. Open it to change the belt box; it will not fire open.
 		rExtra = X_LID; rLidHinge = (0.222, 0, 0.10); rLidRot = (0, -55, 0); rLidGrab = (-0.06, 0, 0.125);
@@ -309,7 +316,7 @@ class RSQBW_Panzerschreck : RSQBW_Gun
 	override void SetupRig()
 	{
 		RigAmmo('Panzerschreck', 'PanzerReserve', 'PanzerAmmo', 'RQPS', 1);
-		RigMag((0.031, 0.002, 0.112), (1, 0, 0), 0.25, (-0.54, 0.002, 0.112), (-0.305, 0.002, 0.071));	// rocket, in at the back
+		RigMag((0.031, -0.0065, 0.138), (1, 0, 0), 0.25, (-0.54, -0.0065, 0.138), (-0.305, -0.0065, 0.097));	// rocket, in at the back
 		rMagConsume = true;
 		RigMissile("", 'PanRocket', 27, false);
 		RigSounds("PANUP", "PANUP", "PANUP", "PANUP", "PANUP");
@@ -370,7 +377,7 @@ class RSQBW_Sprites : Actor
 	Spawn:
 		RQMP ABCDEF 0; RQC1 ABCDEF 0; RQP3 ABCDEF 0; RQLU ABCDEF 0; RQRV ABCDEF 0; RQTH ABCDEF 0; RQPP ABCDEF 0;
 		RQSG ABCDEF 0; RQFG ABCDEF 0; RQBA ABCDEF 0; RQTR ABCDEF 0; RQA5 ABCDEF 0; RQM3 ABCDEF 0; RQAA ABCDEF 0;
-		RQG4 ABCDEF 0; RQGA ABCDEF 0; RQKA ABCDEF 0; RQMG ABCDEF 0; RQGT ABCDEF 0; RQPF ABCDEF 0; RQPS ABCDEF 0;
+		RQG4 ABCDEF 0; RQGA ABCDEF 0; RQKA ABCDEF 0; RQMG ABCDEFG 0; RQGT ABCDEF 0; RQPF ABCDEF 0; RQPS ABCDEF 0;
 		RQFL ABCDEF 0; RQTE ABCDEF 0; RQKN ABCDEF 0; RQAX ABCDEF 0; RQSD ABCDEF 0; RQFS ABCDEF 0;
 		RQWH ABC 0; RQWF ABCDEFGHIJKLMNOPQRSTUVWXY 0;	// the off hand: free, and its holds
 		Stop;

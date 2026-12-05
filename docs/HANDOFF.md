@@ -129,6 +129,69 @@
   Dropped from the plan by the owner: running alongside BD22 (never a goal). UBQ integration is still a later item.
   Still needs models from the owner: MG 42 belt box + loose belt, Panzerschreck rocket.
 
+- test17 (2026-12-05): the last borrowed parts are gone.
+  - Panzerschreck rocket: RPzB Gr. 4322 from the owner's print model (diakon22789, CC-BY), `tools/import_ps_rocket.py`: each turned part
+    re-turned from its own profile at 20 sides (34,040 -> 5,176 triangles), fins kept, painted from a palette (the model has no colours).
+    It now sits on the launch tube's fitted axis (L -0.65, U 13.8); the old rocket sat 2.5 cm low. RigMag moved to match.
+  - MG 42: belt.obj is the gun's OWN olive drum (20 islands that were static in body.obj) plus four 7.92 mm rounds on links across the feed
+    tray, from the owner's DavidFalke belt-box model (`tools/import_mg42_belt.py`; one round + link lifted out and laid four times; painted
+    from a palette). The drum goes on from the left (RigMag rail (0,-1,0)); the grey Gatling box is gone. Cover strip island moved to cover.
+    The owner's ammo cans themselves are not used (his call: "don't you have a drum").
+  - A `pip install` of a mesh simplifier was refused by the session's permission check, so nothing was installed: the rocket is re-turned
+    by our own code instead.
+
+- test18 (2026-12-05):
+  - Left-handed play: the gun on the left controller is drawn mirrored, so its frame is now built mirrored too (`RSQBW_Pose.SetFrom(...,
+    mirrored)`, `RSQBW_Util.Lefty()` = vr_control_scheme >= 10) and the off hand's points are not mirrored. Rig: `LEFTY=1` on any drive
+    test runs the mirror image; all 21 reloads and 13 actions pass both ways (test17 could not swap the MG 42 / FG 42 left-handed).
+    Not done for left-handers: a held MG 42 drum shows mirrored in the right hand.
+  - `tools/rig/allguns.py` now needs the new magazine actually caught on its rail (held 2) to pass.
+  - Hand Skin Tone (`rsqbw_hand_tone`, BD22's 17 tones, hand models moved to model slot 7) and a Two-Hand Grip row (the engine's own).
+  - Enhanced ballistics: `ballistics.zs`, BD22's RSQ_Ballistics with its BD22-only parts removed (`sv_rsqbw_ballistics` 0/1/2, RQBWSURF
+    lump, debris chips in models/rs_bw/debris). The surface list is Doom's texture names; Wolfenstein textures fall back to concrete.
+  - Alt-fires (`rsqbw_altfire`, secondary trigger): fire selector on StG 44, FG 42, Thompson, PPSh-41; BAR fast / slow; M30 both barrels;
+    trench gun slam fire. Rig-checked: StG 4 shots then 1 after the selector; M30 2 -> 0; BAR 5 fast, 2 slow in 20 tics; trench gun fires as
+    the pump closes with the trigger held.
+  - Not committed (a push was refused by the session's permission check after test16; the owner has to ask for it again).
+
+- test19 (2026-12-05), alt-fires as the owner chose them, and dual wield:
+  - Alt-fires kept: fire selector (StG 44, FG 42, Thompson, PPSh-41), trench gun slam fire, M30 both barrels. Removed: BAR fast / slow.
+    Added: M30 rifle barrel (secondary trigger alone; one round from the Mauser reserve, loaded as the gun is shut or picked up; both
+    triggers within 4 tics = both shotgun barrels) and the Kar98k rifle grenade (`BWPlayerGranate`, `BWGrenadeAmmo`, 2.2x throw speed).
+    Rifle butts / pistol whips are left to RSQ Melee (owner).
+  - Dual wield (`dual.zs`): `RSQBW_Off_*` copies of the 18 guns Brutal Wolfenstein itself pairs; `netevent rsqbw_dual` (key under
+    Customize Controls) puts the copy of the held gun in the off hand or takes it away; a different main gun ends it. A copy takes its
+    pose and trigger from the off controller (BT_OFFHANDATTACK) and draws its parts on layers +30. With two guns each reloads by
+    pointing it at the ground and pulling its trigger (QuickReload). True Bullets and casings work for the off gun.
+    Rig: both MP40s fire, the off one reloads by gesture (29 -> 32), switching to the Colt gives the hand back.
+    Not done: per-gun on/off list, a second-pickup rule (the copy is free), the off gun's HUD count.
+  - Steel darkened on MP40, FG 42 and M30 textures (`tools/darken_steel.py`; PBR base colours, as the BAR).
+  - One engine crash (signal 11) was seen once on entering the test room, with the first skin-tone code, which re-applied the model skin
+    every second. That code now touches the model only when the tone changes; 8 further loads did not crash. Cause not proven.
+  - Still to do from the owner's list: VR throwing (needs a stick-grenade model), voxels, UBQ integration.
+
+  - UBQ integration, first part (`ubq.zs`, `RSQTRFIT.rsqbw`): `RSQBW_LaserMuzzleService` (RSQ LaserSight: each gun's rMuzzle; LaserSight
+    draws only the DOT for a gun it has no measured beam row for, so a beam needs rows in LaserSight itself), `RSQBW_GunModeService`
+    (RSQ Gun Cards' MODE line: SEMI / AUTO, RIFLE / SHOT on the M30), and the Tactical Rig's holster table for all guns and off-hand
+    copies (`tools/make_rsqtrfit.py`, the rig's own measure_pickups.py on each gun's whole world model). Rig: the pack loads with
+    RSQ_LaserSight, RSQ_GunCards and RSQ_TacticalRig and the laser dot shows. Holstering, the card and RSQ Melee / Grenade are unchecked.
+  - Voxels, looked into: BD22's voxels are an external voxel pack lent to pickups by category (voxels.zs). Brutal Wolfenstein ships none,
+    and the RSQBW weapon pickups are already 3D models; ammo, health and treasure stay sprites until there is a Wolfenstein voxel pack.
+  - Full run on this build: 21 reloads, 13 actions, 15 casing checks pass; 5 guns re-checked left-handed; no crash in about 55 runs.
+
+- test20 (2026-12-05):
+  - Test room: Brutal Wolfenstein clears the episode list and uses its own menu, so the room's episode never showed. The wad now also
+    carries the room as map BWTEST: New Game > Test map starts in it. Command line: `+skill 2 +map RSQROOM`. The room hands out the
+    second gun of every pair too. `level.ChangeLevel` from a handler at map start did nothing (tried twice): removed.
+  - Surfaces: `RQBWSURF.txt` now names about 1000 of Brutal Wolfenstein's own textures (wood, brick, metal, dirt/rock, glass, liquids),
+    sorted by `tools/bw_surfaces/classify.py` (name rules, then mean colour) and checked on contact sheets (`sheet.py`); the rest is
+    stone = concrete. Rules are `any` (BW's maps put any texture on walls and floors).
+  - Garand: body, bolt and clip moved 0.83 cm right (the bounding box had been centred with the op-rod handle in it); muzzle now L 0.
+  - Left-handed MG 42 drum: an un-mirrored held copy (`belt_hl.obj`, frame G, `rHeldHanded`), seen on the rig.
+  - Dual wield: `sv_rsqbw_dual_second` (on): the second gun has to be picked up (a pickup of a gun already carried gives the copy,
+    `RSQBW_Gun.HandlePickup` -> `RSQBW_Dual.Second`). Rig: key refused with one MP40, works after a second.
+  - Rig, real mod: 21 reloads; Garand + MG 42 actions, Garand casings, both left-handed. Not committed.
+
 ## Not proven
 - Nothing is headset-confirmed. The rig loads a stand-in for Brutal Wolfenstein (ammo class names only): BWolf's real reserve
   amounts and whether its reserves count rounds or magazines are unchecked. The owner's "no way to get ammo" may be this.

@@ -40,7 +40,7 @@ def one(spr):
     trail = ' '.join('h%d/m%d%s/in%d' % (s['held'], s['mag'], '+1' if s['chamb'] else '', s['magIn']) for s in S)
     ok = False
     if S:
-        if g.get('feed') == 'mag': ok = S[-1]['magIn'] == 1 and S[-1]['held'] == 0 and S[-1]['mag'] + S[-1]['chamb'] >= min(g['cap'], 1) and any(s['held'] in (1, 2) for s in S)
+        if g.get('feed') == 'mag': ok = S[-1]['magIn'] == 1 and S[-1]['held'] == 0 and S[-1]['mag'] + S[-1]['chamb'] >= min(g['cap'], 1) and any(s['held'] == 2 for s in S)		# held 2: the new magazine was caught on its rail (a pass used to need only a magazine in the hand)
         else: ok = any(s['held'] == 4 for s in S) and S[-1]['mag'] > min(s['mag'] for s in S) and S[-1]['held'] == 0
     return spr, g['cls'], 'OK' if ok and not err else 'FAIL', trail, err
 if __name__ == '__main__':

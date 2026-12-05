@@ -46,6 +46,11 @@ def ctrl_for(point, d):		# controller position (gun frame) that puts held point 
     o = offrot(d); return (point[0] - o[0], point[1] - o[1], point[2] - o[2])
 def run(name, script, secs=200, shots=0, res=480, hmd=None):
     env = dict(os.environ)
+    if os.environ.get('LEFTY'):		# the mirror image: gun on the left controller, off hand on the right, everything flipped left-right
+        def flip(m):
+            x, y, z, pi, ya, ro = [float(v) for v in m.group(1).split()]; return 'qz_rhand "%.4f %.4f %.4f %.1f %.1f %.1f"' % (-x, y, z, pi, -ya, -ro)
+        script = re.sub(r'qz_lhand "([^"]*)"', flip, script).replace('qz_ltrigger', 'qz_rtrigger')
+        script = 'vr_control_scheme 10; qz_lhand "%.2f %.2f %.2f 30 0 0"; ' % (-RH[0], RH[1], RH[2]) + script
     if shots: env.update(SHOTS=str(shots), RES=str(res))
     r = subprocess.run(['/home/claude/bwwork/run.sh', name, str(secs), script], env=env, capture_output=True, text=True)
     log = open('/home/claude/rigdata/logs/%s.log' % name, errors='replace').read()

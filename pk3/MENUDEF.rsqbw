@@ -22,6 +22,7 @@ OptionMenu "RSQBW_Options"
 	Title "BRUTAL WOLF VR WEAPONS"
 	// tip: draws your hands in VR
 	Option "VR Hands", "rsqbw_hands", "OnOff"
+	Option "Hand Skin Tone", "rsqbw_hand_tone", "RSQBW_HandTone"
 	StaticText " "
 	StaticText "Reloading", 1
 	// tip: off = the reload button reloads the whole gun
@@ -39,10 +40,19 @@ OptionMenu "RSQBW_Options"
 	// tip: swing a free hand, or the fists (slot 1), to punch
 	Option "VR Punching", "rsqbw_punch", "OnOff"
 	Option "Recoil", "rsqbw_recoil", "OnOff"
+	// tip: secondary trigger: fire selector (StG 44, FG 42, Thompson, PPSh); M30 rifle barrel, both triggers = both barrels; Kar98k rifle grenade; trench gun slam fire
+	Option "Alt-Fires", "rsqbw_altfire", "OnOff"
+	// tip: the Dual Wield key (Customize Controls) puts a second copy of your gun in the off hand; point a gun down and pull its trigger to reload it
+	Option "Dual Wield", "rsqbw_dual", "OnOff"
+	Option "Dual Wield Needs A Second Gun", "sv_rsqbw_dual_second", "OnOff"
+	// tip: QuestZDoom's own two-handed grip: hold the off-hand grip near the gun to steady it
+	Option "Two-Hand Grip", "vr_two_handed_weapons", "OnOff"
 	Option "Cases From The Ejection Port", "rsqbw_eject", "OnOff"
 	// tip: bullets fly as real rounds from the muzzle instead of hitting instantly
 	Option "True Bullets", "sv_rsqbw_true_bullets", "OnOff"
 	Slider "True Bullet Speed", "sv_rsqbw_round_speed", 20, 400, 10, 0
+	// tip: dust, sparks and chips where bullets land, matched to the surface
+	Option "Ballistics", "sv_rsqbw_ballistics", "RSQBW_Ballistics"
 	StaticText " "
 	Submenu "Test and Debug", "RSQBW_Debug"
 }
@@ -52,4 +62,33 @@ OptionMenu "RSQBW_Debug"
 	Title "TEST AND DEBUG"
 	StaticText "Reloading", 1
 	Slider "Hip Pouch Depth (m)", "rsqbw_pouchdrop", 0.15, 0.80, 0.05, 2
+}
+
+OptionValue "RSQBW_HandTone"
+{
+	0, "As Drawn"
+	1, "Porcelain"
+	2, "Fair"
+	3, "Light"
+	4, "Olive"
+	5, "Tan"
+	6, "Medium Brown"
+	7, "Brown"
+	8, "Dark Brown"
+	9, "Deep Brown"
+	10, "Ebony"
+	11, "Undead Grey"
+	12, "Green"
+	13, "Blue"
+	14, "Purple"
+	15, "Demon Red"
+	16, "Gold"
+	17, "Black Glove"
+}
+
+OptionValue "RSQBW_Ballistics"
+{
+	0, "Stock"
+	1, "Low"
+	2, "Max"
 }

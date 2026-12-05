@@ -15,6 +15,17 @@ class RSQBW_Hands : Weapon
 
 	RSQBW_Gun gun;
 	int sprHand, sprHold;
+	int toneWorn;
+
+	int fistTone;
+	Actor fistSeen;
+
+	static void Wear(Actor a, int tone, bool worn)
+	{
+		if (tone > 0) a.A_ChangeModel('None', 7, "", 'None', 7, "models/rs_hands/tones/", Name(String.Format("fbx_hand_t%02d.png", tone)));
+		else if (worn) a.A_ChangeModel('None', 7, "", 'None', 7, "", 'None');
+	}
+
 	RSQBW_Swing swing;		// the off hand's punch detector (swing.zs)
 	double handSpeed;		// metres per second
 
@@ -129,6 +140,14 @@ class RSQBW_Hands : Weapon
 		let pm = PlayerPawn(Owner);
 		if (!pm || !pm.player) return;
 		let p = pm.player;
+		// Hand Skin Tone (after BD22 VR Weapons' RSQ_HandTone): the skin of model slot 7, on the off hand and on the bare-hands fist
+		let tc = CVar.GetCVar("rsqbw_hand_tone", p);
+		int tone = tc ? clamp(tc.GetInt(), 0, 17) : 0;
+		// (as BD22: the model is only touched when what it wears changes, and never to "reset" a hand that was never re-skinned)
+		if (tone != toneWorn) { Wear(self, tone, toneWorn > 0); toneWorn = tone; }
+		let fs = pm.FindInventory('RSQBW_Fists');
+		if (fs != fistSeen) { fistSeen = fs; fistTone = 0; }
+		if (fs && tone != fistTone) { Wear(fs, tone, fistTone > 0); fistTone = tone; }
 		if (p.OffhandWeapon != self)
 		{
 			Part(p, L_HAND, false, 0, 0);

@@ -1,1 +1,15 @@
 gun-frame origin (F L U m) -0.2 0 -0.05
+
+darken_steel.py: fg42_fg42_barrel_basecolor.png x0.62 on its grey (steel) areas
+
+darken_steel.py: fg42_fg42_bolt_basecolor.png x0.62 on its grey (steel) areas
+
+darken_steel.py: fg42_fg42_ejectionport_basecolor.png x0.62 on its grey (steel) areas
+
+steel levelled: fg42_fg42_bipod_basecolor.png grey mean 83 -> 62 (tools/darken_steel.py rule)
+
+steel levelled: fg42_fg42_body_basecolor.png grey mean 77 -> 62 (tools/darken_steel.py rule)
+
+steel levelled: fg42_fg42_bolt_basecolor.png grey mean 76 -> 62 (tools/darken_steel.py rule)
+
+steel levelled: fg42_fg42_trigger_basecolor.png grey mean 78 -> 62 (tools/darken_steel.py rule)

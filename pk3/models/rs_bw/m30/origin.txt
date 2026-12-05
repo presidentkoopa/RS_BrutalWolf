@@ -1,1 +1,9 @@
 gun-frame origin (F L U m) -0.05 0 -0.01
+
+steel levelled: m30_shotgun_barrel_low_basecolor.png grey mean 105 -> 62 (tools/darken_steel.py rule)
+
+steel levelled: m30_shotgun_chambers_low_basecolor.png grey mean 106 -> 62 (tools/darken_steel.py rule)
+
+steel levelled: m30_shotgun_realese_low_basecolor.png grey mean 119 -> 62 (tools/darken_steel.py rule)
+
+steel levelled: m30_shotgun_trigger_low_basecolor.png grey mean 138 -> 62 (tools/darken_steel.py rule)
