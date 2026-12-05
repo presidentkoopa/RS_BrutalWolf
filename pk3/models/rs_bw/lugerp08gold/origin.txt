@@ -1,0 +1,1 @@
+copy of lugerp08 with its steel recoloured (tools/variants.py): Brutal Wolfenstein's lugerp08gold

@@ -7,3 +7,5 @@ steel levelled: m30_shotgun_chambers_low_basecolor.png grey mean 106 -> 62 (tool
 steel levelled: m30_shotgun_realese_low_basecolor.png grey mean 119 -> 62 (tools/darken_steel.py rule)
 
 steel levelled: m30_shotgun_trigger_low_basecolor.png grey mean 138 -> 62 (tools/darken_steel.py rule)
+
+2026-12-05: the forearm (body island 1) moved onto the barrels: on a drilling it is fixed to them and drops with them (it stayed with the stock and the barrels fell through it). Hinge moved to the front of the action bar (F 19.5, U 7.2), where the real pin is.

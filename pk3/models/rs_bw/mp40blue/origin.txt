@@ -1,0 +1,1 @@
+copy of mp40 with its steel recoloured (tools/variants.py): Brutal Wolfenstein's mp40blue

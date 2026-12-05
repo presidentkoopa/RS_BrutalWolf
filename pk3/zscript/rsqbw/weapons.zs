@@ -15,6 +15,7 @@ class RSQBW_Colt1911 : RSQBW_Gun
 		RigBullets("1911F1", 1, 1, -1, 30, '1911PUFF', 6, false, '45acpCasingSpawn');
 		RigSounds("1911R1", "1911R2", "1911R3", "1911R3", "1911R2");
 		rKick = 0.02;
+		sDraw = "1911R3";	// as Brutal Wolfenstein's own gun plays them (tools/sounds/check.py)
 	}
 }
 
@@ -29,6 +30,7 @@ class RSQBW_WaltherP38 : RSQBW_Gun
 		RigBullets("38FIRE", 1, 1, -1, 20, 'HITPUFF', 6, false, 'BW9MMCaseSpawn');
 		RigSounds("38R1", "38R2", "38R3", "38R3", "38R2");
 		rKick = 0.018;
+		sDraw = "38UP";	// as Brutal Wolfenstein's own gun plays them (tools/sounds/check.py)
 	}
 }
 
@@ -44,6 +46,7 @@ class RSQBW_LugerP08 : RSQBW_Gun
 		RigBullets("LUGFIRE", 1, 1, -1, 20, 'HITPUFF', 6, false, 'BW9MMCaseSpawn');
 		RigSounds("LUGR1", "LUGR2", "LUGR3", "LUGR3", "LUGR2");
 		rKick = 0.018;
+		sDraw = "38UP";	// as Brutal Wolfenstein's own gun plays them (tools/sounds/check.py)
 	}
 }
 
@@ -57,8 +60,9 @@ class RSQBW_Revolver : RSQBW_Gun
 		RigAction(A_BREAK, (0.069, 0, 0.039), (0, 1, 0), 0.035);	// the cylinder swings out to the left
 		rBreakCase = 'PistolCaseSpawn';	// the empties fall out when it opens
 		RigBullets("REVF1", 2, 3, -1, 60, 'RevolverPUFF', 9, false, 'None');
-		RigSounds("REVR1", "REVR2", "REVR1", "REVR4", "REVR3");
+		RigSounds("REVR2", "REVR3", "REVR1", "REVR4", "REVR3");
 		rKick = 0.025;
+		sDraw = "REVUP";	// as Brutal Wolfenstein's own gun plays them (tools/sounds/check.py)
 	}
 }
 
@@ -75,6 +79,7 @@ class RSQBW_MP40 : RSQBW_Gun
 		RigBullets("MP40F1", 3, 3, -1, 20, 'HITPUFF', 4, true, 'BW9MMCaseSpawn');
 		RigSounds("MP40R1", "MP40R2", "MP40R3", "MP40R3", "MP40R2");
 		rKick = 0.014;
+		sDraw = "MP40R3";	// as Brutal Wolfenstein's own gun plays them (tools/sounds/check.py)
 	}
 }
 
@@ -90,6 +95,7 @@ class RSQBW_Thompson : RSQBW_Gun
 		RigSounds("THOMR1", "THOMR2", "THOMR3", "THOMR3", "THOMR2");
 		rKick = 0.014;
 		rAlt = ALT_SELECT;	// fire selector
+		sDraw = "THOMR3";	// as Brutal Wolfenstein's own gun plays them (tools/sounds/check.py)
 	}
 }
 
@@ -105,6 +111,7 @@ class RSQBW_PPSh41 : RSQBW_Gun
 		RigSounds("PPSHR1", "PPSHR2", "PPSHR3", "PPSHR3", "PPSHR2");
 		rKick = 0.012;
 		rAlt = ALT_SELECT;	// fire selector
+		sDraw = "PPSHR3";	// as Brutal Wolfenstein's own gun plays them (tools/sounds/check.py)
 	}
 }
 
@@ -120,6 +127,7 @@ class RSQBW_StG44 : RSQBW_Gun
 		RigSounds("STG44R1", "STG44R2", "STG44R3", "STG44R3", "STG44R2");
 		rKick = 0.016;
 		rAlt = ALT_SELECT;	// fire selector
+		sDraw = "STG44R3";	// as Brutal Wolfenstein's own gun plays them (tools/sounds/check.py)
 	}
 }
 
@@ -135,6 +143,7 @@ class RSQBW_FG42 : RSQBW_Gun
 		RigSounds("FG42R1", "FG42R2", "FG42R3", "FG42R3", "FG42R2");
 		rKick = 0.016;
 		rAlt = ALT_SELECT;	// fire selector
+		sDraw = "FG42R3";	// as Brutal Wolfenstein's own gun plays them (tools/sounds/check.py)
 	}
 }
 
@@ -148,8 +157,9 @@ class RSQBW_BAR : RSQBW_Gun
 		RigAction(A_OPEN, (0.1165, 0.0346, 0.0343), (-1, 0, 0), 0.117); rHandleStays = true;	// the charging handle, left side: pulled back to cock, it goes forward again and stays there
 		rExtra = X_BOLT; rCarrierTravel = 0.076;	// the bolt in the ejection port (carrier.obj, built by tools/import_bar.py)
 		RigBullets("BARF1", 5, 5, -1, 100, 'barpuff', 5, true, 'MauserCaseSpawn');
-		RigSounds("BARR1", "BARR2", "BARR3", "BARR4", "BARR2");
+		RigSounds("BARR1", "BARR2", "BARR3", "BARR3", "BARR2");
 		rKick = 0.02;
+		sDraw = "BARR4";	// as Brutal Wolfenstein's own gun plays them (tools/sounds/check.py)
 	}
 }
 
@@ -164,9 +174,10 @@ class RSQBW_TrenchGun : RSQBW_Gun
 		RigPort((0.122, 0, 0.044), (0.122, 0, 0.044), 0, false);
 		RigAction(A_MANUAL, (0.25, 0, 0.09), (-1, 0, 0), 0.08);	// pump: back, then forward
 		RigBullets("THRGF1", 4, 2, 7, 25, 'ShotgunPuff', 12, false, 'ShotCaseSpawn'); rTracer = false;
-		RigSounds("THRGR1", "THRGR1", "THRGR2", "THRGR3", "THRGR1");
+		RigSounds("THRGR4", "THRGR4", "THRGR1", "THRGR2", "THRGR4");
 		rKick = 0.03;
 		rSlam = true;	// M1897: no disconnector
+		sDraw = "THRGR3";	// as Brutal Wolfenstein's own gun plays them (tools/sounds/check.py)
 	}
 }
 
@@ -181,6 +192,7 @@ class RSQBW_Auto5 : RSQBW_Gun
 		RigBullets("BR5F1", 5, 3, 10, 16, 'ShotgunPuff', 11, false, 'ShotCaseSpawn'); rTracer = false;
 		RigSounds("BR5R1", "BR5R1", "BR5R2", "BR5R2", "BR5R1");
 		rKick = 0.028;
+		sDraw = "BR5R2";	// as Brutal Wolfenstein's own gun plays them (tools/sounds/check.py)
 	}
 }
 
@@ -192,13 +204,14 @@ class RSQBW_M30 : RSQBW_Gun
 		RigAmmo('BWM30', 'BWShells', 'M30Ammo', 'RQM3', 2);
 		RigPort((0.12, 0, 0.104), (0.122, 0, 0.104), 0, true);
 		RigAction(A_BREAK, (0.3, 0, 0.1), (0, 0, -1), 0.0);
-		rHinge = (0.11, 0, 0.088);
+		rHinge = (0.195, 0, 0.072);	// the pin at the front of the action bar; the forearm rides on the barrels
 		rHingeRot = (0, -35, 0);	// the barrels drop on the hinge (negative: what is ahead of the hinge goes down)
 		rBreakCase = 'ShotCaseSpawn';
 		RigBullets("M30F2", 10, 1, 9, 13, 'ShotgunPuff', 15, false, 'None'); rTracer = false;
 		RigSounds("M30R1", "M30R2", "M30R1", "M30R3", "M30R2");
 		rKick = 0.035;
 		rAlt = ALT_DRILLING;	// secondary trigger: the rifle barrel; both triggers: both shotgun barrels
+		sDraw = "M30UP"; sFireBoth = "M30F1";	// as Brutal Wolfenstein's own gun plays them (tools/sounds/check.py)
 	}
 }
 
@@ -213,6 +226,7 @@ class RSQBW_AA12 : RSQBW_Gun
 		RigBullets("AA12F1", 4, 2, 10, 16, 'ShotgunPuff', 6, true, 'ShotCaseSpawn'); rTracer = false;
 		RigSounds("AA12R1", "AA12R2", "AA12R3", "AA12R3", "AA12R2");
 		rKick = 0.025;
+		sDraw = "AA12R3";	// as Brutal Wolfenstein's own gun plays them (tools/sounds/check.py)
 	}
 }
 
@@ -227,8 +241,9 @@ class RSQBW_G43 : RSQBW_Gun
 		RigMag((0.202, 0, 0.06), (0, 0, 1), 0.05, (0.202, 0, 0.0), (0.202, 0, -0.021));
 		RigAction(A_CLOSED, (0.10, 0, 0.096), (-1, 0, 0), 0.07); rLockBack = true;	// the bolt carrier (cut from the body 2026-12-04)
 		RigBullets("G43F1", 3, 3, -1, 80, 'G43Puff', 10, false, 'MauserCaseSpawn');
-		RigSounds("G43R1", "G43R2", "G43R3", "G43R4", "G43R2");
+		RigSounds("G43R1", "G43R2", "G43R4", "G43R3", "G43R2");
 		rKick = 0.022;
+		sDraw = "G43UP";	// as Brutal Wolfenstein's own gun plays them (tools/sounds/check.py)
 	}
 }
 
@@ -242,8 +257,9 @@ class RSQBW_Garand : RSQBW_Gun
 		rMagEjectEmpty = true;	// ping
 		RigAction(A_CLOSED, (0.15, -0.015, 0.095), (-1, 0, 0), 0.07); rLockBack = true; rSeatCloses = true;	// the bolt; a clip pushed home lets it fly forward, as on the real rifle
 		RigBullets("GARF1", 3, 3, -1, 100, 'G43Puff', 8, false, 'MauserCaseSpawn');
-		RigSounds("GARF2", "GARR2", "GARR3", "GARR3", "GARR2");
+		RigSounds("GARF2", "GARR2", "GARR1", "GARR3", "GARR2");
 		rKick = 0.024;
+		sDraw = "GARR3";	// as Brutal Wolfenstein's own gun plays them (tools/sounds/check.py)
 	}
 }
 
@@ -256,9 +272,10 @@ class RSQBW_Kar98k : RSQBW_Gun
 		RigPort((0.13, 0, 0.085), (0.127, 0, 0.09), 5, true);	// a stripper clip into the open bolt
 		RigAction(A_MANUAL, (0.05, -0.045, 0.02), (-1, 0, 0), 0.08);
 		RigBullets("K98F1", 0, 0, -1, 100, 'K98Puff', 11, false, 'MauserCaseSpawn');
-		RigSounds("K98R1", "K98R2", "K98R1", "K98R2", "K98R2");
+		RigSounds("K98R1", "K98IN", "K98R1", "K98R2", "K98IN");
 		rKick = 0.03;
 		rAlt = ALT_GRENADE;	// cup launcher: Brutal Wolfenstein's grenades
+		sDraw = "K98UP";	// as Brutal Wolfenstein's own gun plays them (tools/sounds/check.py)
 	}
 }
 
@@ -277,6 +294,7 @@ class RSQBW_MG42 : RSQBW_Gun
 		RigBullets("MG42F2", 6, 4, -1, 40, 'MG42Puff', 3, true, 'MG42CaseSpawn');
 		RigSounds("MG42R1", "MG42R2", "MG42R3", "MG42R3", "MG42R2");
 		rKick = 0.012;
+		sDraw = "MG42UP"; sFire2 = "MG42F3";	// as Brutal Wolfenstein's own gun plays them (tools/sounds/check.py)
 	}
 }
 
@@ -291,6 +309,7 @@ class RSQBW_Gatling : RSQBW_Gun
 		rSpinPivot = (0.7, 0.09, -0.025);
 		RigBullets("GATF1", 8, 6, -1, 40, 'MG42Puff', 2, true, 'MG42CaseSpawn');
 		rKick = 0.008;
+		sDraw = "GATUP"; sFireStop = "GATR2";	// as Brutal Wolfenstein's own gun plays them (tools/sounds/check.py)
 	}
 }
 
@@ -304,9 +323,10 @@ class RSQBW_Panzerfaust : RSQBW_Gun
 		RigAmmo('BWPANZERFAUST', 'FaustAmmo', 'None', 'RQPF', 1);
 		RigMag((0.122, 0, 0.047), (-1, 0, 0), 0.092, (0.447, 0, 0.047), (0.382, 0, -0.028));	// warhead, from the front
 		rMagConsume = true;
-		RigMissile("PANUP", 'PanzerFaustGrenade', 17, false);
-		RigSounds("PANUP", "PANUP", "PANUP", "PANUP", "PANUP");
+		RigMissile("PNZF1", 'PanzerFaustGrenade', 17, false);
+		RigSounds("PANR1", "PANR1", "PANR1", "PANR1", "PANR1");
 		rKick = 0.04;
+		sDraw = "PANUP";	// as Brutal Wolfenstein's own gun plays them (tools/sounds/check.py)
 	}
 }
 
@@ -318,9 +338,10 @@ class RSQBW_Panzerschreck : RSQBW_Gun
 		RigAmmo('Panzerschreck', 'PanzerReserve', 'PanzerAmmo', 'RQPS', 1);
 		RigMag((0.031, -0.0065, 0.138), (1, 0, 0), 0.25, (-0.54, -0.0065, 0.138), (-0.305, -0.0065, 0.097));	// rocket, in at the back
 		rMagConsume = true;
-		RigMissile("", 'PanRocket', 27, false);
-		RigSounds("PANUP", "PANUP", "PANUP", "PANUP", "PANUP");
+		RigMissile("PANF1", 'PanRocket', 27, false);
+		RigSounds("PANR1", "PANR2", "PANR3", "PANR3", "PANR2");
 		rKick = 0.04;
+		sDraw = "PANUP";	// as Brutal Wolfenstein's own gun plays them (tools/sounds/check.py)
 	}
 }
 
@@ -335,6 +356,7 @@ class RSQBW_Flammenwerfer : RSQBW_Gun
 		rFeed = F_DIRECT;
 		RigMissile("FLAMEF1", 'FlamethrowerMissile', 4, true);
 		rKick = 0.004;
+		sDraw = "FLAMEUP"; rFireLoops = true; sFireStop = "FLAMEF2"; sIdle = "FLAMELO";	// as Brutal Wolfenstein's own gun plays them (tools/sounds/check.py)
 	}
 }
 
@@ -348,6 +370,7 @@ class RSQBW_Tesla : RSQBW_Gun
 		rTics = 6; rAuto = true;
 		RigSounds("TESR1", "TESR2", "TESR1", "TESR2", "TESR2");
 		rKick = 0.01;
+		sDraw = "TESUP"; sFireStop = "TESLAOFF";	// as Brutal Wolfenstein's own gun plays them (tools/sounds/check.py)
 	}
 	States
 	{
@@ -356,6 +379,7 @@ class RSQBW_Tesla : RSQBW_Gun
 		{
 			A_Light(1);
 			A_StartSound("TESLAF1", CHAN_WEAPON);
+			invoker.firing = true;
 			A_AlertMonsters();
 			class<Actor> tp = RSQBW_Util.ClsActor('TeslaPuff');
 			class<Actor> ts = RSQBW_Util.ClsActor('BlueShoqueNoSfx');

@@ -1,4 +1,4 @@
 GameInfo
 {
-	AddEventHandlers = "RSQBW_Handler", "RSQBW_Rounds", "RSQBW_Ballistics", "RSQBW_Dual"
+	AddEventHandlers = "RSQBW_Handler", "RSQBW_Rounds", "RSQBW_Ballistics", "RSQBW_Dual", "RSQBW_ShotFX"
 }

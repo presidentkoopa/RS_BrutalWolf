@@ -79,23 +79,9 @@ for d, (cls, spr, parts) in W.items():
 for c in 'ABC': ph('RQWH' + c)
 for c in 'ABCDEF': ph('RQFS' + c)
 for i in range(25): ph('RQWF' + chr(65 + i))
-ph('RQBTA')
 for c in 'ABCDEFGHIJKL': ph('QDBR' + c)
-# the True Bullets round (rounds.zs): BD22 VR Weapons' btracer tube, at its "rifle" size, lying along the flight
+# the True Bullets round (rounds.zs) is BD22 VR's Dakka dot now (sprite RSDP, shotfx.zs): no model
 md = open(PK3 + 'MODELDEF.rsqbw').read()
-md += """
-Model RSQBW_Round
-{
-	Path "models/rs_bw/fx"
-	Model 0 "btracer.obj"
-	SurfaceSkin 0 0 "btracer.png"
-	Scale 0.5750 0.3286 0.3286
-	DontCullBackfaces
-	USEACTORPITCH
-	USEACTORROLL
-	FrameIndex RQBT A 0 0
-}
-"""
 md += open(os.path.dirname(os.path.abspath(__file__)) + '/debris_modeldef.txt').read()
 open(PK3 + 'MODELDEF.rsqbw', 'w').write(md)
 print('ok', len(W))

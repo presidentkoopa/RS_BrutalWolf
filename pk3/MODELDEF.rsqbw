@@ -2032,18 +2032,6 @@ Model RSQBW_Off_Tesla
 	FrameIndex RQTE F 1 0
 }
 
-Model RSQBW_Round
-{
-	Path "models/rs_bw/fx"
-	Model 0 "btracer.obj"
-	SurfaceSkin 0 0 "btracer.png"
-	Scale 0.5750 0.3286 0.3286
-	DontCullBackfaces
-	USEACTORPITCH
-	USEACTORROLL
-	FrameIndex RQBT A 0 0
-}
-
 // debris chips for enhanced ballistics (BD22 VR Weapons): A-D chips, E-H chunks, I-L clods
 Model RSQBW_Debris
 {

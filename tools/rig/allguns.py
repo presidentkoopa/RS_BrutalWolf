@@ -27,7 +27,7 @@ def script(g, h):
             s += 'qz_lhand "%s"; wait 6; qz_ltrigger 1; wait 6; qz_lhand "%s"; wait 8; qz_lhand "%s"; wait 8; qz_ltrigger 0; wait 6; netevent bwp; ' % (B(0), B(tr * 0.5), B(tr * 1.05))
         if g.get('action') == 'A_BREAK': s += '+reload; wait 3; -reload; wait 20; '
         if g.get('action') == 'A_BREAK':	# the port rides the opened action
-            ba, tr = g['baxis'], g['btravel']; port = [port[k] + ba[k] * tr for k in range(3)]
+            ba, tr = g['baxis'], g['btravel']; port = [port[k] + ba[k] * tr for k in range(3)]; port = D.hinge_move(g, port)
         s += 'netevent bwp; qz_lhand "%s"; wait 6; qz_ltrigger 1; wait 8; netevent bwp; qz_lhand "%s"; wait 12; netevent bwp; qz_ltrigger 0; wait 6; qz_lhand "%s"; wait 8; netevent bwp; wait 6; quit' % (
             far, D.lpose(*D.ctrl_for(port, h['top'])), far)
         return s

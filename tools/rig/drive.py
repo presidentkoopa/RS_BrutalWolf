@@ -32,6 +32,8 @@ def guns():
         ml = re.search(r'rLidGrab = \(([^)]*)\)', b)
         if ml: g['lid'] = v(ml.group(1))
         g['consume'] = 'rMagConsume = true' in b
+        mh = re.search(r'rHinge = \(([^)]*)\)', b); mr = re.search(r'rHingeRot = \(([^)]*)\)', b)
+        if mh and mr: g['hinge'] = v(mh.group(1)); g['hingerot'] = v(mr.group(1))
         out[g['spr']] = g
     return out
 PALM = (-0.015, 0.02, -0.045)
@@ -82,3 +84,9 @@ if __name__ == '__main__':
         for l in lines:
             if l.startswith('BWG'): print('  ', l)
         print('  ', sheet('mag_' + spr, '/home/claude/bwwork/out/mag_%s.png' % spr, pick=range(-26, 0, 3)))
+
+def hinge_move(g, p):		# a point on the hinged part (M30 barrels), fully open: pitch only, negative = ahead of the hinge goes down
+    import math
+    if 'hinge' not in g: return p
+    a = math.radians(g['hingerot'][1]); h = g['hinge']; dx, dz = p[0] - h[0], p[2] - h[2]
+    return [h[0] + dx * math.cos(a) - dz * math.sin(a), p[1], h[2] + dx * math.sin(a) + dz * math.cos(a)]

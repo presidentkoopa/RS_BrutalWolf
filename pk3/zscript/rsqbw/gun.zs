@@ -87,6 +87,14 @@ class RSQBW_Gun : Weapon abstract
 	Vector3 rSpinPivot;
 	// fire
 	Sound sFire, sMagOut, sMagIn, sBoltBack, sBoltFwd, sDry, sLoad;
+	// test23, each as Brutal Wolfenstein's own gun plays it (its SelectAnimation / Fire / FireStop states):
+	Sound sDraw;		// brought up
+	Sound sFire2;		// fire, every other shot (MG 42: F2 / F3)
+	Sound sFireBoth;	// both barrels at once (M30: M30F1)
+	Sound sFireStop;	// trigger let go after firing (Gatling spin-down, flamethrower cut-off, Tesla power-off)
+	bool rFireLoops;	// sFire is a loop held while firing (the flamethrower), not a shot
+	Sound sIdle;		// a loop while the gun is in the hand (the flamethrower's pilot light)
+	Sound lastSnd; int lastSndTic; bool firing, fireFlip;
 	double rSpreadXY, rSpreadZ;
 	int rBullets, rDamage, rTics;
 	Name rPuff, rCasing, rProjectile;
@@ -244,8 +252,10 @@ class RSQBW_Gun : Weapon abstract
 		if (!Mine(plr))
 		{
 			if (held != H_NONE) LetGo(pm, false);
+			if (firing || sIdle) SoundTick(plr, false);
 			return;
 		}
+		SoundTick(plr, true);
 
 		EnsureHands(pm);
 		if (bOffhandWeapon || TwoGuns(plr)) handsOn = false;
@@ -315,7 +325,7 @@ class RSQBW_Gun : Weapon abstract
 					magIn = false;
 					DropMagOnGun(magRounds, 0, false);
 					magRounds = 0;
-					Owner.A_StartSound(sMagOut, CHAN_AUTO);
+					Snd(sMagOut);
 				}
 				if (!magIn)
 				{
@@ -392,7 +402,7 @@ class RSQBW_Gun : Weapon abstract
 				int n = min(heldRounds, rMagCap - magRounds);
 				magRounds += n;
 				heldRounds -= n;
-				Owner.A_StartSound(sLoad, CHAN_AUTO);
+				Snd(sLoad);
 				if (rAction == A_CLOSED && lockedBack && !chambered && AutoSlide()) ReleaseSlide();
 				if (heldRounds <= 0)
 				{
@@ -424,8 +434,19 @@ class RSQBW_Gun : Weapon abstract
 	// where the loading port is right now (it rides the swing-out cylinder)
 	Vector3 PortNow()
 	{
-		if (rAction == A_BREAK) return rPort + rBoltAxis * (rBoltTravel * openF);
+		if (rAction == A_BREAK) return HingeMove(rPort + rBoltAxis * (rBoltTravel * openF));
 		return rPort;
+	}
+
+	// a point on a part that turns on rHinge (the M30's barrels), where it is with the action openF open. Pitch only: negative
+	// pitch = what is ahead of the hinge goes down (the drawing's sign, seen in the engine)
+	Vector3 HingeMove(Vector3 p)
+	{
+		double a = rHingeRot.y * openF;
+		if (a == 0) return p;
+		Vector3 d = p - rHinge;
+		double c = cos(a), s = sin(a);
+		return rHinge + (d.x * c - d.z * s, d.y, d.x * s + d.z * c);
 	}
 
 	// ---- actions -------------------------------------------------------
@@ -436,7 +457,7 @@ class RSQBW_Gun : Weapon abstract
 		switch (rAction)
 		{
 		case A_OPEN:
-			if (back && !cocked) { cocked = true; Owner.A_StartSound(sBoltBack, CHAN_AUTO); }
+			if (back && !cocked) { cocked = true; Snd(sBoltBack); }
 			break;
 		case A_CLOSED:
 			if (back && !racked)
@@ -444,7 +465,7 @@ class RSQBW_Gun : Weapon abstract
 				racked = true;
 				if (chambered) chambered = false;	// the round in the chamber flies out
 				lockedBack = false;
-				Owner.A_StartSound(sBoltBack, CHAN_AUTO);
+				Snd(sBoltBack);
 			}
 			break;
 		case A_MANUAL:
@@ -454,13 +475,13 @@ class RSQBW_Gun : Weapon abstract
 				if (chambered) chambered = false;	// eject the live round
 				cocked = false;
 				if (hasCase) { hasCase = false; Eject(); }	// and the spent case, out of the port
-				Owner.A_StartSound(sBoltBack, CHAN_AUTO);
+				Snd(sBoltBack);
 			}
 			else if (isOpen && b <= rBoltTravel * 0.1)
 			{
 				isOpen = false;
 				if (magIn && magRounds > 0) { magRounds--; chambered = true; }
-				Owner.A_StartSound(sBoltFwd, CHAN_AUTO);
+				Snd(sBoltFwd);
 				if (rSlam && AltOn()) needRelease = false;	// slam fire: a held trigger fires as the pump comes home
 			}
 			break;
@@ -478,10 +499,10 @@ class RSQBW_Gun : Weapon abstract
 				if (magIn && magRounds > 0) { magRounds--; chambered = true; }
 				else if (rLockBack) { lockedBack = true; return; }
 			}
-			Owner.A_StartSound(sBoltFwd, CHAN_AUTO);
+			Snd(sBoltFwd);
 			break;
 		case A_OPEN:
-			if (!cocked) Owner.A_StartSound(sBoltFwd, CHAN_AUTO);
+			if (!cocked) Snd(sBoltFwd);
 			break;
 		}
 	}
@@ -507,21 +528,21 @@ class RSQBW_Gun : Weapon abstract
 	{
 		lockedBack = false;
 		if (magIn && magRounds > 0) { magRounds--; chambered = true; }
-		Owner.A_StartSound(sBoltFwd, CHAN_AUTO);
+		Snd(sBoltFwd);
 	}
 
 	void ToggleBreak()
 	{
 		isOpen = !isOpen;
 		if (!isOpen) LoadRifleBarrel();	// shutting the Drilling: its rifle barrel takes one round from the Mauser reserve
-		Owner.A_StartSound(isOpen ? sBoltBack : sBoltFwd, CHAN_AUTO);
+		Snd(isOpen ? sBoltBack : sBoltFwd);
 		if (isOpen && spent > 0)
 		{
 			// the fired cases fall out as it opens
 			class<Actor> cs = RSQBW_Util.ClsActor(rBreakCase);
 			for (int i = 0; cs && i < spent; i++)
 			{
-				let c = Spawn(cs, gp.ToWorld(rPort + (frandom(-0.01, 0.01), frandom(-0.01, 0.01), 0)), ALLOW_REPLACE);
+				let c = Spawn(cs, gp.ToWorld(PortNow() + (frandom(-0.01, 0.01), frandom(-0.01, 0.01), 0)), ALLOW_REPLACE);
 				if (c) { c.target = Owner; c.angle = gp.ang + 180 + frandom(-20, 20); c.Vel = (frandom(-1, 1), frandom(-1, 1), frandom(0, 1)); }
 			}
 			spent = 0;
@@ -537,14 +558,14 @@ class RSQBW_Gun : Weapon abstract
 	void ToggleLid()
 	{
 		lidOpen = !lidOpen;
-		Owner.A_StartSound(lidOpen ? sBoltBack : sBoltFwd, CHAN_AUTO);
+		Snd(lidOpen ? sBoltBack : sBoltFwd);
 	}
 
 	void SeatMag(int rounds)
 	{
 		magIn = true;
 		magRounds = rounds;
-		Owner.A_StartSound(sMagIn, CHAN_AUTO);
+		Snd(sMagIn);
 		// the slide stays locked back on a fresh magazine: take it and let it go (rsqbw_autoslide 1 drops it for you)
 		if (rAction == A_CLOSED && lockedBack && (rSeatCloses || AutoSlide())) ReleaseSlide();
 	}
@@ -562,6 +583,7 @@ class RSQBW_Gun : Weapon abstract
 		if (rAction != A_NONE && rBoltTravel + rHingeRot.Length() > 0)
 		{
 			Vector3 hg = rBoltGrab + rBoltAxis * (rAction == A_BREAK ? rBoltTravel * openF : bolt);
+			if (rAction == A_BREAK) hg = HingeMove(hg);
 			if ((offG - hg).Length() < GRABR)
 			{
 				if (rAction == A_BREAK) { ToggleBreak(); return; }
@@ -581,7 +603,7 @@ class RSQBW_Gun : Weapon abstract
 			held = H_RAIL;
 			railOut = false;
 			railS = railSOld = 0;
-			Owner.A_StartSound(sMagOut, CHAN_AUTO);
+			Snd(sMagOut);
 			return;
 		}
 
@@ -714,7 +736,7 @@ class RSQBW_Gun : Weapon abstract
 			DropMagOnGun(magRounds, 0, false);
 			magRounds = 0;
 			ShowGunMag(pm.player, false);
-			Owner.A_StartSound(sMagOut, CHAN_AUTO);
+			Snd(sMagOut);
 		}
 	}
 
@@ -731,7 +753,7 @@ class RSQBW_Gun : Weapon abstract
 			magIn = true;
 			magRounds = n;
 			ShowGunMag(pm.player, true);
-			Owner.A_StartSound(sMagIn, CHAN_AUTO);
+			Snd(sMagIn);
 		}
 		else
 		{
@@ -739,14 +761,24 @@ class RSQBW_Gun : Weapon abstract
 			if (n <= 0) return;
 			Ammo1.Amount -= n;
 			magRounds += n;
-			Owner.A_StartSound(sLoad, CHAN_AUTO);
+			Snd(sLoad);
 		}
 		isOpen = false;
 		lockedBack = false;
 		if ((rAction == A_CLOSED || rAction == A_MANUAL) && !chambered && magRounds > 0) { magRounds--; chambered = true; }
 		if (rAction == A_OPEN) cocked = true;
 		if (rAction == A_MANUAL) bolt = 0;
-		Owner.A_StartSound(sBoltFwd, CHAN_AUTO);
+		Snd(sBoltFwd);
+	}
+
+	// a handling sound. Brutal Wolfenstein's rack / bolt samples are the whole movement, back AND forward, so when a gun uses one
+	// sample for both the forward half is not played again within half a second of the back half (it played twice: test22).
+	void Snd(Sound snd)
+	{
+		if (!Owner || !snd) return;
+		if (snd == lastSnd && level.maptime - lastSndTic < 18) return;
+		lastSnd = snd; lastSndTic = level.maptime;
+		Owner.A_StartSound(snd, CHAN_AUTO);
 	}
 
 	void SyncAmmo()
@@ -875,7 +907,7 @@ class RSQBW_Gun : Weapon abstract
 				magIn = false;
 				DropMagOnGun(0, 0, false);
 				ShowGunMag(Owner.player, false);
-				Owner.A_StartSound(sMagOut, CHAN_AUTO);
+				Snd(sMagOut);
 			}
 		}
 		SyncAmmo();
@@ -1000,6 +1032,32 @@ class RSQBW_Gun : Weapon abstract
 		invoker.ShowAll(player);
 	}
 
+	action void A_RSQBWDraw()
+	{
+		if (invoker.sDraw) A_StartSound(invoker.sDraw, CHAN_AUTO);
+		invoker.ShowAll(player);
+	}
+
+	// trigger let go after firing, and the in-hand loop (DoEffect)
+	void SoundTick(PlayerInfo plr, bool mine)
+	{
+		if (!Owner) return;
+		if (firing && (!mine || !(plr.cmd.buttons & (bOffhandWeapon ? BT_OFFHANDATTACK : BT_ATTACK))))
+		{
+			firing = false;
+			if (rFireLoops) Owner.A_StopSound(CHAN_WEAPON);
+			if (sFireStop) Owner.A_StartSound(sFireStop, CHAN_AUTO);
+		}
+		if (sIdle)
+		{
+			int ch = bOffhandWeapon ? CHAN_7 + 1 : CHAN_7;
+			bool want = mine && !firing && Ammo1 && Ammo1.Amount > 0;
+			bool on = Owner.IsActorPlayingSound(ch, sIdle);
+			if (want && !on) Owner.A_StartSound(sIdle, ch, CHANF_LOOPING, 0.6);
+			else if (!want && on) Owner.A_StopSound(ch);
+		}
+	}
+
 	bool AltOn()
 	{
 		let c = Owner && Owner.player ? CVar.GetCVar("rsqbw_altfire", Owner.player) : null;
@@ -1077,7 +1135,12 @@ class RSQBW_Gun : Weapon abstract
 	action void A_RSQBWFire()
 	{
 		let w = invoker;
-		if (w.sFire) A_StartSound(w.sFire, CHAN_WEAPON);
+		w.firing = true;
+		Sound fs = w.sFire;
+		if (w.both && w.sFireBoth) fs = w.sFireBoth;
+		else if (w.sFire2) { w.fireFlip = !w.fireFlip; if (w.fireFlip) fs = w.sFire2; }
+		if (w.rFireLoops) { if (fs && !IsActorPlayingSound(CHAN_WEAPON, fs)) A_StartSound(fs, CHAN_WEAPON, CHANF_LOOPING); }
+		else if (fs) A_StartSound(fs, CHAN_WEAPON);
 		A_AlertMonsters();
 		if (w.rProjectile != 'None')
 		{
@@ -1129,6 +1192,7 @@ class RSQBW_Gun : Weapon abstract
 
 	action void A_RSQBWPutAway()
 	{
+		invoker.SoundTick(player, false);
 		if (invoker.held != H_NONE) invoker.LetGo(PlayerPawn(self), false);
 		invoker.ShowGunMag(player, false);
 		invoker.SetPart(player, L_BOLT, false, 2, invoker);
@@ -1145,7 +1209,7 @@ class RSQBW_Gun : Weapon abstract
 	States
 	{
 	Select:
-		TNT1 A 0 A_RSQBWShowParts;
+		TNT1 A 0 A_RSQBWDraw;
 		#### # 1 A_Raise(12);
 		Wait;
 	Deselect:

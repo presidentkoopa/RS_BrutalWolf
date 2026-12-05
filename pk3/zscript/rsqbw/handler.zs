@@ -4,11 +4,9 @@
 class RSQBW_Handler : EventHandler
 {
 	static const string kFrom[] = {
-		"MP40", "Colt1911", "WaltherP38", "LugerP08", "BWRevolver", "BWThompson", "BWPapasha", "BWSTG44", "BWFG42", "BWBAR", "BWTGUN", "BWAuto5", "BWM30", "BWAA12", "BWG43", "BWGarand", "BWKar98", "BWKar98Classic", "BWMG42", "BWGatling", "BWPANZERFAUST", "Panzerschreck", "BWFM", "BWTesla", "BWKnifeAndMelee", "BWAxe2", "BWSOD"
-	};
+		"MP40", "Colt1911", "WaltherP38", "LugerP08", "BWRevolver", "BWThompson", "BWPapasha", "BWSTG44", "BWFG42", "BWBAR", "BWTGUN", "BWAuto5", "BWM30", "BWAA12", "BWG43", "BWGarand", "BWKar98", "BWKar98Classic", "BWMG42", "BWGatling", "BWPANZERFAUST", "Panzerschreck", "BWFM", "BWTesla", "BWKnifeAndMelee", "BWAxe2", "BWSOD", "Dual1911", "DualP38", "DualP08", "DualRevolver", "DualTommy", "DualPPSH", "DualBAR", "DualMP40", "DualFG42", "DualSTG44", "DualAuto5", "DualM30", "DUALAA12", "DualGarand", "DualG43", "DualMG42", "DualGatling", "DualTesla", "GoldenP08", "BLUEMP40"};
 	static const string kTo[] = {
-		"RSQBW_MP40", "RSQBW_Colt1911", "RSQBW_WaltherP38", "RSQBW_LugerP08", "RSQBW_Revolver", "RSQBW_Thompson", "RSQBW_PPSh41", "RSQBW_StG44", "RSQBW_FG42", "RSQBW_BAR", "RSQBW_TrenchGun", "RSQBW_Auto5", "RSQBW_M30", "RSQBW_AA12", "RSQBW_G43", "RSQBW_Garand", "RSQBW_Kar98k", "RSQBW_Kar98k", "RSQBW_MG42", "RSQBW_Gatling", "RSQBW_Panzerfaust", "RSQBW_Panzerschreck", "RSQBW_Flammenwerfer", "RSQBW_Tesla", "RSQBW_Knife", "RSQBW_Axe", "RSQBW_Spear"
-	};
+		"RSQBW_MP40", "RSQBW_Colt1911", "RSQBW_WaltherP38", "RSQBW_LugerP08", "RSQBW_Revolver", "RSQBW_Thompson", "RSQBW_PPSh41", "RSQBW_StG44", "RSQBW_FG42", "RSQBW_BAR", "RSQBW_TrenchGun", "RSQBW_Auto5", "RSQBW_M30", "RSQBW_AA12", "RSQBW_G43", "RSQBW_Garand", "RSQBW_Kar98k", "RSQBW_Kar98k", "RSQBW_MG42", "RSQBW_Gatling", "RSQBW_Panzerfaust", "RSQBW_Panzerschreck", "RSQBW_Flammenwerfer", "RSQBW_Tesla", "RSQBW_Knife", "RSQBW_Axe", "RSQBW_Spear", "RSQBW_Colt1911", "RSQBW_WaltherP38", "RSQBW_LugerP08", "RSQBW_Revolver", "RSQBW_Thompson", "RSQBW_PPSh41", "RSQBW_BAR", "RSQBW_MP40", "RSQBW_FG42", "RSQBW_StG44", "RSQBW_Auto5", "RSQBW_M30", "RSQBW_AA12", "RSQBW_Garand", "RSQBW_G43", "RSQBW_MG42", "RSQBW_Gatling", "RSQBW_Tesla", "RSQBW_GoldenP08", "RSQBW_BlueMP40"};
 
 	override void CheckReplacement(ReplaceEvent e)
 	{
@@ -53,6 +51,9 @@ class RSQBW_Handler : EventHandler
 					pm.GiveInventory(to, 1);
 					neu = Weapon(pm.FindInventory(to));
 				}
+				// Brutal Wolfenstein's "Dual" guns are its pair of that gun: ours is the gun with its second one (dual.zs)
+				String fn = kFrom[i];
+				if (fn.Left(4) ~== "Dual") { let g = RSQBW_Gun(neu); if (g) g.second = true; }
 				bool sel = players[p].ReadyWeapon == old || players[p].PendingWeapon == old;
 				if (sel && neu) players[p].PendingWeapon = neu;
 				old.Destroy();

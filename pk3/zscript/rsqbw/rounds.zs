@@ -22,6 +22,9 @@ class RSQBW_Round : Actor
 		Radius 1;
 		Height 1;
 		RenderStyle "Add";
+		+FORCEXYBILLBOARD;
+		Alpha 0.5;
+		Scale 0.5;
 	}
 
 	double shotAngle, shotPitch, rangeLeft, flySpeed;
@@ -29,6 +32,8 @@ class RSQBW_Round : Actor
 	Name dmgType;
 	class<Actor> puffType;
 	Vector3 dir;
+	double dotCarry;	// shotfx.zs: where the next Dakka dot falls on the next step
+	bool offHand;		// fired by the off hand (its delivery carries no hand flag; shotfx.zs reads this)
 
 	void Setup(Actor shooter, double ang, double pit, double dist, int damage, Name dtype, class<Actor> puff, int flags, double spd)
 	{
@@ -38,6 +43,7 @@ class RSQBW_Round : Actor
 		double cp = cos(pit);
 		dir = (cp * cos(ang), cp * sin(ang), -sin(pit));
 		rangeLeft = dist; dmg = damage; dmgType = dtype; puffType = puff;
+		offHand = (flags & LAF_ISOFFHAND) != 0;
 		laf = flags & ~(LAF_ABSPOSITION | LAF_ABSOFFSET | LAF_ISOFFHAND | LAF_OVERRIDEZ | LAF_TARGETISSOURCE);
 		flySpeed = spd;
 		maxLife = max(350, int(dist / max(spd, 1.0)) + 35);
@@ -53,7 +59,9 @@ class RSQBW_Round : Actor
 		else LineTrace(shotAngle, step, shotPitch, TRF_ABSPOSITION, pos.z, pos.x, pos.y, t);
 		if (t.HitType != TRACE_HitNone) { Arrive(t.Distance); return; }
 		rangeLeft -= step;
+		Vector3 was = pos;
 		SetOrigin(pos + dir * step, true);
+		RSQBW_ShotFX.RoundStep(was, pos, flySpeed, dotCarry);	// BD22 VR's True Bullets look: Dakka's dots follow the round
 	}
 
 	// something is within this tic's step: deliver the hitscan from 2 units short of it, for the rest of the range
@@ -74,7 +82,7 @@ class RSQBW_Round : Actor
 	States
 	{
 	Spawn:
-		RQBT A -1 Bright;
+		RSDP A -1 Bright;	// Dakka's tracer dot as the round's head, as BD22 VR (shotfx.zs lays the trail)
 		Stop;
 	}
 }
