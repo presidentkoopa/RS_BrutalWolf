@@ -11,3 +11,5 @@ meshops.py: islands [22] of body.obj moved into cover.obj (126 faces)
 2026-12-05: belt.obj is now the model's own drum (20 islands cut from body.obj; it was static) with four 7.92 mm rounds on links laid across
 the feed tray (tools/import_mg42_belt.py, from DavidFalke's belt box, CC-BY 4.0). The grey box borrowed from the Gatling is gone.
 Island 22 (a strip on top of the cover) moved from body to cover.
+
+darken_steel.py: mg42_mg42_albedo.png x0.55 on its grey (steel) areas

@@ -16,6 +16,8 @@ class RSQBW_Handler : EventHandler
 		let on = CVar.FindCVar("sv_rsqbw_replace");
 		if (on && !on.GetBool()) return;
 		Name n = e.Replacee.GetClassName();
+		// Doom's Fist stands for "the bare hand" to the RSQ series (the Wheel's fist card asks what replaces it): ours
+		if (n == 'Fist') { e.Replacement = 'RSQBW_Fists'; return; }
 		for (int i = 0; i < kFrom.Size(); i++)
 		{
 			if (n == Name(kFrom[i]))
@@ -32,7 +34,7 @@ class RSQBW_Handler : EventHandler
 	{
 		// the off hand, every tic (BD22 VR's Upkeep)
 		for (int p = 0; p < MAXPLAYERS; p++)
-			if (playeringame[p] && players[p].mo) RSQBW_Hands.Upkeep(players[p].mo);
+			if (playeringame[p] && players[p].mo) RSQ_Hands.Upkeep(players[p].mo);
 		if (level.maptime % 5) return;
 		for (int p = 0; p < MAXPLAYERS; p++)
 		{

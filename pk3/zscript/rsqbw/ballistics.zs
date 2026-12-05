@@ -105,7 +105,7 @@ class RSQBW_Ballistics : EventHandler
 			return false;
 		let w = who.player.OffhandWeapon;
 		Name n = w.GetClassName();
-		return w.bMELEEWEAPON || w is 'RSQBW_Hands' || n == 'BrutalAxe' || n == 'Melee_Attacks' || n == 'Chain_saw' || n == 'DSweap';
+		return w.bMELEEWEAPON || w is 'RSQ_Hands' || n == 'BrutalAxe' || n == 'Melee_Attacks' || n == 'Chain_saw' || n == 'DSweap';
 	}
 
 	// a hitscan shot (e.AttackPos: where it started, e.DamagePosition: where it

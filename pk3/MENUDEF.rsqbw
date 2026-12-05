@@ -4,6 +4,18 @@ AddOptionMenu "OptionsMenu"
 	Submenu "Brutal Wolf VR Weapons", "RSQBW_Options"
 }
 
+// Brutal Wolfenstein has its own Options screen (ListMenu "BWMenu") and Gameplay page: the row goes there too
+AddListMenu "BWMenu"
+{
+	TextItem "VR Weapons", "v", "RSQBW_Options"
+}
+
+AddOptionMenu "BWGameOptions"
+{
+	StaticText " "
+	Submenu "Brutal Wolf VR Weapons", "RSQBW_Options"
+}
+
 OptionValue "RSQBW_GrabWith"
 {
 	0, "Trigger"

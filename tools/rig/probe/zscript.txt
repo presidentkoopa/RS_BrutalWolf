@@ -25,6 +25,13 @@ class BWProbe : EventHandler
 		if (!mo) return;
 		if (e.Name == "bwp") Dump(mo);
 		if (e.Name == "bwp_every") every = e.Args[0];
+		// bweq_<class> hand: the series' off-hand service, as the Wheel / Tactical Rig ask it
+		if (e.Name.Left(5) == "bweq_")
+		{
+			let sv = ServiceIterator.Find("RSQ_BD22OffhandService").Next();
+			String c = e.Name.Mid(5);
+			Console.Printf("BWQ svc %d main.of %s off.of %s equip %d", sv != null, sv ? sv.GetString("main.of", c) : "-", sv ? sv.GetString("off.of", c) : "-", sv ? sv.GetInt("equip", c, e.Args[0], 0, mo) : -1);
+		}
 	}
 	override void WorldThingSpawned(WorldEvent e)
 	{

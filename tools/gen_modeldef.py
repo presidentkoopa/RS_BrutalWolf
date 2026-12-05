@@ -24,9 +24,9 @@ def block(cls, path, models, scale, frames, extra=''):
 # model slot 7, which nothing else uses, so the Hand Skin Tone option can re-skin the hand and not the part it holds (as BD22 VR Weapons)
 HAND = '\tPath "models/rs_hands"\n\tModel 7 "%s"\n\tSkin 7 "fbx_hand.png"\n\tScale -1.0 1.0 1.0\n\tOffset 0.0 -24.0 -10.0\n'
 out.append('// the off hand, free: A open, B fist, C pinch')
-out.append('Model RSQBW_Hands\n{\n' + HAND % 'fbx_oh_free_R.md3' + ''.join('\tFrameIndex RQWH %s 7 %d\n' % (c, i) for i, c in enumerate('ABC')) + '}\n')
+out.append('Model RSQ_Hands\n{\n' + HAND % 'fbx_oh_free_R.md3' + ''.join('\tFrameIndex RQWH %s 7 %d\n' % (c, i) for i, c in enumerate('ABC')) + '}\n')
 out.append('// the off hand, holding: one frame per kind of part (tools/wtable.py HOLD, tools/holdref.json)')
-out.append('Model RSQBW_Hands\n{\n' + HAND % 'fbx_oh_hold_R.md3' + ''.join('\tFrameIndex RQWF %s 7 %d\n' % (chr(65 + i), i) for i in range(25)) + '}\n')
+out.append('Model RSQ_Hands\n{\n' + HAND % 'fbx_oh_hold_R.md3' + ''.join('\tFrameIndex RQWF %s 7 %d\n' % (chr(65 + i), i) for i in range(25)) + '}\n')
 out.append('// bare hands: the gun hand as a fist')
 out.append('Model RSQBW_Fists\n{\n' + HAND % 'fbx_oh_free_R.md3' + '\tFrameIndex RQFS A 7 1\n}\n')
 for d, (cls, spr, parts) in W.items():
@@ -43,7 +43,7 @@ for d, (cls, spr, parts) in W.items():
     for fr in 'BE':
         if fr in parts:
             if not os.path.exists(R + d + '/' + parts[fr] + '_h.obj'): sys.exit('run tools/gen_holds.py first: no %s/%s_h.obj' % (d, parts[fr]))
-            out.append(block('RSQBW_Hands', d, [parts[fr] + '_h'], HUD, [(spr, fr, 0)]))
+            out.append(block('RSQ_Hands', d, [parts[fr] + '_h'], HUD, [(spr, fr, 0)]))
             if d == 'mg42' and fr == 'B':
                 # gen_holds stores this drum mirrored for the (engine-mirrored) left controller; a left-handed player holds it in
                 # the right hand, which is not mirrored, so that hand gets a copy turned back: frame G
@@ -54,7 +54,7 @@ for d, (cls, spr, parts) in W.items():
                     elif t and t[0] == 'f': l = 'f ' + ' '.join(reversed(t[1:])) + '\n'
                     o.append(l)
                 open(R + d + '/' + parts[fr] + '_hl.obj', 'w').writelines(o)
-                out.append(block('RSQBW_Hands', d, [parts[fr] + '_hl'], HUD, [(spr, 'G', 0)]))
+                out.append(block('RSQ_Hands', d, [parts[fr] + '_hl'], HUD, [(spr, 'G', 0)]))
     # loose magazine in the world
     if 'B' in parts:
         sys.argv = ['x', '--world', R + d, parts['B']]; reseat.main()

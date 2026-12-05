@@ -5,7 +5,7 @@
 //   A body   B magazine / clip / warhead (or the held round)   C action (bolt, slide, pump, barrels)
 //   D extra (chambered round, spinning barrels)   E a loose round / shell held in the off hand
 // Parts move through ModifyBobLayer3D (translation) and ModifyBobPivotLayer3D (hinges), so nothing
-// is hidden or swapped. A part in the off hand is a layer of the off-hand weapon (RSQBW_Hands),
+// is hidden or swapped. A part in the off hand is a layer of the off-hand weapon (RSQ_Hands),
 // which QuestZDoom renders at the off controller.
 //
 // Feeds:   MAG    detachable magazine on a rail (pouch -> hand -> rail -> seated; drop / pull out)
@@ -19,10 +19,10 @@
 
 class RSQBW_Gun : Weapon abstract
 {
-	const L_MAG   = 2140;
-	const L_BOLT  = 2141;
-	const L_EXTRA = 2142;
-	const L_HELD  = 2240;	// caller: RSQBW_Hands
+	const L_MAG   = 2150;	// 2140 / 2141 are RSQ LaserSight's: with both loaded the magazine and bolt vanished
+	const L_BOLT  = 2151;
+	const L_EXTRA = 2152;
+	const L_HELD  = 2201;	// caller: RSQ_Hands
 
 	enum EFeed { F_MAG, F_PORT, F_DIRECT };
 	enum EAct { A_NONE, A_OPEN, A_CLOSED, A_MANUAL, A_BREAK };
@@ -37,6 +37,8 @@ class RSQBW_Gun : Weapon abstract
 	enum EAlt { ALT_NONE, ALT_SELECT, ALT_DRILLING, ALT_GRENADE };
 	int rAlt;
 	bool rSlam, semi, both, rifleLoaded, rifleInit;
+	bool second;		// two of this gun are carried (dual.zs): set on the main-hand class
+	bool stateOnCopy;	// with one of this gun: what is loaded is on its off-hand version right now (dual.zs Carry)
 
 	void LoadRifleBarrel()
 	{
@@ -97,7 +99,7 @@ class RSQBW_Gun : Weapon abstract
 	double railS, railSOld, bolt, boltOld, kick, kickOld, grabOfs, spin, spinOld, spinVel, openF, openFOld;
 	Vector3 offOld, offVel;
 	bool trigOld;
-	RSQBW_Hands hands;
+	RSQ_Hands hands;
 	bool railOut;			// the magazine on the rail has been outside the seat depth (one pulled from the gun starts inside it)
 	bool handsOn;			// our hand is the off-hand weapon: hand reloading works
 	int noAmmoTic;
@@ -266,6 +268,9 @@ class RSQBW_Gun : Weapon abstract
 		spinVel *= 0.93;
 		if (!(plr.cmd.buttons & (bOffhandWeapon ? BT_OFFHANDATTACK : BT_ATTACK))) needRelease = false;
 
+		// The engine fills in AttackDir / OffhandDir when it first draws a VR frame. A tic can run before that (map start under
+		// load): calling them then is a call through a null pointer and the engine dies (seen under gdb, AF_AActor_AttackDir).
+		if (!pm.OverrideAttackPosDir) return;
 		lefty = RSQBW_Util.Lefty();
 		if (!rifleInit) { rifleInit = true; LoadRifleBarrel(); }	// picked up shut: the rifle barrel is loaded if there is a round for it
 		if (bOffhandWeapon) gp.SetFrom(pm.OffhandPos, pm.OffhandDir(pm, pm.angle, pm.pitch), pm.OffhandDir(pm, pm.angle, pm.pitch + 90), !lefty);
@@ -746,6 +751,9 @@ class RSQBW_Gun : Weapon abstract
 
 	void SyncAmmo()
 	{
+		// the counter on the HUD is the main gun's: the off gun of a pair shares the item and must not write it (the number
+		// jumped between the two magazines)
+		if (bOffhandWeapon) return;
 		if (Ammo2) Ammo2.Amount = clamp(Loaded(), 0, Ammo2.MaxAmount);
 	}
 
@@ -877,10 +885,10 @@ class RSQBW_Gun : Weapon abstract
 	// Layers
 	// ------------------------------------------------------------------
 
-	// the hand itself is handed out and raised by the handler (RSQBW_Hands.Upkeep); here the gun only finds it
+	// the hand itself is handed out and raised by the handler (RSQ_Hands.Upkeep); here the gun only finds it
 	void EnsureHands(PlayerPawn pm)
 	{
-		if (!hands || hands.Owner != pm) hands = RSQBW_Hands(pm.FindInventory("RSQBW_Hands"));
+		if (!hands || hands.Owner != pm) hands = RSQ_Hands(pm.FindInventory("RSQ_Hands"));
 		handsOn = hands && pm.player.OffhandWeapon == hands;
 		if (hands && !bOffhandWeapon) hands.gun = self;
 	}
@@ -908,7 +916,7 @@ class RSQBW_Gun : Weapon abstract
 	void ShowGunMag(PlayerInfo plr, bool on) { if (rFeed == F_MAG) SetPart(plr, L_MAG, on, 1, self); }
 	override bool HandlePickup(Inventory item)
 	{
-		if (item.GetClass() == GetClass() && Owner && !bOffhandWeapon) RSQBW_Dual.Second(Owner, self);
+		if (item.GetClass() == GetClass() && Owner && !RSQBW_Dual.IsCopy(self)) RSQBW_Dual.Second(Owner, self);
 		return Super.HandlePickup(item);
 	}
 

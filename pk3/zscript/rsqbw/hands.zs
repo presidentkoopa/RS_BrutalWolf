@@ -1,4 +1,4 @@
-// RSQBW_Hands: the off hand. The way BD22 VR Weapons does it (zscript/rsq/hands.zs there):
+// RSQ_Hands: the off hand. The way BD22 VR Weapons does it (zscript/rsq/hands.zs there):
 //   - an off-hand weapon that never fires, handed to the player by the handler every tic and raised through the
 //     engine's own weapon switch (PendingWeapon), only while the off hand is empty: a saber, shield or second gun
 //     that is already there is left alone;
@@ -8,9 +8,11 @@
 // The hand: a fist unless it holds something (BD22 VR's rule), and one hold per kind of part (tools/gen_holds.py seats
 // each gun's part in that hold; the part's mesh is already where the hand closes, so neither layer is offset).
 
-class RSQBW_Hands : Weapon
+class RSQ_Hands : Weapon
 {
-	const L_HAND = 2239;
+	// The class is RSQ_Hands and the layer 2200 because that is how the RSQ series (Wheel, Tactical Rig, Melee, Gun Cards...)
+	// knows a VR weapon pack's empty off hand: BD22 VR Reloaded's names, as the series' other weapon sets carry them.
+	const L_HAND = 2200;
 	const WEAPONTOP = 32;
 
 	RSQBW_Gun gun;
@@ -60,6 +62,7 @@ class RSQBW_Hands : Weapon
 		Super.BeginPlay();
 		sprHand = GetSpriteIndex('RQWH');
 		sprHold = GetSpriteIndex('RQWF');
+		melee = -1;
 	}
 
 	static bool InVR(PlayerPawn mo)
@@ -72,11 +75,11 @@ class RSQBW_Hands : Weapon
 	{
 		let p = mo.player;
 		if (!p || p.playerstate != PST_LIVE || mo.health <= 0 || !InVR(mo)) return;
-		let h = Weapon(mo.FindInventory('RSQBW_Hands'));
+		let h = Weapon(mo.FindInventory('RSQ_Hands'));
 		if (!h)
 		{
-			mo.GiveInventory('RSQBW_Hands', 1);
-			h = Weapon(mo.FindInventory('RSQBW_Hands'));
+			mo.GiveInventory('RSQ_Hands', 1);
+			h = Weapon(mo.FindInventory('RSQ_Hands'));
 		}
 		if (h && !p.OffhandWeapon && p.PendingWeapon == WP_NOCHANGE) p.PendingWeapon = h;
 		if (!mo.FindInventory('RSQBW_Fists')) mo.GiveInventory('RSQBW_Fists', 1);
@@ -88,8 +91,13 @@ class RSQBW_Hands : Weapon
 		return !cv || cv.GetBool();
 	}
 
+	int melee;		// RSQ Melee loaded: -1 not looked yet
 	void Punch(PlayerPawn pm, PlayerInfo p, bool free)
 	{
+		if (!pm.OverrideAttackPosDir) return;		// the engine has not drawn a VR frame yet: OffhandDir would be a null call (crash)
+		// RSQ Melee reads this hand itself (a closed RSQ_Hands is a fist to it): with it loaded our own punch stands down
+		if (melee < 0) melee = (Object.FindClass("RSQML_Sim") != null) ? 1 : 0;
+		if (melee == 1) free = false;
 		// the knuckles: 2 cm ahead of the controller, 4 cm below it (the fist frame's front)
 		Vector3 f = RSQBW_Pose.DirOf(pm.OffhandDir(pm, pm.angle, pm.pitch));
 		Vector3 u = RSQBW_Pose.DirOf(pm.OffhandDir(pm, pm.angle, pm.pitch + 90));
@@ -112,7 +120,7 @@ class RSQBW_Hands : Weapon
 
 	// one layer on the off controller. A fresh layer has y 0, which tilts a HUD model 8 degrees
 	// (hw_weapon.cpp: pitch (y - WEAPONTOP) / -4), so every layer here sits at WEAPONTOP.
-	void Part(PlayerInfo p, int id, bool on, int spr, int fr)
+	void Part(PlayerInfo p, int id, bool on, int spr, int fr, StateLabel st = "Part")
 	{
 		let psp = p.FindPSprite(id);
 		if (!on || spr < 0)
@@ -120,9 +128,10 @@ class RSQBW_Hands : Weapon
 			if (psp) p.SetPsprite(id, null);
 			return;
 		}
-		if (!psp || psp.Caller != self)
+		State want = FindState(st);
+		if (!psp || psp.Caller != self || psp.CurState != want)
 		{
-			p.SetPsprite(id, FindState("Part"), false, self);
+			p.SetPsprite(id, want, false, self);
 			psp = p.FindPSprite(id);
 			if (!psp) return;
 			psp.bAddWeapon = false;
@@ -162,6 +171,7 @@ class RSQBW_Hands : Weapon
 		Punch(pm, p, look == -1);
 		if (look == -1) look = -2;	// BD22 VR Weapons' rule: the off hand is a fist unless it holds something
 		if (look >= 0) Part(p, L_HAND, show, sprHold, look);		// a hold: the frame for this gun's part
+		else if (look == -2) Part(p, L_HAND, show, sprHand, 1, "AmmoH");
 		else Part(p, L_HAND, show, sprHand, -look - 1);			// -1 open, -2 fist, -3 pinch
 	}
 
@@ -185,6 +195,9 @@ class RSQBW_Hands : Weapon
 		TNT1 A -1;
 		Stop;
 	Part:
+		#### # -1;
+		Stop;
+	AmmoH:		// the closed free fist, under BD22 VR Reloaded's state name: RSQ Melee punches with a hand in this state
 		#### # -1;
 		Stop;
 	}

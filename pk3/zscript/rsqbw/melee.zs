@@ -97,7 +97,7 @@ class RSQBW_Spear : RSQBW_Melee
 // (MeleeStrike2). Handed to every VR player by the handler; slot 1.
 class RSQBW_Fists : RSQBW_Melee
 {
-	Default { Weapon.SlotNumber 1; Weapon.SelectionOrder 3300; Tag "Fists"; +WEAPON.CHEATNOTWEAPON +INVENTORY.UNDROPPABLE +INVENTORY.UNTOSSABLE }
+	Default { Weapon.SlotNumber 1; Weapon.SelectionOrder 3700; Tag "Fists"; +WEAPON.CHEATNOTWEAPON +INVENTORY.UNDROPPABLE +INVENTORY.UNTOSSABLE }
 	override void SetupRig()
 	{
 		RigAmmo('None', 'None', 'None', 'RQFS', 0);

@@ -5,7 +5,7 @@
 // draws every model it lists on each of its frames. World: Scale 34 = vr_vunits_per_meter.
 
 // the off hand, free: A open, B fist, C pinch
-Model RSQBW_Hands
+Model RSQ_Hands
 {
 	Path "models/rs_hands"
 	Model 7 "fbx_oh_free_R.md3"
@@ -18,7 +18,7 @@ Model RSQBW_Hands
 }
 
 // the off hand, holding: one frame per kind of part (tools/wtable.py HOLD, tools/holdref.json)
-Model RSQBW_Hands
+Model RSQ_Hands
 {
 	Path "models/rs_hands"
 	Model 7 "fbx_oh_hold_R.md3"
@@ -104,7 +104,7 @@ Model RSQBW_MP40
 	FrameIndex RQMP F 2 0
 }
 
-Model RSQBW_Hands
+Model RSQ_Hands
 {
 	Path "models/rs_bw/mp40"
 	Model 0 "mag_h.obj"
@@ -164,7 +164,7 @@ Model RSQBW_Colt1911
 	FrameIndex RQC1 F 2 0
 }
 
-Model RSQBW_Hands
+Model RSQ_Hands
 {
 	Path "models/rs_bw/colt1911"
 	Model 0 "mag_h.obj"
@@ -224,7 +224,7 @@ Model RSQBW_WaltherP38
 	FrameIndex RQP3 F 2 0
 }
 
-Model RSQBW_Hands
+Model RSQ_Hands
 {
 	Path "models/rs_bw/waltherp38"
 	Model 0 "mag_h.obj"
@@ -295,7 +295,7 @@ Model RSQBW_LugerP08
 	FrameIndex RQLU F 3 0
 }
 
-Model RSQBW_Hands
+Model RSQ_Hands
 {
 	Path "models/rs_bw/lugerp08"
 	Model 0 "mag_h.obj"
@@ -344,7 +344,7 @@ Model RSQBW_Revolver
 	FrameIndex RQRV F 1 0
 }
 
-Model RSQBW_Hands
+Model RSQ_Hands
 {
 	Path "models/rs_bw/revolver357"
 	Model 0 "round_h.obj"
@@ -394,7 +394,7 @@ Model RSQBW_Thompson
 	FrameIndex RQTH F 2 0
 }
 
-Model RSQBW_Hands
+Model RSQ_Hands
 {
 	Path "models/rs_bw/thompsonm1a1"
 	Model 0 "mag_h.obj"
@@ -454,7 +454,7 @@ Model RSQBW_PPSh41
 	FrameIndex RQPP F 2 0
 }
 
-Model RSQBW_Hands
+Model RSQ_Hands
 {
 	Path "models/rs_bw/ppsh41"
 	Model 0 "drum_h.obj"
@@ -514,7 +514,7 @@ Model RSQBW_StG44
 	FrameIndex RQSG F 2 0
 }
 
-Model RSQBW_Hands
+Model RSQ_Hands
 {
 	Path "models/rs_bw/stg44"
 	Model 0 "mag_h.obj"
@@ -574,7 +574,7 @@ Model RSQBW_FG42
 	FrameIndex RQFG F 2 0
 }
 
-Model RSQBW_Hands
+Model RSQ_Hands
 {
 	Path "models/rs_bw/fg42"
 	Model 0 "mag_h.obj"
@@ -645,7 +645,7 @@ Model RSQBW_BAR
 	FrameIndex RQBA F 3 0
 }
 
-Model RSQBW_Hands
+Model RSQ_Hands
 {
 	Path "models/rs_bw/bar"
 	Model 0 "mag_h.obj"
@@ -694,7 +694,7 @@ Model RSQBW_TrenchGun
 	FrameIndex RQTR F 1 0
 }
 
-Model RSQBW_Hands
+Model RSQ_Hands
 {
 	Path "models/rs_bw/trenchgun"
 	Model 0 "shell_h.obj"
@@ -733,7 +733,7 @@ Model RSQBW_Auto5
 	FrameIndex RQA5 F 1 0
 }
 
-Model RSQBW_Hands
+Model RSQ_Hands
 {
 	Path "models/rs_bw/auto5"
 	Model 0 "shell_h.obj"
@@ -772,7 +772,7 @@ Model RSQBW_M30
 	FrameIndex RQM3 F 1 0
 }
 
-Model RSQBW_Hands
+Model RSQ_Hands
 {
 	Path "models/rs_bw/m30"
 	Model 0 "shell_h.obj"
@@ -822,7 +822,7 @@ Model RSQBW_AA12
 	FrameIndex RQAA F 2 0
 }
 
-Model RSQBW_Hands
+Model RSQ_Hands
 {
 	Path "models/rs_bw/aa12"
 	Model 0 "mag_h.obj"
@@ -882,7 +882,7 @@ Model RSQBW_G43
 	FrameIndex RQG4 F 2 0
 }
 
-Model RSQBW_Hands
+Model RSQ_Hands
 {
 	Path "models/rs_bw/g43"
 	Model 0 "mag_h.obj"
@@ -942,7 +942,7 @@ Model RSQBW_Garand
 	FrameIndex RQGA F 2 0
 }
 
-Model RSQBW_Hands
+Model RSQ_Hands
 {
 	Path "models/rs_bw/m1garand"
 	Model 0 "clip_h.obj"
@@ -991,7 +991,7 @@ Model RSQBW_Kar98k
 	FrameIndex RQKA F 1 0
 }
 
-Model RSQBW_Hands
+Model RSQ_Hands
 {
 	Path "models/rs_bw/kar98k"
 	Model 0 "round_h.obj"
@@ -1052,7 +1052,7 @@ Model RSQBW_MG42
 	FrameIndex RQMG F 3 0
 }
 
-Model RSQBW_Hands
+Model RSQ_Hands
 {
 	Path "models/rs_bw/mg42"
 	Model 0 "belt_h.obj"
@@ -1061,7 +1061,7 @@ Model RSQBW_Hands
 	FrameIndex RQMG B 0 0
 }
 
-Model RSQBW_Hands
+Model RSQ_Hands
 {
 	Path "models/rs_bw/mg42"
 	Model 0 "belt_hl.obj"
@@ -1140,7 +1140,7 @@ Model RSQBW_Panzerfaust
 	FrameIndex RQPF F 1 0
 }
 
-Model RSQBW_Hands
+Model RSQ_Hands
 {
 	Path "models/rs_bw/panzerfaust"
 	Model 0 "warhead_h.obj"
@@ -1189,7 +1189,7 @@ Model RSQBW_Panzerschreck
 	FrameIndex RQPS F 1 0
 }
 
-Model RSQBW_Hands
+Model RSQ_Hands
 {
 	Path "models/rs_bw/panzerschreck"
 	Model 0 "rocket_h.obj"
@@ -1257,7 +1257,7 @@ Model RSQBW_Tesla
 	FrameIndex RQTE F 1 0
 }
 
-Model RSQBW_Hands
+Model RSQ_Hands
 {
 	Path "models/rs_bw/teslagewehr"
 	Model 0 "battery_h.obj"

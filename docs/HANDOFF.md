@@ -192,6 +192,34 @@
     `RSQBW_Gun.HandlePickup` -> `RSQBW_Dual.Second`). Rig: key refused with one MP40, works after a second.
   - Rig, real mod: 21 reloads; Garand + MG 42 actions, Garand casings, both left-handed. Not committed.
 
+- test21 / test22 (2026-12-05): the crash, and the RSQ series (owner: "get this working with the RSQ series before anything else")
+  - CRASH at map start (owner's report, PC, MAP99; seen under gdb on the rig as AF_AActor_AttackDir -> address 0): AttackDir /
+    OffhandDir are function pointers the engine fills in when it first draws a VR frame. A tic before that = a null call.
+    `gun.zs` DoEffect and `hands.zs` Punch now return while `!pm.OverrideAttackPosDir`. Rig: about 1 load in 3 crashed with four
+    loads running at once; none in 60+ since.
+  - Test room start: `+map` on the command line does nothing (Brutal Wolfenstein's TITLEMAP takes over). The wad carries the room as
+    MAP99 too: `-warp 99 -skill 3`. Also as BWTEST (New Game > Test map).
+  - Layers: RSQ LaserSight owns 2140 / 2141, which were our magazine and bolt (they vanished). Ours: 2150-2152 (+30 off gun);
+    the hand 2200 and its held part 2201, the series' FREEHAND / HANDMAG.
+  - The series knows a VR weapon pack by BD22 VR Reloaded's names (its other weapon sets carry them): the empty off hand is class
+    `RSQ_Hands` (was RSQBW_Hands) on layer 2200, closed fist in state `AmmoH` (RSQ Melee punches with it; our own off-hand punch
+    stands down when class RSQML_Sim exists), and `RSQ_BD22OffhandService` (main.of / off.of / is.off / equip). `Fist` is replaced
+    by RSQBW_Fists (the Wheel's fist card), fists SelectionOrder 3700 (Tactical Rig's EmptyHand = highest in slot 1).
+  - Dual wield is BD22 VR's rule now (`dual.zs`): owning a gun = its main class; the version for a hand is put there every tic
+    whatever moved it (`Versions`; the Rig flags the main class bOffhandWeapon, the Wheel picks either); with ONE of a gun its
+    loaded state follows it between versions (`Carry`, `stateOnCopy`) and the hand it left gets fists / hand; both hands at once
+    needs a second (`second`, set by picking up a gun already carried; `sv_rsqbw_dual_second`). Different guns in each hand are fine.
+  - Rig, real mod: each of 22 series mods alone and all 22 together load and the MP40 fires; Wheel test commands (wr_test_cards,
+    wr_test_pick) put off / main / fist where asked; Tactical Rig rsqtr_holster / draw / holster_off / draw_off work and the drawn
+    off gun fires; RSQ Grenade quick throw works; LaserSight dot shows. RSQ_GunBonsaiVR does not compile without its base mod.
+    `tools/rig/suite.sh`, `punchtest.py`; probe: `netevent bweq_<class> <hand>`.
+  - Options: also on Brutal Wolfenstein's own Options list (AddListMenu "BWMenu") and its Gameplay page.
+  - MG 42 steel darkened; the off gun no longer writes the shared HUD counter.
+  - OWNER'S LIST, NOT DONE (after the series): missing and repeating sounds; M30 barrels drop through the stock when opened; two
+    sprite weapons (Brutal Wolfenstein's own BWKick / BWGrenadeX / BWQuickKnife / BWAxe quick actions are still sprites; no RSQBW
+    version of GoldenP08, BLUEMP40, BWCUM, BWKar98Classic, NebelWerfer, Leichenfaust); controls; the options menu measured against
+    BD22 VR's (MENUDEF.rsq); doors that slide sideways instead of lifting.
+
 ## Not proven
 - Nothing is headset-confirmed. The rig loads a stand-in for Brutal Wolfenstein (ammo class names only): BWolf's real reserve
   amounts and whether its reserves count rounds or magazines are unchecked. The owner's "no way to get ammo" may be this.

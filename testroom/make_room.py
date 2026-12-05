@@ -13,7 +13,14 @@ tm.append('sector { heightfloor = 0; heightceiling = %d; texturefloor = "FLAT5_4
 tm.append('thing { x = 0.0; y = -320.0; angle = 90; type = 1; skill1 = true; skill2 = true; skill3 = true; skill4 = true; skill5 = true; single = true; coop = true; dm = true; class1 = true; class2 = true; class3 = true; }')
 for k in range(2, 5): tm.append('thing { x = %d.0; y = -400.0; angle = 90; type = %d; skill1 = true; skill2 = true; skill3 = true; skill4 = true; skill5 = true; single = true; coop = true; dm = true; class1 = true; class2 = true; class3 = true; }' % ((k - 3) * 96, k))
 TEXTMAP = '\n'.join(tm) + '\n'
-MAPINFO = '''map RSQROOM "RSQBW Test Room"
+MAPINFO = '''map MAP99 "RSQBW Test Room"
+{
+	sky1 = "SKY1"
+	cluster = 99
+	next = "MAP99"
+	nointermission
+}
+map RSQROOM "RSQBW Test Room"
 {
 	sky1 = "SKY1"
 	cluster = 99
@@ -37,7 +44,7 @@ class RSQROOM_Handler : EventHandler
 {
 	static const String GUNS[] = { %s };
 
-	bool Here() { return level.MapName ~== "RSQROOM" || level.MapName ~== "BWTEST"; }
+	bool Here() { return level.MapName ~== "RSQROOM" || level.MapName ~== "BWTEST" || level.MapName ~== "MAP99"; }
 
 	void Stock(PlayerPawn mo, bool weapons)
 	{
@@ -47,9 +54,8 @@ class RSQROOM_Handler : EventHandler
 			{
 				class<Inventory> c = GUNS[i];
 				if (c && !mo.FindInventory(c)) mo.GiveInventory(c, 1);
-				String n = GUNS[i];
-				class<Inventory> o = "RSQBW_Off_" .. n.Mid(6);		// the second gun of each pair, so dual wield can be tried at once
-				if (o && !mo.FindInventory(o)) mo.GiveInventory(o, 1);
+				let g = RSQBW_Gun(mo.FindInventory(c));		// a second one of every gun, so each can be tried in both hands at once
+				if (g && !g.second) mo.GiveInventory(c, 1);
 			}
 		}
 		for (int i = 0; i < AllActorClasses.Size(); i++)
@@ -79,7 +85,7 @@ class RSQROOM_Handler : EventHandler
 '''
 def build(guns, out):
     z = ZSCRIPT % ', '.join('"%s"' % g for g in guns)
-    lumps = [('MAPINFO', MAPINFO.encode()), ('ZSCRIPT', z.encode()), ('RSQROOM', b''), ('TEXTMAP', TEXTMAP.encode()), ('ENDMAP', b''), ('BWTEST', b''), ('TEXTMAP', TEXTMAP.encode()), ('ENDMAP', b'')]
+    lumps = [('MAPINFO', MAPINFO.encode()), ('ZSCRIPT', z.encode()), ('RSQROOM', b''), ('TEXTMAP', TEXTMAP.encode()), ('ENDMAP', b''), ('BWTEST', b''), ('TEXTMAP', TEXTMAP.encode()), ('ENDMAP', b''), ('MAP99', b''), ('TEXTMAP', TEXTMAP.encode()), ('ENDMAP', b'')]
     data = b''; d = []; off = 12
     for n, b in lumps: d.append((off, len(b), n)); data += b; off += len(b)
     with open(out, 'wb') as f:
