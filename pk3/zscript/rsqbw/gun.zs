@@ -203,6 +203,9 @@ class RSQBW_Gun : Weapon abstract
 		if (rMagSeat <= 0) rMagSeat = 0.008;
 		if (rReserve != 'None') AmmoType1 = RSQBW_Util.ClsAmmo(rReserve);
 		if (rLoaded != 'None') AmmoType2 = RSQBW_Util.ClsAmmo(rLoaded);
+		// what is loaded, counted where other mods read it (Weapon.Ammo2: RSQ Gun Cards' watch card): a gun with no loaded-ammo
+		// item of Brutal Wolfenstein's gets the pack's own counter, and an off-hand gun its own (it used to share the main gun's)
+		if (rFeed != F_DIRECT && (bOffhandWeapon || !AmmoType2)) AmmoType2 = bOffhandWeapon ? (class<Ammo>)('RSQBW_OffMagCount') : (class<Ammo>)('RSQBW_MagCount');
 		let orig = RSQBW_Util.ClsActor(rOriginal);
 		if (orig)
 		{
@@ -238,6 +241,7 @@ class RSQBW_Gun : Weapon abstract
 		return BT_OFFHANDATTACK;
 	}
 
+	clearscope int HudLoaded() const { return (rFeed == F_DIRECT) ? (Ammo1 ? Ammo1.Amount : 0) : (magIn || rFeed == F_PORT ? magRounds : 0) + (chambered ? 1 : 0); }
 	int Loaded() { return (rFeed == F_DIRECT) ? (Ammo1 ? Ammo1.Amount : 0) : (magIn ? magRounds : 0) + (chambered ? 1 : 0); }
 
 	// ------------------------------------------------------------------
@@ -800,9 +804,8 @@ class RSQBW_Gun : Weapon abstract
 
 	void SyncAmmo()
 	{
-		// the counter on the HUD is the main gun's: the off gun of a pair shares the item and must not write it (the number
-		// jumped between the two magazines)
-		if (bOffhandWeapon) return;
+		// an off-hand gun counts into its own item (RSQBW_OffMagCount), so the main gun's count stays its own
+		if (bOffhandWeapon && Ammo2 && !(Ammo2 is 'RSQBW_OffMagCount')) return;
 		if (Ammo2) Ammo2.Amount = clamp(Loaded(), 0, Ammo2.MaxAmount);
 	}
 
@@ -1251,6 +1254,15 @@ class RSQBW_Gun : Weapon abstract
 	Fire:
 		#### # 0 A_RSQBWTryFire;
 		Goto ReadyLoop;
+	// Brutal Wolf's quick moves (grenade, slide, knife, axe, flip) jump the held gun to these by name;
+	// a gun without them loses its picture. In VR the gun stays in your hand, so they just carry on.
+	GrenadeFlash:
+	SlideFlash:
+	KnifeFlash:
+	AxeFlash:
+	FlipFlash:
+		#### # 0;
+		Goto Ready;
 	Shoot:
 		#### # 1 Bright { A_Light(1); A_RSQBWFire(); }
 		#### # 1 { A_Light(0); return A_RSQBWWait(); }
@@ -1290,3 +1302,10 @@ class RSQBW_Gun : Weapon abstract
 		if (sprIdx >= 0) { sprite = sprIdx; frame = 5; }
 	}
 }
+
+// the loaded rounds of a gun with no loaded-ammo item of Brutal Wolfenstein's, and of the off-hand gun (gun.zs BeginPlay)
+class RSQBW_MagCount : Ammo
+{
+	Default { Inventory.MaxAmount 999; Ammo.BackpackMaxAmount 999; +INVENTORY.IGNORESKILL; +INVENTORY.UNDROPPABLE; +INVENTORY.UNTOSSABLE; Inventory.Icon "TNT1A0"; }
+}
+class RSQBW_OffMagCount : RSQBW_MagCount {}

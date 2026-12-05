@@ -38,6 +38,8 @@ OptionMenu "RSQBW_Options"
 	Option "VR Hands", "rsqbw_hands", "OnOff"
 	// tip: Recolours the VR hands.
 	Option "Hand Skin Tone", "rsqbw_hand_tone", "RSQBW_HandTone"
+	// tip: Shows each hand's loaded rounds and reserve on the HUD.
+	Option "HUD Ammo", "rsqbw_hud_ammo", "OnOff"
 	StaticText " "
 	StaticText "Reloading", 1
 	// tip: Reload by hand in VR; Off: the reload button reloads the whole gun.
@@ -91,6 +93,27 @@ OptionMenu "RSQBW_DualOptions"
 	Option "Dual Wield", "rsqbw_dual", "OnOff"
 	// tip: The twin has to be found: picking up a gun you already carry gives it.
 	Option "Needs A Second Gun", "sv_rsqbw_dual_second", "OnOff"
+	// tip: Which guns can be carried in pairs.
+	StaticText " "
+	StaticText "Guns", 1
+	Option "Colt M1911", "rsqbw_dualgun_colt1911", "OnOff"
+	Option "Walther P38", "rsqbw_dualgun_waltherp38", "OnOff"
+	Option "Luger P08", "rsqbw_dualgun_lugerp08", "OnOff"
+	Option ".357 Revolver", "rsqbw_dualgun_revolver", "OnOff"
+	Option "MP40", "rsqbw_dualgun_mp40", "OnOff"
+	Option "Thompson", "rsqbw_dualgun_thompson", "OnOff"
+	Option "PPSh-41", "rsqbw_dualgun_ppsh41", "OnOff"
+	Option "StG 44", "rsqbw_dualgun_stg44", "OnOff"
+	Option "FG 42", "rsqbw_dualgun_fg42", "OnOff"
+	Option "BAR", "rsqbw_dualgun_bar", "OnOff"
+	Option "Gewehr 43", "rsqbw_dualgun_g43", "OnOff"
+	Option "M1 Garand", "rsqbw_dualgun_garand", "OnOff"
+	Option "Auto-5", "rsqbw_dualgun_auto5", "OnOff"
+	Option "AA-12", "rsqbw_dualgun_aa12", "OnOff"
+	Option "M30 Drilling", "rsqbw_dualgun_m30", "OnOff"
+	Option "MG 42", "rsqbw_dualgun_mg42", "OnOff"
+	Option "Gatling Gun", "rsqbw_dualgun_gatling", "OnOff"
+	Option "Teslagewehr", "rsqbw_dualgun_tesla", "OnOff"
 }
 
 OptionMenu "RSQBW_Debug"

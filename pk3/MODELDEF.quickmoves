@@ -99,40 +99,181 @@ Model BWGrenadeX
 	FrameIndex BWAX N 0 15
 }
 
-// the quick knife slash and the axe throw: the pack's own knife and axe, in the gun hand for the move
+// the quick knife slash and the axe throw: the pack's knife and axe, a pre-turned copy per sprite frame so they swing.
+// One block per frame (one model each): a block with several models drew all of them at once on some frames.
 Model BWQuickKnife
 {
 	Path "models/rs_bw/knife"
-	Model 0 "body.obj"
+	Model 0 "qk_B.obj"
 	Scale -100 100 100
 	Offset 0 -30 -5
 	FrameIndex BWKF B 0 0
+}
+Model BWQuickKnife
+{
+	Path "models/rs_bw/knife"
+	Model 0 "qk_C.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
 	FrameIndex BWKF C 0 0
+}
+Model BWQuickKnife
+{
+	Path "models/rs_bw/knife"
+	Model 0 "qk_D.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
 	FrameIndex BWKF D 0 0
+}
+Model BWQuickKnife
+{
+	Path "models/rs_bw/knife"
+	Model 0 "qk_E.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
 	FrameIndex BWKF E 0 0
+}
+Model BWQuickKnife
+{
+	Path "models/rs_bw/knife"
+	Model 0 "qk_F.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
 	FrameIndex BWKF F 0 0
+}
+Model BWQuickKnife
+{
+	Path "models/rs_bw/knife"
+	Model 0 "qk_G.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
 	FrameIndex BWKF G 0 0
+}
+Model BWQuickKnife
+{
+	Path "models/rs_bw/knife"
+	Model 0 "qk_H.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
 	FrameIndex BWKF H 0 0
+}
+Model BWQuickKnife
+{
+	Path "models/rs_bw/knife"
+	Model 0 "qk_I.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
 	FrameIndex BWKF I 0 0
 }
 Model BWAxe
 {
 	Path "models/rs_bw/axe"
-	Model 0 "body.obj"
+	Model 0 "qa_A.obj"
 	Scale -100 100 100
 	Offset 0 -30 -5
 	FrameIndex BWAX A 0 0
+}
+Model BWAxe
+{
+	Path "models/rs_bw/axe"
+	Model 0 "qa_B.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
 	FrameIndex BWAX B 0 0
+}
+Model BWAxe
+{
+	Path "models/rs_bw/axe"
+	Model 0 "qa_C.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
 	FrameIndex BWAX C 0 0
+}
+Model BWAxe
+{
+	Path "models/rs_bw/axe"
+	Model 0 "qa_D.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
 	FrameIndex BWAX D 0 0
+}
+Model BWAxe
+{
+	Path "models/rs_bw/axe"
+	Model 0 "qa_E.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
 	FrameIndex BWAX E 0 0
+}
+Model BWAxe
+{
+	Path "models/rs_bw/axe"
+	Model 0 "qa_F.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
 	FrameIndex BWAX F 0 0
+}
+Model BWAxe
+{
+	Path "models/rs_bw/axe"
+	Model 0 "qa_G.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
 	FrameIndex BWAX G 0 0
+}
+Model BWAxe
+{
+	Path "models/rs_bw/axe"
+	Model 0 "qa_H.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
 	FrameIndex BWAX H 0 0
+}
+Model BWAxe
+{
+	Path "models/rs_bw/axe"
+	Model 0 "empty.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
 	FrameIndex BWAX I 0 0
+}
+Model BWAxe
+{
+	Path "models/rs_bw/axe"
+	Model 0 "empty.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
 	FrameIndex BWAX J 0 0
+}
+Model BWAxe
+{
+	Path "models/rs_bw/axe"
+	Model 0 "empty.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
 	FrameIndex BWAX K 0 0
+}
+Model BWAxe
+{
+	Path "models/rs_bw/axe"
+	Model 0 "empty.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
 	FrameIndex BWAX L 0 0
+}
+Model BWAxe
+{
+	Path "models/rs_bw/axe"
+	Model 0 "empty.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
 	FrameIndex BWAX M 0 0
+}
+Model BWAxe
+{
+	Path "models/rs_bw/axe"
+	Model 0 "empty.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
 	FrameIndex BWAX N 0 0
 }

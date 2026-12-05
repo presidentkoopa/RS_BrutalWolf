@@ -37,6 +37,16 @@ class RSQBW_Dual : EventHandler
 		return !c || c.GetBool();
 	}
 
+	// the per-gun row (rsqbw_dualgun_<gun>): off = never paired
+	static bool GunOn(PlayerInfo p, Weapon g)
+	{
+		if (!g) return false;
+		String n = g.GetClassName();
+		n = n.Left(10) ~== "RSQBW_Off_" ? n.Mid(10) : n.Mid(6);
+		let c = CVar.GetCVar("rsqbw_dualgun_" .. n.MakeLower(), p);
+		return !c || c.GetBool();
+	}
+
 	static bool IsCopy(Weapon g) { String n = g.GetClassName(); return n.Left(10) ~== "RSQBW_Off_"; }
 
 	static class<Weapon> CopyOf(Weapon g)
@@ -175,6 +185,7 @@ class RSQBW_Dual : EventHandler
 		if (!On(p)) return;
 		let cc = CopyOf(p.ReadyWeapon);
 		if (!cc) { if (p == players[consoleplayer]) Console.MidPrint(null, "This weapon cannot be carried in pairs"); return; }
+		if (!GunOn(p, p.ReadyWeapon)) { if (p == players[consoleplayer]) Console.MidPrint(null, "Dual Wield is off for this gun (Options > VR Weapons > Dual Wield)"); return; }
 		if (!HasSecond(p.mo, (class<Weapon>)(p.ReadyWeapon.GetClass())))
 		{
 			if (p == players[consoleplayer]) Console.MidPrint(null, "You need a second one: pick up another " .. p.ReadyWeapon.GetTag());
@@ -214,7 +225,7 @@ class RSQBW_Dual : EventHandler
 			Versions(mo);
 			let r = RSQBW_Gun(p.ReadyWeapon);
 			let o = RSQBW_Gun(p.OffhandWeapon);
-			if (o && !On(p) && p.PendingWeapon == WP_NOCHANGE) { Hands(p); o = null; }
+			if (o && (!On(p) || (MainOf(o) && r && r.GetClass() == MainOf(o) && !GunOn(p, o))) && p.PendingWeapon == WP_NOCHANGE) { Hands(p); o = null; }
 			class<Weapon> oc = o ? MainOf(o) : null;
 			if (r && o && oc && r.GetClass() == oc && !HasSecond(mo, oc))
 			{
