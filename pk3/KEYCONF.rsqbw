@@ -17,3 +17,7 @@ setslot 9 Leichenfaust Leichenfaust_1943
 alias rsqbw_dual "netevent rsqbw_dual"
 addkeysection "Brutal Wolf VR Weapons" RSQBWKeys
 addmenukey "Dual Wield (second gun in the off hand)" rsqbw_dual
+// Brutal Wolfenstein's own "Dual Wield/Special Action" key (C, its alias "dual") is this pack's Dual Wield: every gun it pairs is
+// replaced by a VR gun, so its own pairing script (puke 308) has nothing left to pair. (A StartDualWield it gives some other way
+// is taken too: gun.zs HandlePickup.)
+alias dual "netevent rsqbw_dual"

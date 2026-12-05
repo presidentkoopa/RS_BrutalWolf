@@ -31,42 +31,66 @@ OptionValue "RSQBW_Pouch"
 
 OptionMenu "RSQBW_Options"
 {
+	// laid out as BD22 VR Reloaded's own page (its MENUDEF.rsq "RSQ_Options"): the same sections, order and row names where
+	// the two packs share a setting; the tuning sliders are on Test and Debug, as there
 	Title "BRUTAL WOLF VR WEAPONS"
-	// tip: draws your hands in VR
+	// tip: Shows your VR hands on the controllers.
 	Option "VR Hands", "rsqbw_hands", "OnOff"
+	// tip: Recolours the VR hands.
 	Option "Hand Skin Tone", "rsqbw_hand_tone", "RSQBW_HandTone"
 	StaticText " "
 	StaticText "Reloading", 1
-	// tip: off = the reload button reloads the whole gun
+	// tip: Reload by hand in VR; Off: the reload button reloads the whole gun.
 	Option "VR Reloading", "rsqbw_vrreload", "OnOff"
-	// tip: off = after an empty gun gets a magazine you work the slide or bolt yourself
-	Option "Auto Slide Release", "rsqbw_autoslide", "OnOff"
-	// tip: which off-hand button grabs magazines, bolts and handles
+	// tip: Which button the off hand uses to take hold of ammo, bolts and handles.
 	Option "Grab Ammo With", "rsqbw_grabbutton", "RSQBW_GrabWith"
-	// tip: Low = reach down to your hip for a magazine
+	// tip: Where a new magazine is taken from: anywhere near the gun, or low by the belt.
 	Option "Magazine From", "rsqbw_pouch", "RSQBW_Pouch"
-	// tip: shells or revolver rounds you take per handful
-	Slider "Shells Per Handful", "rsqbw_shells", 1, 4, 1, 0
+	// tip: With RSQ Tactical Rig loaded, every reload takes ammo from the rig's pouch only.
+	Option "Rig Pouch Only", "rsqbw_rig_pouch", "OnOff"
+	// tip: How many shells or rounds one handful loads.
+	Slider "Shells Per Insert", "rsqbw_shells", 1, 4, 1, 0
+	// tip: Off: after an empty gun gets a magazine you work the slide or bolt yourself.
+	Option "Auto Slide Release", "rsqbw_autoslide", "OnOff"
 	StaticText " "
 	StaticText "Combat", 1
-	// tip: swing a free hand, or the fists (slot 1), to punch
-	Option "VR Punching", "rsqbw_punch", "OnOff"
-	Option "Recoil", "rsqbw_recoil", "OnOff"
-	// tip: secondary trigger: fire selector (StG 44, FG 42, Thompson, PPSh); M30 rifle barrel, both triggers = both barrels; Kar98k rifle grenade; trench gun slam fire
-	Option "Alt-Fires", "rsqbw_altfire", "OnOff"
-	// tip: the Dual Wield key (Customize Controls) puts a second copy of your gun in the off hand; point a gun down and pull its trigger to reload it
-	Option "Dual Wield", "rsqbw_dual", "OnOff"
-	Option "Dual Wield Needs A Second Gun", "sv_rsqbw_dual_second", "OnOff"
-	// tip: QuestZDoom's own two-handed grip: hold the off-hand grip near the gun to steady it
-	Option "Two-Hand Grip", "vr_two_handed_weapons", "OnOff"
-	Option "Cases From The Ejection Port", "rsqbw_eject", "OnOff"
-	// tip: bullets fly as real rounds from the muzzle instead of hitting instantly
+	// tip: Shots fly as real rounds; Off uses Brutal Wolfenstein's instant hitscans.
 	Option "True Bullets", "sv_rsqbw_true_bullets", "OnOff"
-	Slider "True Bullet Speed", "sv_rsqbw_round_speed", 20, 400, 10, 0
-	// tip: dust, sparks and chips where bullets land, matched to the surface
+	// tip: Dust, sparks and chips where bullets land, matched to the surface; Stock is Brutal Wolfenstein's own.
 	Option "Ballistics", "sv_rsqbw_ballistics", "RSQBW_Ballistics"
+	// tip: A real punch with a free hand, or the fists (slot 1), lands a hit.
+	Option "VR Punching", "rsqbw_punch", "OnOff"
+	// tip: Put your free hand on a door, hold the grab button and slide it open or shut.
+	Option "Slide Doors By Hand", "rsqbw_doors", "OnOff"
 	StaticText " "
+	StaticText "Weapons", 1
+	// tip: Secondary trigger: fire selector (StG 44, FG 42, Thompson, PPSh-41), M30 rifle barrel (both triggers: both barrels), Kar98k rifle grenade, trench gun slam fire.
+	Option "Alt-Fires", "rsqbw_altfire", "OnOff"
+	// tip: Firing kicks the gun in your hand.
+	Option "Recoil", "rsqbw_recoil", "OnOff"
+	StaticText " "
+	StaticText "Bullets", 1
+	// tip: QuestZDoom's own two-handed grip switch (the same one as in VR Options).
+	Option "Two-Hand Grip", "vr_two_handed_weapons", "OnOff"
+	StaticText " "
+	StaticText "Casings", 1
+	// tip: Empty cases fly from each gun's ejection port.
+	Option "Cases From The Port", "rsqbw_eject", "OnOff"
+	StaticText " "
+	// tip: A gun in each hand.
+	Submenu "Dual Wield", "RSQBW_DualOptions"
+	StaticText " "
+	// tip: The fine-tuning sliders.
 	Submenu "Test and Debug", "RSQBW_Debug"
+}
+
+OptionMenu "RSQBW_DualOptions"
+{
+	Title "DUAL WIELD"
+	// tip: The Dual Wield key (Brutal Wolfenstein's own, C, or this pack's under Customize Controls) puts your gun's twin in the off hand; point a gun down and pull its trigger to reload it.
+	Option "Dual Wield", "rsqbw_dual", "OnOff"
+	// tip: The twin has to be found: picking up a gun you already carry gives it.
+	Option "Needs A Second Gun", "sv_rsqbw_dual_second", "OnOff"
 }
 
 OptionMenu "RSQBW_Debug"
@@ -74,6 +98,9 @@ OptionMenu "RSQBW_Debug"
 	Title "TEST AND DEBUG"
 	StaticText "Reloading", 1
 	Slider "Hip Pouch Depth (m)", "rsqbw_pouchdrop", 0.15, 0.80, 0.05, 2
+	StaticText " "
+	StaticText "Bullets", 1
+	Slider "True Bullet Speed", "sv_rsqbw_round_speed", 20, 400, 10, 0
 }
 
 OptionValue "RSQBW_HandTone"

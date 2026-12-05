@@ -25,6 +25,33 @@ class BWProbe : EventHandler
 		if (!mo) return;
 		if (e.Name == "bwp") Dump(mo);
 		if (e.Name == "bwp_every") every = e.Args[0];
+		if (e.Name == "bwdoor")
+		{
+			// stand the player 16 units in front of the nearest sliding-door face, facing it
+			Line best = null; double bd = 1e9;
+			for (int i = 0; i < level.Lines.Size(); i++)
+			{
+				Line l = level.Lines[i];
+				if (l.special != 8) continue;
+				double dd = (((l.v1.p + l.v2.p) / 2) - mo.pos.xy).Length();
+				if (dd < bd) { bd = dd; best = l; }
+			}
+			if (best)
+			{
+				Vector2 mid = (best.v1.p + best.v2.p) / 2, ab = (best.v2.p - best.v1.p).Unit(), nrm = (ab.y, -ab.x);
+				Vector2 at = mid + nrm * 16;
+				if (!level.IsPointInLevel((at.x, at.y, mo.pos.z)) || level.PointInSector(at).floorplane.ZatPoint(at) > mo.pos.z + 24) { nrm = -nrm; at = mid + nrm * 16; }
+				mo.SetOrigin((at.x, at.y, level.PointInSector(at).floorplane.ZatPoint(at)), false);
+				mo.angle = VectorAngle(-nrm.x, -nrm.y);
+				Console.Printf("BWD door po %d at %.0f %.0f, me at %.0f %.0f facing %.0f", best.args[0], mid.x, mid.y, at.x, at.y, mo.angle);
+			}
+		}
+		if (e.Name == "bwdoorq")
+		{
+			let h = RSQBW_Doors(EventHandler.Find("RSQBW_Doors"));
+			if (h) for (int i = 0; i < h.doors.Size(); i++) { let d = h.doors[i]; double o = h.Open(d); if (o > 0.5) Console.Printf("BWD open po %d %.1f of %.0f", d.po, o, d.dist); }
+			Console.Printf("BWD hand %.0f %.0f %.0f held %d", mo.OffhandPos.x, mo.OffhandPos.y, mo.OffhandPos.z, h && h.held[consoleplayer] ? h.held[consoleplayer].po : -1);
+		}
 		// bweq_<class> hand: the series' off-hand service, as the Wheel / Tactical Rig ask it
 		if (e.Name.Left(5) == "bweq_")
 		{

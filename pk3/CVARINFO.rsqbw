@@ -2,6 +2,7 @@
 user bool  rsqbw_vrreload = true;		// off: the reload button does the whole reload
 user int   rsqbw_grabbutton = 0;		// 0 trigger, 1 grip, 2 either
 user int   rsqbw_pouch = 0;			// 0 anywhere, 1 low (hip)
+user bool  rsqbw_rig_pouch = true;		// with RSQ Tactical Rig: ammo only from the rig's pouch (as BD22 VR)
 user float rsqbw_pouchdrop = 0.35;		// hip pouch: metres below the eyes
 user bool  rsqbw_recoil = true;
 
@@ -21,3 +22,4 @@ server int sv_rsqbw_ballistics = 1;		// enhanced impacts and projectile trails: 
 user bool  rsqbw_altfire = true;		// the secondary trigger: fire selectors, the BAR's rates, both barrels, slam fire
 user bool  rsqbw_dual = true;			// the Dual Wield key puts a second copy of the gun in the off hand
 server bool sv_rsqbw_dual_second = true;	// dual wield needs a second gun: picking up one you already carry gives it (off: the pair is free)
+user bool  rsqbw_doors = true;			// slide a door by hand: free off hand on the door, hold grab, move along it

@@ -661,8 +661,23 @@ class RSQBW_Gun : Weapon abstract
 		return -1;
 	}
 
+	// THE RSQ TACTICAL RIG'S AMMO POUCH (as BD22 VR Reloaded, its vreload.zs RigPouch): with the rig loaded and its Ammo Pouch
+	// on, every magazine, shell and round comes ONLY from the pouch left of the rig's belt buckle. Asked by name
+	// (RSQTR_RigService "pouch.at", the off hand: 1 in it, 0 not, -1 no pouch), so nothing needs the rig. "Ammo From the Rig's
+	// Pouch Only" (rsqbw_rig_pouch) off, or no answer: the pack's own rule below.
+	static int RigPouch(PlayerPawn pm)
+	{
+		let c = CVar.GetCVar("rsqbw_rig_pouch", pm.player);
+		if (c && !c.GetBool()) return -1;
+		let s = ServiceIterator.Find("RSQTR_RigService").Next();
+		if (!s) return -1;
+		return s.GetInt("pouch.at", "", 1, 0, pm);
+	}
+
 	bool InPouch(PlayerPawn pm)
 	{
+		int rp = RigPouch(pm);
+		if (rp >= 0) return rp == 1;
 		let where = CVar.GetCVar("rsqbw_pouch", pm.player);
 		if (!where || where.GetInt() == 0) return true;	// anywhere away from the gun's parts
 		double s = RSQBW_Util.Stretch(), u = RSQBW_Util.VUPM();
@@ -948,6 +963,14 @@ class RSQBW_Gun : Weapon abstract
 	void ShowGunMag(PlayerInfo plr, bool on) { if (rFeed == F_MAG) SetPart(plr, L_MAG, on, 1, self); }
 	override bool HandlePickup(Inventory item)
 	{
+		// Brutal Wolfenstein's own Dual Wield key (KEYCONF "dual" = puke 308: StartDualWield) works the pack's dual wield, as
+		// BD22 VR Reloaded takes Brutal Doom's token. Only the gun in the main hand answers, once per token.
+		if (item && item.GetClassName() == 'StartDualWield' && Owner && Owner.player && Owner.player.ReadyWeapon == self)
+		{
+			RSQBW_Dual.Toggle(Owner.player);
+			item.bPickupGood = true;
+			return true;
+		}
 		if (item.GetClass() == GetClass() && Owner && !RSQBW_Dual.IsCopy(self)) RSQBW_Dual.Second(Owner, self);
 		return Super.HandlePickup(item);
 	}

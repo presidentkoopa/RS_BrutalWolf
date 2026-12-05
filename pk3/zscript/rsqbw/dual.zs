@@ -164,15 +164,20 @@ class RSQBW_Dual : EventHandler
 	override void NetworkProcess(ConsoleEvent e)
 	{
 		if (e.Name != "rsqbw_dual" || e.Player < 0 || !playeringame[e.Player]) return;
-		let p = players[e.Player];
+		Toggle(players[e.Player]);
+	}
+
+	// the Dual Wield key: from the pack's own key (a network event) or Brutal Wolfenstein's (its StartDualWield token, play)
+	static void Toggle(PlayerInfo p)
+	{
 		if (!p.mo || p.mo.health <= 0) return;
 		if (RSQBW_Gun(p.OffhandWeapon)) { Hands(p); return; }
 		if (!On(p)) return;
 		let cc = CopyOf(p.ReadyWeapon);
-		if (!cc) { Console.MidPrint(null, "This weapon cannot be carried in pairs"); return; }
+		if (!cc) { if (p == players[consoleplayer]) Console.MidPrint(null, "This weapon cannot be carried in pairs"); return; }
 		if (!HasSecond(p.mo, (class<Weapon>)(p.ReadyWeapon.GetClass())))
 		{
-			Console.MidPrint(null, "You need a second one: pick up another " .. p.ReadyWeapon.GetTag());
+			if (p == players[consoleplayer]) Console.MidPrint(null, "You need a second one: pick up another " .. p.ReadyWeapon.GetTag());
 			return;
 		}
 		let c = Weapon(p.mo.FindInventory(cc));
