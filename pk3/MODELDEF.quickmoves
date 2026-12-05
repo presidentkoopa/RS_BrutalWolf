@@ -1,0 +1,138 @@
+// Brutal Wolfenstein's quick moves, drawn with BD22 VR Reloaded's 3D models and its frame tables (MODELDEF.bd.txt):
+// the kick and the slide on its boot, the flip-off on its fist, the grenade toss on its grenade hand. A quick move is an
+// overlay of the item that runs it (A_Overlay from BWKick and the others), so the model is keyed to that item.
+Model BWKick
+{
+	Path "models/rs_bw/bd/Boot"
+	Model 0 "Boot.md3"
+	Skin 0 "Boot.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 0.0 0.0
+	NoInterpolation
+	ZOffset -5
+	FrameIndex KICK A 0 10
+	FrameIndex KICK B 0 11
+	FrameIndex KICK C 0 12
+	FrameIndex KICK D 0 13
+	FrameIndex KICK E 0 14
+	FrameIndex KICK F 0 15
+	FrameIndex KICK G 0 16
+	FrameIndex KICK H 0 17
+	FrameIndex KICK I 0 18
+	FrameIndex KICK J 0 19
+	FrameIndex KICK K 0 20
+	FrameIndex KICK L 0 21
+	FrameIndex KICK M 0 22
+	FrameIndex KICK N 0 23
+	FrameIndex KICK O 0 24
+	FrameIndex KICK P 0 25
+	FrameIndex KICK Q 0 26
+	FrameIndex KICK R 0 27
+	FrameIndex KICK S 0 28
+	FrameIndex KICK T 0 29
+}
+
+Model BWSlide
+{
+	Path "models/rs_bw/bd/Boot"
+	Model 0 "Boot.md3"
+	Skin 0 "Boot.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 0.0 0.0
+	NoInterpolation
+	ZOffset -5
+	FrameIndex SLKC A 0 14
+	FrameIndex SLKC B 0 14
+	FrameIndex SLKC C 0 14
+}
+
+Model BWFlip
+{
+	Path "models/rs_bw/bd/FIST"
+	Model 0 "fistclosed.md3"
+	Skin 0 "fist.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 0.0 0.0
+	ZOffset -5
+	FrameIndex FUCK A 0 41
+	FrameIndex FUCK B 0 42
+	FrameIndex FUCK C 0 43
+	FrameIndex FUCK D 0 44
+	FrameIndex FUCK E 0 44
+	FrameIndex FUCK F 0 45
+	FrameIndex FUCK G 0 46
+	FrameIndex FUCK H 0 47
+	FrameIndex FUCK I 0 48
+}
+
+Model BWGrenadeX
+{
+	Path "models/rs_bw/bd/Grenade"
+	Model 0 "nade.md3"
+	Skin 0 "nade.png"
+	Scale -1.0 1.0 1.0
+	Offset 0.0 0.0 0.0
+	NoInterpolation
+	ZOffset -5
+	FrameIndex BWGR A 0 3
+	FrameIndex BWGR B 0 4
+	FrameIndex BWGR C 0 5
+	FrameIndex BWGR D 0 6
+	FrameIndex BWGR E 0 7
+	FrameIndex BWGR F 0 8
+	FrameIndex BWGR G 0 9
+	FrameIndex BWGR H 0 10
+	FrameIndex BWGR I 0 11
+	FrameIndex BWGR J 0 12
+	FrameIndex BWGR K 0 13
+	FrameIndex BWGR L 0 14
+	FrameIndex BWGR M 0 15
+	FrameIndex BWGR N 0 15
+	FrameIndex BWGR O 0 15
+	FrameIndex BWGR P 0 15
+	FrameIndex BWGR Q 0 2
+	FrameIndex BWGR R 0 2
+	FrameIndex BWGR S 0 3
+	FrameIndex BWAX K 0 15
+	FrameIndex BWAX L 0 15
+	FrameIndex BWAX M 0 15
+	FrameIndex BWAX N 0 15
+}
+
+// the quick knife slash and the axe throw: the pack's own knife and axe, in the gun hand for the move
+Model BWQuickKnife
+{
+	Path "models/rs_bw/knife"
+	Model 0 "body.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex BWKF B 0 0
+	FrameIndex BWKF C 0 0
+	FrameIndex BWKF D 0 0
+	FrameIndex BWKF E 0 0
+	FrameIndex BWKF F 0 0
+	FrameIndex BWKF G 0 0
+	FrameIndex BWKF H 0 0
+	FrameIndex BWKF I 0 0
+}
+Model BWAxe
+{
+	Path "models/rs_bw/axe"
+	Model 0 "body.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex BWAX A 0 0
+	FrameIndex BWAX B 0 0
+	FrameIndex BWAX C 0 0
+	FrameIndex BWAX D 0 0
+	FrameIndex BWAX E 0 0
+	FrameIndex BWAX F 0 0
+	FrameIndex BWAX G 0 0
+	FrameIndex BWAX H 0 0
+	FrameIndex BWAX I 0 0
+	FrameIndex BWAX J 0 0
+	FrameIndex BWAX K 0 0
+	FrameIndex BWAX L 0 0
+	FrameIndex BWAX M 0 0
+	FrameIndex BWAX N 0 0
+}

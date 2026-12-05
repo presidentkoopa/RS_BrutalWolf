@@ -67,6 +67,13 @@ for blk in out:
     m = _re.match(r'Model RSQBW_(\w+)\n', blk)
     if m and m.group(1) in _dual: _extra.append(blk.replace('Model RSQBW_' + m.group(1) + '\n', 'Model RSQBW_Off_' + m.group(1) + '\n', 1))
 out += ['// dual wield: the off-hand copies'] + _extra
+# special editions: the gun's own blocks, drawn from a recoloured copy of its folder (pk3/zscript/rsqbw/weapons.zs)
+VARIANTS = {'RSQBW_GoldenP08': ('RSQBW_LugerP08', 'lugerp08', 'lugerp08gold'), 'RSQBW_BlueMP40': ('RSQBW_MP40', 'mp40', 'mp40blue')}
+for vc, (bc, bd, vd) in VARIANTS.items():
+    out.append('// ' + vc)
+    for blk in list(out):
+        if blk.startswith('Model %s\n' % bc) and ('Path "models/rs_bw/%s"' % bd) in blk:
+            out.append(blk.replace('Model %s\n' % bc, 'Model %s\n' % vc, 1).replace('Path "models/rs_bw/%s"' % bd, 'Path "models/rs_bw/%s"' % vd))
 open(PK3 + 'MODELDEF.rsqbw', 'w').write('\n'.join(out))
 # sprite placeholders
 from PIL import Image

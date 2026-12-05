@@ -1,1 +1,2 @@
 copy of mp40 with its steel recoloured (tools/variants.py): Brutal Wolfenstein's mp40blue
+the whole gun deep blue, as Brutal Wolfenstein's BP40 sprite

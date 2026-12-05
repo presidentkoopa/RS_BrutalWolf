@@ -407,3 +407,33 @@ class RSQBW_Sprites : Actor
 		Stop;
 	}
 }
+
+// Brutal Wolfenstein's two special editions, on their gun's model with the steel recoloured (models/rs_bw/lugerp08gold,
+// mp40blue: tools/gen_modeldef.py VARIANTS). Ammunition, attack and sounds are Brutal Wolfenstein's own (GLuger.dec,
+// BLUEMP40.dec). Same sprite as the gun they are made from, so the rig numbers (holds, ports) are that gun's.
+class RSQBW_GoldenP08 : RSQBW_LugerP08
+{
+	Default { Weapon.SlotNumber 2; Weapon.SelectionOrder 1910; Inventory.PickupMessage "Picked up a shiny Golden Luger (SLOT 2)"; Tag "Golden Luger"; }
+	override void SetupRig()
+	{
+		Super.SetupRig();
+		RigAmmo('GoldenP08', 'GoldMag', 'GP08Ammo', 'RQLU', 8);
+		RigBullets("GLUGFire", 2, 2, -1, 100, 'K98Puff', 6, false, 'MauserCaseSpawn');
+		RigSounds("GLUGR1", "GLUGR2", "GLUGR3", "GLUGR3", "GLUGR2");
+		sDraw = "GLUGUP";
+	}
+}
+
+class RSQBW_BlueMP40 : RSQBW_MP40
+{
+	Default { Weapon.SlotNumber 3; Weapon.SelectionOrder 690; Inventory.PickupMessage "Picked up a Blau Machine Pistole 1940 (SLOT 3)"; Tag "Blau Machine Pistole 1940"; }
+	override void SetupRig()
+	{
+		Super.SetupRig();
+		RigAmmo('BLUEMP40', 'BLUERESERVE', 'BLUEAmmo', 'RQMP', 32);
+		RigMissile("PLSMBW", 'Plasma_Ball', 3, true);
+		rCasing = 'None';
+		RigSounds("BMP40R1", "BMP40R2", "BMP40R3", "BMP40R3", "BMP40R2");
+		sDraw = "BMP40R3";
+	}
+}

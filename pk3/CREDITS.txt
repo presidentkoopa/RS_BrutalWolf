@@ -39,3 +39,5 @@ starting from Ermac's holds (Force Unleashed / Rusted Legacy, MIT).
 Code (zscript, MODELDEF, tools) by Radiant Silvergun.
 
 True Bullets look (zscript/rsqbw/shotfx.zs, sprites RSDP*): Dakka by ijon (github.com/0dot0repeating/dakka, WTFPL), as ported in BD22 VR Reloaded.
+
+Quick-move models (MODELDEF.quickmoves: boot, closed fist, grenade hand): BD22 VR Reloaded's models/bd (Brutal Doom VR models).

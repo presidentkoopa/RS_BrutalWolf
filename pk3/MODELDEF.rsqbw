@@ -2032,6 +2032,99 @@ Model RSQBW_Off_Tesla
 	FrameIndex RQTE F 1 0
 }
 
+// RSQBW_GoldenP08
+Model RSQBW_GoldenP08
+{
+	Path "models/rs_bw/lugerp08gold"
+	Model 0 "body.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQLU A 0 0
+}
+
+Model RSQBW_GoldenP08
+{
+	Path "models/rs_bw/lugerp08gold"
+	Model 0 "mag.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQLU B 0 0
+}
+
+Model RSQBW_GoldenP08
+{
+	Path "models/rs_bw/lugerp08gold"
+	Model 0 "toggle.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQLU C 0 0
+}
+
+Model RSQBW_GoldenP08
+{
+	Path "models/rs_bw/lugerp08gold"
+	Model 0 "chambered.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQLU D 0 0
+}
+
+Model RSQBW_GoldenP08
+{
+	Path "models/rs_bw/lugerp08gold"
+	Model 0 "body.obj"
+	Model 1 "mag.obj"
+	Model 2 "toggle.obj"
+	Model 3 "chambered.obj"
+	Scale 34 34 28.33
+	USEACTORPITCH
+	FrameIndex RQLU F 0 0
+	FrameIndex RQLU F 1 0
+	FrameIndex RQLU F 2 0
+	FrameIndex RQLU F 3 0
+}
+
+// RSQBW_BlueMP40
+Model RSQBW_BlueMP40
+{
+	Path "models/rs_bw/mp40blue"
+	Model 0 "body.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQMP A 0 0
+}
+
+Model RSQBW_BlueMP40
+{
+	Path "models/rs_bw/mp40blue"
+	Model 0 "mag.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQMP B 0 0
+}
+
+Model RSQBW_BlueMP40
+{
+	Path "models/rs_bw/mp40blue"
+	Model 0 "bolt.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQMP C 0 0
+}
+
+Model RSQBW_BlueMP40
+{
+	Path "models/rs_bw/mp40blue"
+	Model 0 "body.obj"
+	Model 1 "mag.obj"
+	Model 2 "bolt.obj"
+	Scale 34 34 28.33
+	USEACTORPITCH
+	FrameIndex RQMP F 0 0
+	FrameIndex RQMP F 1 0
+	FrameIndex RQMP F 2 0
+}
+
 // debris chips for enhanced ballistics (BD22 VR Weapons): A-D chips, E-H chunks, I-L clods
 Model RSQBW_Debris
 {

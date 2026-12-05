@@ -1,1 +1,2 @@
 copy of lugerp08 with its steel recoloured (tools/variants.py): Brutal Wolfenstein's lugerp08gold
+the whole gun gold, as Brutal Wolfenstein's GDLG sprite (grip too)
