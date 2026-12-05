@@ -28,7 +28,18 @@ class BWProbe : EventHandler
 	{
 		if (!e.Thing) return;
 		Name n = e.Thing.GetClassName();
+		if (n == 'RSQBW_Round') { let mo = PlayerPawn(players[consoleplayer].mo); let g = mo && mo.player ? RSQBW_Gun(mo.player.ReadyWeapon) : null; if (g && g.gp) { Vector3 q = g.gp.ToLocal(e.Thing.pos); Console.Printf("BWR t%d round at F %.3f L %.3f U %.3f muzzle %.3f %.3f %.3f", level.maptime, q.x, q.y, q.z, g.rMuzzle.x, g.rMuzzle.y, g.rMuzzle.z); } }
 		if (n == 'MeleeStrike2' || n == 'PistolCaseSpawn' || n == 'ShotCaseSpawn') Console.Printf("BWS t%d spawned %s", level.maptime, e.Thing.GetClassName());
+		if (n == '9MMCasing' || n == '45acpCasing' || n == '792Casing' || n == 'ShotgunCasing' || n == 'PistolCasing' || n == 'EmptyBrass' || n == 'MGLinks')
+		{
+			let mo = PlayerPawn(players[consoleplayer].mo);
+			let g = mo && mo.player ? RSQBW_Gun(mo.player.ReadyWeapon) : null;
+			if (g && g.gp) { Vector3 q = g.gp.ToLocal(e.Thing.pos); Vector3 v = g.gp.DirToLocal(e.Thing.vel); Console.Printf("BWC t%d %s at F %.3f L %.3f U %.3f vel F %.1f L %.1f U %.1f port %.3f %.3f %.3f", level.maptime, n, q.x, q.y, q.z, v.x, v.y, v.z, g.rEject.x, g.rEject.y, g.rEject.z); }
+		}
+	}
+	override void WorldThingDamaged(WorldEvent e)
+	{
+		if (e.Thing && !e.Thing.player) Console.Printf("BWD t%d %s took %d from %s inflictor %s", level.maptime, e.Thing.GetClassName(), e.Damage, e.DamageSource ? e.DamageSource.GetClassName() : 'none', e.Inflictor ? e.Inflictor.GetClassName() : 'none');
 	}
 	override void WorldTick()
 	{

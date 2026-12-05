@@ -1,3 +1,5 @@
 gun-frame origin (F L U m) -0.045 0 -0.03
 
 straighten.py: roll -10.80 yaw 1.40 pitch 0.00 deg, shift F 0.00 L -0.40 U 0.00 cm
+
+meshops.py: bolt moved 9.9 cm forward along its slot (the source model had it cocked, handle at the back of the slot; the game pulls it back from the closed position); backing strip "slotback" added inside the right wall

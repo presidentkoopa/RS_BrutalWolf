@@ -15,8 +15,7 @@ class RSQBW_Hands : Weapon
 
 	RSQBW_Gun gun;
 	int sprHand, sprHold;
-	Vector3 punchOld;		// the off hand's knuckles last tic (world)
-	int punchCool;
+	RSQBW_Swing swing;		// the off hand's punch detector (swing.zs)
 	double handSpeed;		// metres per second
 
 	Default
@@ -84,24 +83,20 @@ class RSQBW_Hands : Weapon
 		Vector3 f = RSQBW_Pose.DirOf(pm.OffhandDir(pm, pm.angle, pm.pitch));
 		Vector3 u = RSQBW_Pose.DirOf(pm.OffhandDir(pm, pm.angle, pm.pitch + 90));
 		Vector3 k = pm.OffhandPos + RSQBW_Util.ToUnits(f * 0.02 - u * 0.043);
-		Vector3 d = RSQBW_Util.ToMetric(k - punchOld);
-		bool fresh = punchOld != (0, 0, 0);
-		punchOld = k;
-		handSpeed = fresh ? d.Length() * TICRATE : 0;
-		if (punchCool > 0) { punchCool--; return; }
-		if (!free || !fresh || handSpeed < 2.5 || !PunchOn(p)) return;		// 2.5 m/s: BD22 VR Weapons' PUNCH
+		if (!swing) swing = new('RSQBW_Swing');
+		if (!free || !PunchOn(p)) { swing.Reset(); handSpeed = 0; return; }
+		bool blow = swing.Tick(pm, k, 2.5, true);		// 2.5 m/s in the body frame: BD22 VR Weapons' PUNCH
+		handSpeed = swing.speedMS;
+		if (!blow) return;
 		class<Actor> hit = RSQBW_Util.ClsActor('MeleeStrike2');
 		if (!hit) return;
-		Vector3 from = k - RSQBW_Util.ToUnits(d);
-		Vector3 dir = k - from;
-		let a = Spawn(hit, from, ALLOW_REPLACE);
+		let a = Spawn(hit, k, ALLOW_REPLACE);
 		if (!a) return;
 		a.target = pm;
-		a.angle = atan2(dir.y, dir.x);
-		a.pitch = -atan2(dir.z, dir.xy.Length());
+		a.angle = atan2(swing.dir.y, swing.dir.x);
+		a.pitch = -asin(clamp(swing.dir.z, -1, 1));
 		a.Vel3DFromAngle(max(a.Speed, 20), a.angle, a.pitch);
 		pm.A_StartSound("fstatk", CHAN_AUTO);
-		punchCool = 8;
 	}
 
 	// one layer on the off controller. A fresh layer has y 0, which tilts a HUD model 8 degrees

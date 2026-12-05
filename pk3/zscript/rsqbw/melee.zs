@@ -8,8 +8,8 @@ class RSQBW_Melee : RSQBW_Gun abstract
 	Vector3 rBlade;		// blade point, gun frame
 	double rSwing;		// metres per second to count as a swing
 	Sound sSwing;
-	int cool;
-	Vector3 bladeOld;
+	bool rJab;			// a fist: forward jabs only (swing.zs)
+	RSQBW_Swing swing;
 
 	override void DoEffect()
 	{
@@ -17,29 +17,23 @@ class RSQBW_Melee : RSQBW_Gun abstract
 		if (!pm || !pm.player || pm.player.ReadyWeapon != self || !rigReady) { Super.DoEffect(); return; }
 		Super.DoEffect();
 		Vector3 blade = gp.ToWorld(rBlade);
-		Vector3 d = RSQBW_Util.ToMetric(blade - bladeOld);
-		double speed = d.Length() * TICRATE;
-		bool fresh = bladeOld != (0, 0, 0);
-		bladeOld = blade;
-		if (cool > 0) { cool--; return; }
-		if (fresh && speed > rSwing) Strike(pm, blade, blade - RSQBW_Util.ToUnits(d));
+		if (!swing) swing = new('RSQBW_Swing');
+		if (swing.Tick(pm, blade, rSwing, rJab)) Strike(pm, blade, swing.dir);
 	}
 
-	void Strike(PlayerPawn pm, Vector3 blade, Vector3 from)
+	void Strike(PlayerPawn pm, Vector3 blade, Vector3 dir)
 	{
 		class<Actor> hit = RSQBW_Util.ClsActor(rHit);
 		if (!hit) return;
-		Vector3 dir = blade - from;
 		double ang = atan2(dir.y, dir.x);
 		double pit = -atan2(dir.z, dir.xy.Length());
-		let a = Spawn(hit, from, ALLOW_REPLACE);
+		let a = Spawn(hit, blade, ALLOW_REPLACE);
 		if (!a) return;
 		a.target = pm;
 		a.angle = ang;
 		a.pitch = pit;
 		a.Vel3DFromAngle(max(a.Speed, 20), ang, pit);
 		pm.A_StartSound(sSwing, CHAN_WEAPON);
-		cool = 8;
 	}
 
 	States
@@ -52,8 +46,7 @@ class RSQBW_Melee : RSQBW_Gun abstract
 			if (w && pm)
 			{
 				Vector3 tip = w.gp.ToWorld(w.rBlade);
-				w.Strike(pm, tip + w.gp.f * -8, tip);
-				w.cool = 0;
+				w.Strike(pm, tip - w.gp.f * 8, w.gp.f);	// from just behind the tip, straight ahead
 			}
 			return A_RSQBWWait();
 		}
@@ -109,7 +102,7 @@ class RSQBW_Fists : RSQBW_Melee
 	{
 		RigAmmo('None', 'None', 'None', 'RQFS', 0);
 		rFeed = F_DIRECT; rAuto = true; rTics = 12;
-		rHit = 'MeleeStrike2'; rBlade = (0.02, 0.014, -0.043); rSwing = 2.5; sSwing = "fstatk";	// the knuckles; 2.5 m/s as BD22 VR
+		rHit = 'MeleeStrike2'; rBlade = (0.02, 0.014, -0.043); rSwing = 2.5; rJab = true; sSwing = "fstatk";	// the knuckles; 2.5 m/s as BD22 VR
 		rKick = 0;
 	}
 	// swing to punch: the trigger throws no canned punch (BD22 VR's "No Trigger Punch")

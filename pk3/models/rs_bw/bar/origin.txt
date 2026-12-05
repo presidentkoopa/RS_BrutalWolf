@@ -1,5 +1,4 @@
-gun-frame origin (F L U m) -0.3 0 -0.02
-
-straighten.py: roll 1.10 yaw 0.10 pitch 0.00 deg, shift F 0.00 L 3.80 U 0.00 cm
-
-straighten.py: part mag moved F 0.00 L -3.85 U 0.00 cm
+Browning M1918A2 BAR by Connor S. Nielsen (Sketchfab), CC-BY 4.0
+Supplied by the owner 2026-12-04 (tools/src_models/bar_m1918a2_nielsen.glb), replacing the Peanut_Butcher model (charging handle not a separate piece).
+Built by tools/import_bar.py: scaled to 121.5 cm; bolt.obj is the charging handle (left side); the magazine's top is carried 3.5 cm up into the well.
+The bipod is removed. carrier.obj is the bolt seen in the ejection port: a steel block built by the script, not part of the source model. gun frame: metres, x forward, y up, z right; origin 30.7 cm ahead of the butt.

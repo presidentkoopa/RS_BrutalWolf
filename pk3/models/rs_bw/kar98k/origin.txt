@@ -1,1 +1,5 @@
 gun-frame origin (F L U m) -0.25 0 -0.02
+
+meshops.py: islands [4] of bolt.obj moved into body.obj (250 faces)
+
+round.obj 2026-12-04: now a five-round stripper clip from Harri Snellman's Kar98k (CC-BY 4.0, tools/src_models/kar98k_snellman.glb), tools/import_k98clip.py

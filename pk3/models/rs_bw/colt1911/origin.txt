@@ -1,1 +1,3 @@
 gun-frame origin (F L U m) -0.065 0 -0.005
+
+meshops.py: islands [4, 26, 5, 14, 22] of body.obj moved into slide.obj (538 faces)

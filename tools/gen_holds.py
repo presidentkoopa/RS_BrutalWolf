@@ -94,7 +94,7 @@ def finish(d, part, L, V, Rm, t, tip, ra, grip, Lp, Lr, letter):
     htop = Rm @ tip + t
     return dict(letter=letter, top=htop / 100.0, axis=ra, grip=grip / 100.0, len=Lp, ref_len=Lr, lo=Vh.min(0), hi=Vh.max(0))
 
-MINSEP = 9.0		# cm: the two controllers are never asked closer than this (BD22 VR's pistol seats at 8.7)
+MINSEP = 9.6		# cm: the two controllers are never asked closer than this (BD22 VR's pistol seats at 8.7; the rig test holds them 9.0 apart)
 def mouth_and_seat(d, cls, top, rail, raillen, h):
     """Mouth: how far the magazine's top is inside the gun when seated (cm along the rail), from the body mesh around the
     magazine's axis. Seat: the depth from home at which it counts as in: BD22 VR's rule (60% of the way in from the mouth),

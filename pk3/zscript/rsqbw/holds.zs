@@ -9,15 +9,15 @@ extend class RSQBW_Gun
 	{
 		Name s = rSprite;
 		if (s == 'RQMP') { rHoldFrame = 3; rHeldTop = (-0.0059, 0.0393, 0.1113); rHeldAxis = (-0.0012, 0.0015, 1.0000); rHeldGrip = (-0.0052, 0.0391, -0.0450); rMagMouth = 0.0800; rMagSeat = 0.0320; return; }	// mp40
-		if (s == 'RQC1') { rHoldFrame = 1; rHeldTop = (-0.0030, 0.0397, 0.0211); rHeldAxis = (0.1157, 0.0002, 0.9933); rHeldGrip = (-0.0118, 0.0390, -0.0454); rMagMouth = 0.1262; rMagSeat = 0.1180; return; }	// colt1911
-		if (s == 'RQP3') { rHoldFrame = 1; rHeldTop = (-0.0049, 0.0390, 0.0503); rHeldAxis = (0.1157, 0.0002, 0.9933); rHeldGrip = (-0.0118, 0.0390, -0.0454); rMagMouth = 0.1164; rMagSeat = 0.0816; return; }	// waltherp38
-		if (s == 'RQLU') { rHoldFrame = 1; rHeldTop = (-0.0008, 0.0404, 0.0296); rHeldAxis = (0.1157, 0.0002, 0.9933); rHeldGrip = (-0.0118, 0.0390, -0.0454); rMagMouth = 0.1238; rMagSeat = 0.1170; return; }	// lugerp08
+		if (s == 'RQC1') { rHoldFrame = 1; rHeldTop = (-0.0030, 0.0397, 0.0211); rHeldAxis = (0.1157, 0.0002, 0.9933); rHeldGrip = (-0.0118, 0.0390, -0.0454); rMagMouth = 0.1262; rMagSeat = 0.1255; return; }	// colt1911
+		if (s == 'RQP3') { rHoldFrame = 1; rHeldTop = (-0.0049, 0.0390, 0.0006); rHeldAxis = (0.1157, 0.0002, 0.9933); rHeldGrip = (-0.0118, 0.0390, -0.0454); rMagMouth = 0.0970; rMagSeat = 0.1263; return; }	// waltherp38
+		if (s == 'RQLU') { rHoldFrame = 1; rHeldTop = (-0.0008, 0.0404, 0.0296); rHeldAxis = (0.1157, 0.0002, 0.9933); rHeldGrip = (-0.0118, 0.0390, -0.0454); rMagMouth = 0.1238; rMagSeat = 0.1220; return; }	// lugerp08
 		if (s == 'RQRV') { rHoldFrame = 22; rHeldTop = (0.0045, 0.0316, -0.0356); rHeldAxis = (-0.5562, 0.0094, -0.8310); rHeldGrip = (0.0045, 0.0316, -0.0356); rMagMouth = 0.0000; rMagSeat = 0.0000; return; }	// revolver357
 		if (s == 'RQTH') { rHoldFrame = 3; rHeldTop = (-0.0056, 0.0396, 0.0984); rHeldAxis = (-0.0012, 0.0015, 1.0000); rHeldGrip = (-0.0052, 0.0391, -0.0450); rMagMouth = 0.0814; rMagSeat = 0.0326; return; }	// thompsonm1a1
 		if (s == 'RQPP') { rHoldFrame = 4; rHeldTop = (-0.0149, 0.0372, 0.0736); rHeldAxis = (-0.1245, -0.0165, 0.9921); rHeldGrip = (-0.0001, 0.0395, -0.0428); rMagMouth = 0.0480; rMagSeat = 0.0192; return; }	// ppsh41
 		if (s == 'RQSG') { rHoldFrame = 0; rHeldTop = (-0.0187, 0.0390, 0.1778); rHeldAxis = (-0.0283, -0.0008, 0.9996); rHeldGrip = (-0.0017, 0.0394, -0.0446); rMagMouth = 0.1015; rMagSeat = 0.0406; return; }	// stg44
 		if (s == 'RQFG') { rHoldFrame = 7; rHeldTop = (-0.0045, 0.0384, 0.0486); rHeldAxis = (-0.0927, -0.0028, 0.9957); rHeldGrip = (0.0034, 0.0395, -0.0432); rMagMouth = 0.0480; rMagSeat = 0.0192; return; }	// fg42
-		if (s == 'RQBA') { rHoldFrame = 7; rHeldTop = (-0.0078, 0.0392, 0.0728); rHeldAxis = (-0.0927, -0.0028, 0.9957); rHeldGrip = (0.0034, 0.0395, -0.0432); rMagMouth = 0.0738; rMagSeat = 0.0295; return; }	// bar
+		if (s == 'RQBA') { rHoldFrame = 7; rHeldTop = (-0.0094, 0.0395, 0.0949); rHeldAxis = (-0.0927, -0.0028, 0.9957); rHeldGrip = (0.0034, 0.0395, -0.0432); rMagMouth = 0.0828; rMagSeat = 0.0331; return; }	// bar
 		if (s == 'RQTR') { rHoldFrame = 23; rHeldTop = (0.0056, 0.0288, -0.0384); rHeldAxis = (-0.5397, 0.0133, -0.8418); rHeldGrip = (0.0056, 0.0288, -0.0384); rMagMouth = 0.0000; rMagSeat = 0.0000; return; }	// trenchgun
 		if (s == 'RQA5') { rHoldFrame = 23; rHeldTop = (0.0056, 0.0288, -0.0384); rHeldAxis = (-0.5397, 0.0133, -0.8418); rHeldGrip = (0.0056, 0.0288, -0.0384); rMagMouth = 0.0000; rMagSeat = 0.0000; return; }	// auto5
 		if (s == 'RQM3') { rHoldFrame = 23; rHeldTop = (0.0056, 0.0288, -0.0384); rHeldAxis = (-0.5397, 0.0133, -0.8418); rHeldGrip = (0.0056, 0.0288, -0.0384); rMagMouth = 0.0000; rMagSeat = 0.0000; return; }	// m30
@@ -26,7 +26,7 @@ extend class RSQBW_Gun
 		if (s == 'RQGA') { rHoldFrame = 23; rHeldTop = (0.0056, 0.0286, -0.0378); rHeldAxis = (-0.5397, 0.0133, -0.8418); rHeldGrip = (0.0056, 0.0288, -0.0384); rMagMouth = 0.0547; rMagSeat = 0.0219; return; }	// m1garand
 		if (s == 'RQKA') { rHoldFrame = 22; rHeldTop = (0.0045, 0.0316, -0.0356); rHeldAxis = (-0.5562, 0.0094, -0.8310); rHeldGrip = (0.0045, 0.0316, -0.0356); rMagMouth = 0.0000; rMagSeat = 0.0000; return; }	// kar98k
 		if (s == 'RQMG') { rHoldFrame = 16; rHeldTop = (0.0114, 0.0582, 0.0655); rHeldAxis = (0.0000, 0.0000, 1.0000); rHeldGrip = (0.0116, 0.0583, -0.0066); rMagMouth = 0.0500; rMagSeat = 0.0200; return; }	// mg42
-		if (s == 'RQPF') { rHoldFrame = 3; rHeldTop = (0.0577, 0.0403, 0.3270); rHeldAxis = (-0.0012, 0.0015, 1.0000); rHeldGrip = (-0.0052, 0.0391, -0.0450); rMagMouth = 0.2640; rMagSeat = 0.1056; return; }	// panzerfaust
+		if (s == 'RQPF') { rHoldFrame = 3; rHeldTop = (0.0433, 0.0399, 0.1729); rHeldAxis = (-0.0012, 0.0015, 1.0000); rHeldGrip = (-0.0052, 0.0391, -0.0450); rMagMouth = 0.2024; rMagSeat = 0.0810; return; }	// panzerfaust
 		if (s == 'RQPS') { rHoldFrame = 3; rHeldTop = (-0.0039, 0.0321, 0.3258); rHeldAxis = (-0.0012, 0.0015, 1.0000); rHeldGrip = (-0.0052, 0.0391, -0.0450); rMagMouth = 0.5500; rMagSeat = 0.2200; return; }	// panzerschreck
 		if (s == 'RQTE') { rHoldFrame = 7; rHeldTop = (0.0043, 0.0396, -0.0558); rHeldAxis = (0.0927, 0.0028, -0.9957); rHeldGrip = (0.0034, 0.0395, -0.0432); rMagMouth = 0.0638; rMagSeat = 0.0255; return; }	// teslagewehr
 	}

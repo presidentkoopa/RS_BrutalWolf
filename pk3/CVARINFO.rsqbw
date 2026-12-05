@@ -13,3 +13,6 @@ user int rsqbw_shells = 2;
 user bool  rsqbw_hands = true;			// the VR hands are drawn
 user bool  rsqbw_autoslide = false;		// a locked-back slide or bolt drops by itself on a fresh magazine
 user bool  rsqbw_punch = true;			// VR punching: a fast swing of a free hand or of the fists hits
+user bool  rsqbw_eject = true;			// VR: empty cases leave from each gun's own ejection port
+server bool sv_rsqbw_true_bullets = true;	// hitscans of the RSQBW guns fly as real rounds (rounds.zs)
+server float sv_rsqbw_round_speed = 80.0;	// map units a tic (BD22 VR Weapons' default)

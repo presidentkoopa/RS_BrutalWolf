@@ -24,8 +24,8 @@ class RSQBW_WaltherP38 : RSQBW_Gun
 	override void SetupRig()
 	{
 		RigAmmo('WaltherP38', '9mmMag', 'P38Ammo', 'RQP3', 8);
-		RigMag((0.015, 0.006, 0.05), (0.276, 0, 0.961), 0.06, (-0.016, 0.006, -0.06), (-0.002, 0.006, -0.093));
-		RigAction(A_CLOSED, (-0.03, 0, 0.09), (-1, 0, 0.03), 0.04); rLockBack = true;	// the slide (cut from the body 2026-12-04)
+		RigMag((0.0278, 0, 0.0362), (0.200, 0, 0.980), 0.06, (0.0128, 0, -0.0322), (0.0085, 0, -0.0538));	// measured by tools/import_p38.py
+		RigAction(A_CLOSED, (-0.007, 0, 0.073), (-1, 0, 0), 0.0395); rLockBack = true;	// the slide, by its rear serrations
 		RigBullets("38FIRE", 1, 1, -1, 20, 'HITPUFF', 6, false, 'BW9MMCaseSpawn');
 		RigSounds("38R1", "38R2", "38R3", "38R3", "38R2");
 		rKick = 0.018;
@@ -85,7 +85,7 @@ class RSQBW_Thompson : RSQBW_Gun
 	{
 		RigAmmo('BWThompson', 'ThompsonMag', 'TommyAmmo', 'RQTH', 30);
 		RigMag((0.139, 0, 0.124), (0, 0, 1), 0.09, (0.139, 0, -0.063), (0.139, 0, -0.093));
-		RigAction(A_OPEN, (0.0, -0.027, 0.115), (-1, 0, 0), 0.06);	// the bolt, its knob on the right (cut from the body 2026-12-04)
+		RigAction(A_OPEN, (0.100, -0.024, 0.120), (-1, 0, -0.043), 0.099);	// the bolt, its knob on the right (cut from the body 2026-12-04)
 		RigBullets("THOMF1", 3, 3, -1, 30, '1911PUFF', 3, true, '45acpCasingSpawn');
 		RigSounds("THOMR1", "THOMR2", "THOMR3", "THOMR3", "THOMR2");
 		rKick = 0.014;
@@ -140,8 +140,9 @@ class RSQBW_BAR : RSQBW_Gun
 	override void SetupRig()
 	{
 		RigAmmo('BWBAR', '3006Reserve', 'barAmmo', 'RQBA', 20);
-		RigMag((0.163, 0, 0.061), (0, 0, 1), 0.07, (0.163, 0, -0.049), (0.163, 0, -0.079));
-		RigAction(A_OPEN, (0.13, -0.008, 0.074), (-1, 0, 0), 0.08);
+		RigMag((0.1532, 0, 0.0508), (0, 0, 1), 0.07, (0.1532, 0, -0.0819), (0.1532, 0, -0.1119));	// measured by tools/import_bar.py
+		RigAction(A_OPEN, (0.1165, 0.0346, 0.0343), (-1, 0, 0), 0.117); rHandleStays = true;	// the charging handle, left side: pulled back to cock, it goes forward again and stays there
+		rExtra = X_BOLT; rCarrierTravel = 0.076;	// the bolt in the ejection port (carrier.obj, built by tools/import_bar.py)
 		RigBullets("BARF1", 5, 5, -1, 100, 'barpuff', 5, true, 'MauserCaseSpawn');
 		RigSounds("BARR1", "BARR2", "BARR3", "BARR4", "BARR2");
 		rKick = 0.02;
@@ -263,7 +264,7 @@ class RSQBW_MG42 : RSQBW_Gun
 	{
 		RigAmmo('BWMG42', 'MG42Reserve', 'MG42Ammo', 'RQMG', 100);
 		RigMag((0.028, 0.102, 0.05), (0, 0, 1), 0.05, (0.028, 0.102, -0.064), (0.028, 0.102, -0.094));	// belt box
-		RigAction(A_OPEN, (0.111, -0.088, 0.073), (-1, 0, 0), 0.08);	// the charging handle on the right (cut from the body 2026-12-04)
+		RigAction(A_OPEN, (0.111, -0.088, 0.073), (-1, 0, 0), 0.08); rHandleStays = true;	// the charging handle on the right (cut from the body 2026-12-04)
 		// the top cover: hinged at the front, latched at the back. Open it to change the belt box; it will not fire open.
 		rExtra = X_LID; rLidHinge = (0.222, 0, 0.10); rLidRot = (0, -55, 0); rLidGrab = (-0.06, 0, 0.125);
 		RigBullets("MG42F2", 6, 4, -1, 40, 'MG42Puff', 3, true, 'MG42CaseSpawn');
@@ -294,7 +295,7 @@ class RSQBW_Panzerfaust : RSQBW_Gun
 	override void SetupRig()
 	{
 		RigAmmo('BWPANZERFAUST', 'FaustAmmo', 'None', 'RQPF', 1);
-		RigMag((0.159, 0, 0.061), (-1, 0, 0), 0.12, (0.581, 0, 0.061), (0.496, 0, -0.037));	// warhead, from the front
+		RigMag((0.122, 0, 0.047), (-1, 0, 0), 0.092, (0.447, 0, 0.047), (0.382, 0, -0.028));	// warhead, from the front
 		rMagConsume = true;
 		RigMissile("PANUP", 'PanzerFaustGrenade', 17, false);
 		RigSounds("PANUP", "PANUP", "PANUP", "PANUP", "PANUP");

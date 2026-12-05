@@ -624,14 +624,25 @@ Model RSQBW_BAR
 Model RSQBW_BAR
 {
 	Path "models/rs_bw/bar"
+	Model 0 "carrier.obj"
+	Scale -100 100 100
+	Offset 0 -30 -5
+	FrameIndex RQBA D 0 0
+}
+
+Model RSQBW_BAR
+{
+	Path "models/rs_bw/bar"
 	Model 0 "body.obj"
 	Model 1 "mag.obj"
 	Model 2 "bolt.obj"
+	Model 3 "carrier.obj"
 	Scale 34 34 28.33
 	USEACTORPITCH
 	FrameIndex RQBA F 0 0
 	FrameIndex RQBA F 1 0
 	FrameIndex RQBA F 2 0
+	FrameIndex RQBA F 3 0
 }
 
 Model RSQBW_Hands
@@ -1311,4 +1322,16 @@ Model RSQBW_Spear
 	Scale 34 34 28.33
 	USEACTORPITCH
 	FrameIndex RQSD F 0 0
+}
+
+Model RSQBW_Round
+{
+	Path "models/rs_bw/fx"
+	Model 0 "btracer.obj"
+	SurfaceSkin 0 0 "btracer.png"
+	Scale 0.5750 0.3286 0.3286
+	DontCullBackfaces
+	USEACTORPITCH
+	USEACTORROLL
+	FrameIndex RQBT A 0 0
 }

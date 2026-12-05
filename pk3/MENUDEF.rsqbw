@@ -39,6 +39,10 @@ OptionMenu "RSQBW_Options"
 	// tip: swing a free hand, or the fists (slot 1), to punch
 	Option "VR Punching", "rsqbw_punch", "OnOff"
 	Option "Recoil", "rsqbw_recoil", "OnOff"
+	Option "Cases From The Ejection Port", "rsqbw_eject", "OnOff"
+	// tip: bullets fly as real rounds from the muzzle instead of hitting instantly
+	Option "True Bullets", "sv_rsqbw_true_bullets", "OnOff"
+	Slider "True Bullet Speed", "sv_rsqbw_round_speed", 20, 400, 10, 0
 	StaticText " "
 	Submenu "Test and Debug", "RSQBW_Debug"
 }

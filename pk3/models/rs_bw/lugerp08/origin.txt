@@ -1,1 +1,3 @@
 gun-frame origin (F L U m) -0.065 0 -0.01
+
+meshops.py: islands [1, 2] of toggle.obj moved into body.obj (270 faces)

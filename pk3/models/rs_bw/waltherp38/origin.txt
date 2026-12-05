@@ -1,1 +1,6 @@
-gun-frame origin (F L U m) -0.045 0 -0.02
+Walther P38 by CGenesis (Sketchfab), CC-BY 4.0
+https://sketchfab.com/3d-models/walther-p38-1ac10334fe70472880ec3f60a09d763a
+Supplied by the owner 2026-12-04 (tools/src_models/walther_p38_cgenesis.glb), replacing the DavidFalke model, which had no barrel and its slide drawn back.
+Built by tools/import_p38.py: mirrored (the source has its left-side controls on the right), scaled x0.6074 to 21.6 cm,
+slide = 12 of the gun mesh's 30 pieces, magazine + its rounds turned 3.7 degrees and seated along the frame's front strap.
+gun frame: metres, x forward, y up, z right; slide underside 4.6 cm above the controller, backstrap 2.3 cm behind it.

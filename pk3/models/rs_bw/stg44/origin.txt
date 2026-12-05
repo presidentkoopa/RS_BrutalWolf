@@ -1,1 +1,3 @@
 gun-frame origin (F L U m) -0.16 0 -0.04
+
+meshops.py: islands [17] of body.obj moved into bolt.obj (514 faces)

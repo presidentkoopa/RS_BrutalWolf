@@ -1,1 +1,3 @@
 gun-frame origin (F L U m) -0.1 0 0
+
+meshops.py: part drum turned 90 degrees about the vertical through its centre

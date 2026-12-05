@@ -76,6 +76,59 @@
   (FG 42 side magazine, revolver cylinder). Seen in the engine: cylinder out to the left, FG 42 magazine in from the left.
 - Rig, real mod: 21 / 21 reloads, 13 / 13 actions, punches spawn from both hands, 3 empties fall from the revolver.
 
+## test9 / test10 (2026-12-04): the meshes checked against the real weapons
+- The owner found the Walther P38 had NO BARREL. The source model is a field-stripped display; the first build deleted what lay
+  beside the pistol (the barrel) and stood an oversized magazine in the grip by eye. `tools/fix_p38.py`: barrel and front sight
+  built to the real proportions (the source file was not kept), magazine scaled x0.80, put on the grip's axis, centred.
+- `tools/audit.py`: every gun from the side with its parts coloured, for a check against the real weapon. Found and fixed
+  (`tools/meshops.py`): Colt 1911 rear sight, front sight, spring plug, firing-pin stop and extractor were on the frame, not the
+  slide (they did not move with it); Kar98k trigger was part of the bolt (it moved with it); PPSh-41 drum was turned 90 degrees
+  (edge-on from the side); Panzerfaust was 136 cm long, the real one 104.5 (scaled x0.77, numbers with it).
+- Overall lengths of the others match the real weapons to within a few cm (audit sheet titles).
+- Right side and top checked too (`tools/audit.py <prefix> right|top`). Luger: two frame pieces at the front were part of the toggle
+  (moved back to the body). Nothing else found. Not separate pieces in their meshes, so they do not move with the bolt: the StG 44's
+  and BAR's left-side charging handles. The PPSh drum's cover side is a guess.
+
+- P38 slide (2026-12-04, found by the owner): the source model had its slide drawn back 4.6 cm (locked open) and the first barrel was
+  built around that. Slide moved forward along its rails to the frame front, barrel moved with it, firing-pin pieces #12/#17 moved from
+  body to slide, whole pistol scaled x0.850 to the real 21.6 cm (it was 1.2x too big once closed). RigMag / RigAction re-derived.
+  Backup of the parts before this: not in the repo. The magazine is still the x0.80 one (9.9 cm; real is about 12).
+
+- 2026-12-04 evening (test12): punch / blade swing detection replaced with BD22's body-frame detector (`swing.zs`; the owner got a punch on
+  every step). Blade trigger thrust was aimed backwards: fixed. Thompson bolt moved 9.9 cm forward to closed (source had it cocked) and now
+  travels 9.9 cm along its slot; G43 charging handle + carrier top plate and StG 44 charging handle moved onto their bolts; Colt slide travels
+  along its rails. Rest-position check of every action part done with `tools/closeup.py`: the others are forward in their meshes.
+  BAR left handle is not a separate piece. P38: the owner rejected the built barrel; a replacement model is to be chosen by him. See docs/LESSONS.md.
+
+- 2026-12-04 night (test13): P38 replaced with the owner's model (CGenesis, CC-BY, tools/src_models/walther_p38_cgenesis.glb) by
+  `tools/import_p38.py` (python3 -I). `tools/fix_p38.py` and the DavidFalke P38 are retired. Colt slide direction put back to straight
+  (its slide is level; the tilt reading was wrong). The owner's second file (VistaPrime "P38", low poly) is not used.
+
+- test14: `testroom/` (RSQBW-TestRoom.wad, map RSQROOM: every weapon, reserves kept full). Punch test now real: the rig cannot walk
+  (+forward does nothing), so the pawn is moved with `warp` 8 units a tic: test11 threw 18 punches, test14 throws 0, two real jabs give 2.
+  swing.zs also restarts its history when the pawn's step changes by more than 3 units in a tic (dead stop, teleport).
+  Every gun's length is within 3% of the real weapon's (MP40 is modelled stock-out).
+
+- test15 (2026-12-04 late):
+  - Eject from port: `tools/gen_ports.py` -> `ports.zs` (rEject / rEjectMode / rMuzzle per gun, check sheet with an output prefix);
+    `RSQBW_Gun.Eject()` spawns Brutal Wolfenstein's own casing actor at the port (right / left P38 / up Luger, PPSh / down MG 42, Gatling).
+    Kar98k and trench gun throw the case when the bolt / pump comes back (they threw none before). Option `rsqbw_eject`.
+    Rig: `tools/rig/ejecttest.py` (15 self-loaders: casing at the port, right way out); manual guns checked by hand in the rig.
+  - True Bullets: `rounds.zs`, a port of BD22's RSQ_PlayerRound (hitscan cancelled, a round flies from the muzzle and delivers the
+    original hitscan on arrival). `sv_rsqbw_true_bullets` (on), `sv_rsqbw_round_speed` (80). Rig: round starts at rMuzzle, target takes the
+    gun's damage through BWolf's puff, credited to the player; 7 rounds for the trench gun's 7 pellets.
+  - BAR replaced with the owner's model (Connor S. Nielsen, CC-BY) by `tools/import_bar.py`; bolt.obj is the charging handle (left side),
+    travel 11.7 cm; no bolt is modelled (the port is a painted recess); steel darkened from the PBR base colour.
+    `rHandleStays` (BAR, MG 42): the cocking handle does not ride the bolt, it rests forward.
+  - Kar98k round.obj is now a five-round stripper clip from the owner's Kar98k model (Harri Snellman, CC-BY), `tools/import_k98clip.py`.
+    The rifle itself is still the buh-late model.
+  - Gatling spin axis checked against the barrel cluster (matches).
+
+- test16 (2026-12-05, owner's answers): BAR bipod removed; BAR bolt built into the open ejection port (carrier.obj, frame D, `X_BOLT`
+  / `rCarrierTravel`: back while cocked, forward when not and on each shot); Kar98k keeps the buh-late rifle, clip only from Snellman.
+  Dropped from the plan by the owner: running alongside BD22 (never a goal). UBQ integration is still a later item.
+  Still needs models from the owner: MG 42 belt box + loose belt, Panzerschreck rocket.
+
 ## Not proven
 - Nothing is headset-confirmed. The rig loads a stand-in for Brutal Wolfenstein (ammo class names only): BWolf's real reserve
   amounts and whether its reserves count rounds or magazines are unchecked. The owner's "no way to get ammo" may be this.

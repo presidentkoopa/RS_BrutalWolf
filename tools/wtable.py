@@ -14,7 +14,7 @@ W = {
  'ppsh41': ('RSQBW_PPSh41', 'RQPP', {'B': 'drum', 'C': 'bolt'}),
  'stg44': ('RSQBW_StG44', 'RQSG', {'B': 'mag', 'C': 'bolt'}),
  'fg42': ('RSQBW_FG42', 'RQFG', {'B': 'mag', 'C': 'bolt'}),
- 'bar': ('RSQBW_BAR', 'RQBA', {'B': 'mag', 'C': 'bolt'}),
+ 'bar': ('RSQBW_BAR', 'RQBA', {'B': 'mag', 'C': 'bolt', 'D': 'carrier'}),
  'trenchgun': ('RSQBW_TrenchGun', 'RQTR', {'C': 'pump', 'E': 'shell'}),
  'auto5': ('RSQBW_Auto5', 'RQA5', {'C': 'bolt', 'E': 'shell'}),
  'm30': ('RSQBW_M30', 'RQM3', {'C': 'barrels', 'E': 'shell'}),

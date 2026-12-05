@@ -27,7 +27,7 @@ class RSQBW_Gun : Weapon abstract
 	enum EFeed { F_MAG, F_PORT, F_DIRECT };
 	enum EAct { A_NONE, A_OPEN, A_CLOSED, A_MANUAL, A_BREAK };
 	enum EHeld { H_NONE, H_MAG, H_RAIL, H_BOLT, H_ROUND };
-	enum EExtra { X_NONE, X_CHAMBER, X_SPIN, X_LID };
+	enum EExtra { X_NONE, X_CHAMBER, X_SPIN, X_LID, X_BOLT };
 
 	// ---- rig (gun frame: metres, x forward, y left, z up, origin at the grip) ----
 	Name rReserve, rLoaded, rOriginal;
@@ -52,6 +52,13 @@ class RSQBW_Gun : Weapon abstract
 	double lidF, lidFOld;
 	// BREAK: fired cases stay in the gun until it is opened, then fall out
 	Name rBreakCase;
+	Vector3 rMuzzle;		// the muzzle (gun frame, metres): ports.zs; True Bullets start here
+	Vector3 rEject;			// where the empty case leaves the gun (gun frame, metres): ports.zs
+	int rEjectMode;			// 0 none, 1 right, 2 left, 3 up, 4 down
+	double rCarrierTravel;	// X_BOLT: the bolt seen in the ejection port (frame D) rides back this far while the gun is cocked
+	double carrier, carrierOld;
+	bool rHandleStays;		// open bolt, but the cocking handle does not ride the bolt (BAR, MG 42): it rests forward
+	bool hasCase;			// a hand-worked gun: the fired case is still in the chamber
 	int spent;		// a locked-back bolt closes by itself when the magazine or clip seats (M1 Garand)
 	double rBoltTravel;
 	bool rLockBack;
@@ -154,6 +161,8 @@ class RSQBW_Gun : Weapon abstract
 		sDry = "weapons/empty";
 		SetupRig();
 		ApplyHold();
+		ApplyPort();
+		ApplyMuzzle();
 		if (rMagMouth <= 0) rMagMouth = rMagRailLen;
 		if (rMagSeat <= 0) rMagSeat = 0.008;
 		if (rReserve != 'None') AmmoType1 = RSQBW_Util.ClsAmmo(rReserve);
@@ -174,7 +183,7 @@ class RSQBW_Gun : Weapon abstract
 			chambered = true;
 			magRounds = max(0, rMagCap - 1);
 		}
-		if (rAction == A_OPEN && rBoltTravel > 0) bolt = boltOld = rBoltTravel;
+		if (rAction == A_OPEN && rBoltTravel > 0 && !rHandleStays) bolt = boltOld = rBoltTravel;
 		rigReady = true;
 	}
 
@@ -220,6 +229,8 @@ class RSQBW_Gun : Weapon abstract
 		boltOld = bolt;
 		kickOld = kick;
 		spinOld = spin;
+		carrierOld = carrier;
+		carrier += ((cocked ? rCarrierTravel : 0) - carrier) * 0.6;	// an open bolt: held back when cocked, home when not
 		openFOld = openF;
 		lidFOld = lidF;
 		lidF += clamp((lidOpen ? 1.0 : 0.0) - lidF, -0.2, 0.2);
@@ -408,7 +419,8 @@ class RSQBW_Gun : Weapon abstract
 			{
 				isOpen = true;
 				if (chambered) chambered = false;	// eject the live round
-				cocked = false;						// and the spent case
+				cocked = false;
+				if (hasCase) { hasCase = false; Eject(); }	// and the spent case, out of the port
 				Owner.A_StartSound(sBoltBack, CHAN_AUTO);
 			}
 			else if (isOpen && b <= rBoltTravel * 0.1)
@@ -444,7 +456,7 @@ class RSQBW_Gun : Weapon abstract
 	{
 		switch (rAction)
 		{
-		case A_OPEN:   bolt = cocked ? rBoltTravel : 0; break;
+		case A_OPEN:   bolt = (cocked && !rHandleStays) ? rBoltTravel : 0; break;
 		case A_CLOSED: bolt = lockedBack ? rBoltTravel : 0; break;
 		case A_BREAK:  bolt = 0; break;
 		// MANUAL: stays where it was left
@@ -727,6 +739,51 @@ class RSQBW_Gun : Weapon abstract
 		return magIn && magRounds > 0;
 	}
 
+	// ---- the empty case, out of the gun's own ejection port (after BD22 VR Weapons' RSA_Casings) ----
+	bool CanEject()
+	{
+		let eo = Owner && Owner.player ? CVar.GetCVar("rsqbw_eject", Owner.player) : null;
+		return rEjectMode != 0 && gp && Owner && Owner.player && Owner.player.PlayInVR && (!eo || eo.GetBool());
+	}
+
+	// Brutal Wolfenstein's spawner -> the casing it throws (actors/MISC/Casing.dec)
+	static Name CaseOf(Name spawner)
+	{
+		if (spawner == 'BW9MMCaseSpawn') return '9MMCasing';
+		if (spawner == '45acpCasingSpawn' || spawner == 'ThompsonCaseSpawn') return '45acpCasing';
+		if (spawner == 'MauserCaseSpawn' || spawner == 'MG42CaseSpawn') return '792Casing';
+		if (spawner == 'ShotCaseSpawn') return 'ShotgunCasing';
+		if (spawner == 'PistolCaseSpawn') return 'PistolCasing';
+		if (spawner == 'RifleCaseSpawn') return 'EmptyBrass';
+		return 'None';
+	}
+
+	void Throw(Name what)
+	{
+		class<Actor> cls = RSQBW_Util.ClsActor(what);
+		if (!cls) return;
+		let c = Spawn(cls, gp.ToWorld(rEject), ALLOW_REPLACE);
+		if (!c) return;
+		Vector3 d;
+		double slow = 1.0;
+		if (rEjectMode == 4) d = gp.u * -frandom(0.85, 1.0) - gp.f * frandom(0.0, 0.2) + gp.l * frandom(-0.3, 0.3);
+		else if (rEjectMode == 3) { d = gp.u * frandom(0.8, 1.0) - gp.l * frandom(0.15, 0.45) - gp.f * frandom(0.05, 0.25); slow = 0.8; }
+		else if (rEjectMode == 2) d = gp.l * 0.75 + gp.u * frandom(0.45, 0.7) - gp.f * frandom(0.05, 0.25);
+		else d = gp.l * -0.75 + gp.u * frandom(0.45, 0.7) - gp.f * frandom(0.05, 0.25);
+		d = d.Unit();
+		double spd = c.Speed > 0 ? c.Speed : 6;
+		c.target = Owner;
+		c.vel = d * spd * slow + Owner.vel;
+		c.angle = atan2(d.y, d.x);
+	}
+
+	void Eject()
+	{
+		if (!CanEject()) return;
+		Throw(CaseOf(rCasing));
+		if (rCasing == 'MG42CaseSpawn') Throw('MGLinks');
+	}
+
 	void Shot()
 	{
 		let rc = Owner && Owner.player ? CVar.GetCVar("rsqbw_recoil", Owner.player) : null;
@@ -734,6 +791,7 @@ class RSQBW_Gun : Weapon abstract
 		kickOld = kick * 0.3;
 		if (!rAuto) needRelease = true;
 		if (rExtra == X_SPIN) spinVel = 40;
+		if (rExtra == X_BOLT) carrier = 0;	// the bolt flies forward on the shot, then comes back if there is another round
 
 		if (rFeed == F_DIRECT)
 		{
@@ -758,6 +816,7 @@ class RSQBW_Gun : Weapon abstract
 			break;
 		case A_MANUAL:
 			chambered = false;	// the spent case waits for the bolt / pump
+			hasCase = true;
 			break;
 		default:
 			magRounds--;
@@ -827,7 +886,7 @@ class RSQBW_Gun : Weapon abstract
 
 	void ShowExtra(PlayerInfo plr)
 	{
-		bool on = rExtra == X_SPIN || rExtra == X_LID || (rExtra == X_CHAMBER && chambered);
+		bool on = rExtra == X_SPIN || rExtra == X_LID || rExtra == X_BOLT || (rExtra == X_CHAMBER && chambered);
 		let psp = plr.FindPSprite(L_EXTRA);
 		if (on != (psp != null)) SetPart(plr, L_EXTRA, on, 3, self);
 	}
@@ -873,6 +932,7 @@ class RSQBW_Gun : Weapon abstract
 			ra = (0, 0, spinOld + (spin - spinOld) * ticfrac);
 			pv = rSpinPivot;
 		}
+		else if (layer == L_EXTRA && rExtra == X_BOLT) g += rBoltAxis * (carrierOld + (carrier - carrierOld) * ticfrac);
 		else if (layer == L_EXTRA && rExtra == X_LID)
 		{
 			ra = rLidRot * (lidFOld + (lidF - lidFOld) * ticfrac);
@@ -921,7 +981,11 @@ class RSQBW_Gun : Weapon abstract
 			}
 		}
 		class<Actor> cs = RSQBW_Util.ClsActor(w.rCasing);
-		if (cs && w.rAction != A_MANUAL && w.rAction != A_BREAK) A_FireProjectile(cs, -5, false, 8, -4);
+		if (w.rAction != A_MANUAL && w.rAction != A_BREAK)
+		{
+			if (w.CanEject()) w.Eject();
+			else if (cs) A_FireProjectile(cs, -5, false, 8, -4);	// flat screen: Brutal Wolfenstein's own throw
+		}
 		w.Shot();
 	}
 
