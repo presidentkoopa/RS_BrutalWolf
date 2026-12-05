@@ -9,3 +9,7 @@ user bool  rsqbw_recoil = true;
 server bool sv_rsqbw_replace = true;
 // shells (and revolver rounds) per handful
 user int rsqbw_shells = 2;
+
+user bool  rsqbw_hands = true;			// the VR hands are drawn
+user bool  rsqbw_autoslide = false;		// a locked-back slide or bolt drops by itself on a fresh magazine
+user bool  rsqbw_punch = true;			// VR punching: a fast swing of a free hand or of the fists hits

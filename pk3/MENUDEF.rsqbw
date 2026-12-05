@@ -20,9 +20,14 @@ OptionValue "RSQBW_Pouch"
 OptionMenu "RSQBW_Options"
 {
 	Title "BRUTAL WOLF VR WEAPONS"
+	// tip: draws your hands in VR
+	Option "VR Hands", "rsqbw_hands", "OnOff"
+	StaticText " "
 	StaticText "Reloading", 1
 	// tip: off = the reload button reloads the whole gun
 	Option "VR Reloading", "rsqbw_vrreload", "OnOff"
+	// tip: off = after an empty gun gets a magazine you work the slide or bolt yourself
+	Option "Auto Slide Release", "rsqbw_autoslide", "OnOff"
 	// tip: which off-hand button grabs magazines, bolts and handles
 	Option "Grab Ammo With", "rsqbw_grabbutton", "RSQBW_GrabWith"
 	// tip: Low = reach down to your hip for a magazine
@@ -31,6 +36,8 @@ OptionMenu "RSQBW_Options"
 	Slider "Shells Per Handful", "rsqbw_shells", 1, 4, 1, 0
 	StaticText " "
 	StaticText "Combat", 1
+	// tip: swing a free hand, or the fists (slot 1), to punch
+	Option "VR Punching", "rsqbw_punch", "OnOff"
 	Option "Recoil", "rsqbw_recoil", "OnOff"
 	StaticText " "
 	Submenu "Test and Debug", "RSQBW_Debug"

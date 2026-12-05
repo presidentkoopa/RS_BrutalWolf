@@ -18,6 +18,18 @@ spread, pellets, puffs, fire rates, sounds and casings). Each reloads by hand:
 | action | open bolt: MP40, PPSh, BAR - closed bolt/slide: StG, FG, AA-12, Auto-5, 1911 and Luger lock back - bolt/pump: Kar98k, trench gun |
 | no reload | Gatling (spinning barrels), flamethrower - knife, axe, spear (swing to hit) |
 
+## The off hand
+Your off hand is drawn (BD22 VR Weapons' hand): a fist unless it is holding the magazine, shell or round you took. Swing it to punch.
+Slot 1 also has Fists for the gun hand.
+It is put in your off hand by itself, as BD22 VR Weapons does it, and only while that hand is empty. There is no pouch to find:
+squeeze the off-hand trigger anywhere away from the gun and the next magazine is in your hand. "Magazine From: Low" is an option.
+If the reserve for that gun is empty you hear a dry click and read "No ... left".
+
+## Not final
+- Borrowed parts: Kar98k round (the .357's), MG 42 belt box (the Gatling's), Panzerschreck rocket (a slimmed Panzerfaust warhead).
+- P38 and AA-12 magazines are placed by eye.
+- No hand on the gun yet (grip, trigger finger, support hand).
+
 ## How to reload
 - **Drop the magazine:** reload button. Or grab the magazine with the off-hand trigger and pull it down out of the gun.
 - **New magazine:** squeeze the off-hand trigger: a loaded magazine comes out of the pouch (rounds come from your 9mm reserve). Keep holding the trigger.
@@ -32,6 +44,7 @@ spread, pellets, puffs, fire rates, sounds and casings). Each reloads by hand:
 - `rsqbw_vrreload` 0 = the reload button does a whole reload in one press
 - `rsqbw_pouch` 0 anywhere (default) / 1 low: reach to the hip
 - `rsqbw_pouchdrop` how far below your eyes (metres) the off hand must be to reach the pouch (0.35)
+- `rsqbw_hands` 0 hides the VR hands
 
 ## How it works
 Every moving part is its own psprite layer with its own MODELDEF frame; ModifyBobLayer3D moves it.

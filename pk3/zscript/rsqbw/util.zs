@@ -34,11 +34,24 @@ class RSQBW_Util abstract
 		return (m.x * u, m.y * u, m.z * u / Stretch());
 	}
 
-	// Gun-frame vector (metres) -> HUD-model translation (the space ModifyBobLayer3D works in
-	// when MODELDEF scales metre OBJs by 100): X right, Y up, Z back.
+	// Gun frame (x forward, y left, z up; metres) -> the model space a HUD layer's translation and pivot live in
+	// (hw_weapon / models.cpp: applied before the MODELDEF scale): x LEFT, y up, z back. x is left, not right, because the
+	// guns' MODELDEF X scale is negative (-100). With the old +100 it was (-y, z, -x).
 	static clearscope Vector3 ToHud(Vector3 g)
 	{
-		return (-g.y, g.z, -g.x);
+		return (g.y, g.z, -g.x);
+	}
+
+	// QuestZDoom 17.3 never hands a layer's pivot to the renderer (hw_weapon.cpp calls ModifyBobPivotLayer3D with the wrong
+	// parameters, so an override cannot tell the layers apart). Rotating by r (the engine's order: r.x about Y, r.y about X,
+	// r.z about Z, degrees) about pivot p is the same as rotating about the origin after this extra translation.
+	static clearscope Vector3 PivotShift(Vector3 p, Vector3 r)
+	{
+		double a = -r.x, b = -r.y, c = -r.z;
+		Vector3 v = (p.x * cos(a) + p.z * sin(a), p.y, -p.x * sin(a) + p.z * cos(a));		// about Y
+		v = (v.x, v.y * cos(b) - v.z * sin(b), v.y * sin(b) + v.z * cos(b));				// about X
+		v = (v.x * cos(c) - v.y * sin(c), v.x * sin(c) + v.y * cos(c), v.z);				// about Z
+		return v - p;
 	}
 }
 
@@ -58,14 +71,18 @@ class RSQBW_Pose
 		return d.Unit();
 	}
 
-	// fwd / left given as (angle, pitch, 0) from AttackDir/OffhandDir
-	void SetFrom(Vector3 p, Vector3 fwdAP, Vector3 leftAP)
+	// fwd / up given as (angle, pitch, 0) from AttackDir / OffhandDir at (angle, pitch) and (angle, pitch + 90)
+	// (rig-measured: pitch + 90 comes back as the hand's UP).
+	// Left is NOT asked of the engine: for the hand it reverses (the left controller, hw_vrmodes.cpp GetWeaponTransform)
+	// its matrix is mirrored left-right, so its "left" comes back as right and a frame built on it is upside down.
+	// Forward and up are the same either way; left is up x forward.
+	void SetFrom(Vector3 p, Vector3 fwdAP, Vector3 upAP)
 	{
 		pos = p;
 		f = DirOf(fwdAP);
-		Vector3 l0 = DirOf(leftAP);
-		u = (f cross l0).Unit();
-		l = u cross f;
+		Vector3 u0 = DirOf(upAP);
+		l = (u0 cross f).Unit();
+		u = f cross l;
 		ang = atan2(f.y, f.x);
 		pit = -asin(clamp(f.z, -1, 1));
 		Vector3 hl = (-sin(ang), cos(ang), 0);

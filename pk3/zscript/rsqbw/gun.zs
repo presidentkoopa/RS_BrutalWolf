@@ -27,7 +27,7 @@ class RSQBW_Gun : Weapon abstract
 	enum EFeed { F_MAG, F_PORT, F_DIRECT };
 	enum EAct { A_NONE, A_OPEN, A_CLOSED, A_MANUAL, A_BREAK };
 	enum EHeld { H_NONE, H_MAG, H_RAIL, H_BOLT, H_ROUND };
-	enum EExtra { X_NONE, X_CHAMBER, X_SPIN };
+	enum EExtra { X_NONE, X_CHAMBER, X_SPIN, X_LID };
 
 	// ---- rig (gun frame: metres, x forward, y left, z up, origin at the grip) ----
 	Name rReserve, rLoaded, rOriginal;
@@ -45,6 +45,14 @@ class RSQBW_Gun : Weapon abstract
 	bool rPortNeedOpen;
 	// action
 	Vector3 rBoltGrab, rBoltAxis;
+	bool rSeatCloses;
+	// X_LID: a top cover on a hinge (frame D). The belt goes in and out only with it open; the gun fires only with it shut.
+	Vector3 rLidGrab, rLidHinge, rLidRot;
+	bool lidOpen;
+	double lidF, lidFOld;
+	// BREAK: fired cases stay in the gun until it is opened, then fall out
+	Name rBreakCase;
+	int spent;		// a locked-back bolt closes by itself when the magazine or clip seats (M1 Garand)
 	double rBoltTravel;
 	bool rLockBack;
 	Vector3 rHinge;			// BREAK: hinge point
@@ -66,7 +74,21 @@ class RSQBW_Gun : Weapon abstract
 	Vector3 offOld, offVel;
 	bool trigOld;
 	RSQBW_Hands hands;
+	bool railOut;			// the magazine on the rail has been outside the seat depth (one pulled from the gun starts inside it)
+	bool handsOn;			// our hand is the off-hand weapon: hand reloading works
+	int noAmmoTic;
 	RSQBW_Pose gp, op;
+	// the held part in the off hand (holds.zs, from tools/gen_holds.py): off hand's drawn frame, metres
+	int rHoldFrame;
+	Vector3 rHeldTop, rHeldAxis, rHeldGrip;
+	double rMagMouth;		// how far the magazine's top is inside the gun when seated (metres along the rail)
+	double rMagSeat;		// it counts as seated this far from home (BD22 VR's 60% rule, kept reachable: holds.zs)
+
+	// BD22 VR Weapons' reload zones (its rsr_assist.zs), in metres
+	const CAPTURE = 0.08;		// radius about the insertion axis, and how far beyond the mouth a part is caught
+	const LEAVE = 0.12;			// further out than this it is back in the hand
+	const TILT = 0.5;			// cos 60: how far off the axis the held part may point
+	const GRABR = 0.10;			// a bolt, slide, pump or seated magazine is taken within this of the hand
 	int sprIdx;
 	bool rigReady;
 
@@ -131,6 +153,9 @@ class RSQBW_Gun : Weapon abstract
 		rTracer = true;
 		sDry = "weapons/empty";
 		SetupRig();
+		ApplyHold();
+		if (rMagMouth <= 0) rMagMouth = rMagRailLen;
+		if (rMagSeat <= 0) rMagSeat = 0.008;
 		if (rReserve != 'None') AmmoType1 = RSQBW_Util.ClsAmmo(rReserve);
 		if (rLoaded != 'None') AmmoType2 = RSQBW_Util.ClsAmmo(rLoaded);
 		let orig = RSQBW_Util.ClsActor(rOriginal);
@@ -188,12 +213,16 @@ class RSQBW_Gun : Weapon abstract
 		}
 
 		EnsureHands(pm);
+		if (!handsOn && held != H_NONE) LetGo(pm, false);
 
 		railSOld = railS;
+		if (held != H_RAIL && railS < 0) railS = min(0, railS + 0.05);	// a seated magazine slides home
 		boltOld = bolt;
 		kickOld = kick;
 		spinOld = spin;
 		openFOld = openF;
+		lidFOld = lidF;
+		lidF += clamp((lidOpen ? 1.0 : 0.0) - lidF, -0.2, 0.2);
 		kick *= 0.5;
 		if (kick < 0.0004) kick = 0;
 		if (boltSnap > 0) boltSnap--;
@@ -201,15 +230,16 @@ class RSQBW_Gun : Weapon abstract
 		spinVel *= 0.93;
 		if (!(plr.cmd.buttons & BT_ATTACK)) needRelease = false;
 
-		gp.SetFrom(pm.AttackPos, pm.AttackDir(pm, pm.angle, pm.pitch), pm.AttackDir(pm, pm.angle + 90, pm.pitch));
-		op.SetFrom(pm.OffhandPos, pm.OffhandDir(pm, pm.angle, pm.pitch), pm.OffhandDir(pm, pm.angle + 90, pm.pitch));
+		gp.SetFrom(pm.AttackPos, pm.AttackDir(pm, pm.angle, pm.pitch), pm.AttackDir(pm, pm.angle, pm.pitch + 90));
+		op.SetFrom(pm.OffhandPos, pm.OffhandDir(pm, pm.angle, pm.pitch), pm.OffhandDir(pm, pm.angle, pm.pitch + 90));
 		offVel = pm.OffhandPos - offOld;
 		offOld = pm.OffhandPos;
 		if (offVel.Length() > 40) offVel = (0, 0, 0);
 
-		Vector3 offG = gp.ToLocal(pm.OffhandPos);
+		// the middle of the closed off hand, seen from the gun: what reaches for bolts, handles and seated magazines
+		Vector3 offG = HandPt((-0.015, 0.02, -0.045));
 		int b = plr.cmd.buttons;
-		bool trig = (b & GrabButtons(plr)) != 0;
+		bool trig = handsOn && (b & GrabButtons(plr)) != 0;
 		bool press = trig && !trigOld;
 		bool release = !trig && trigOld;
 		trigOld = trig;
@@ -227,45 +257,73 @@ class RSQBW_Gun : Weapon abstract
 		case H_MAG:
 		{
 			if (release) { LetGo(pm, true); break; }
-			Vector3 topG = offG + gp.DirToLocal(op.DirToWorld(rMagTop - rMagGrab));
-			Vector3 axisG = gp.DirToLocal(op.DirToWorld(rMagRail));
-			Vector3 d = topG - rMagTop;
+			// THE CAPTURE ZONE, as BD22 VR Weapons has it: a cylinder of CAPTURE about the well's axis, from home out to
+			// CAPTURE beyond the mouth. The part's top inside it, pointing within 60 degrees of the axis, is caught: from
+			// here it is drawn on the axis at the depth the hand has reached, so the hand only pushes along it.
+			Vector3 d = HandPt(rHeldTop) - rMagTop;
 			double s = d dot rMagRail;
 			double lat = (d - rMagRail * s).Length();
-			if (!magIn && lat < 0.05 && s > -rMagRailLen - 0.03 && s < 0.03 && (axisG dot rMagRail) > 0.75)
+			if (LidOK() && lat < CAPTURE && s > -rMagMouth - CAPTURE && s < CAPTURE * 0.5 && (HandDir(rHeldAxis) dot rMagRail) > TILT)
 			{
-				held = H_RAIL;
-				railS = railSOld = clamp(s, -rMagRailLen, 0);
-				ShowGunMag(plr, true);
-				ShowHeld(plr, false, 1);
-				Owner.A_StartSound("rsqbw/railon", CHAN_AUTO, CHANF_DEFAULT, 0.6);
+				if (magIn && !rMagConsume)
+				{
+					// a magazine is still in the gun: it drops for the new one (no reload button needed)
+					magIn = false;
+					DropMagOnGun(magRounds, 0, false);
+					magRounds = 0;
+					Owner.A_StartSound(sMagOut, CHAN_AUTO);
+				}
+				if (!magIn)
+				{
+					held = H_RAIL;
+					railOut = s < -rMagSeat;
+					railS = railSOld = clamp(s, -rMagMouth - CAPTURE, 0);
+					ShowGunMag(plr, true);
+					ShowHeld(plr, false, 1);
+					Owner.A_StartSound("rsqbw/railon", CHAN_AUTO, CHANF_DEFAULT, 0.6);
+				}
 			}
 			break;
 		}
 
 		case H_RAIL:
 		{
-			Vector3 d = offG + (rMagTop - rMagGrab) - rMagTop;
+			Vector3 d = HandPt(rHeldTop) - rMagTop;
 			double s = d dot rMagRail;
 			double lat = (d - rMagRail * s).Length();
-			railS = clamp(s, -rMagRailLen, 0);
-			if (s >= -0.008)
+			railS = clamp(s, -rMagMouth - CAPTURE, 0);
+			if (!railOut)
 			{
+				// taken from the gun and not yet pulled clear: let go and it is still seated
+				if (s < -rMagSeat - 0.02) railOut = true;
+				else if (release)
+				{
+					magIn = true;
+					magRounds = heldRounds;
+					heldRounds = 0;
+					held = H_NONE;
+				}
+				break;
+			}
+			if (s >= -rMagSeat)
+			{
+				// home: it slides the rest of the way by itself (DoEffect eases railS to 0)
 				SeatMag(heldRounds);
 				heldRounds = 0;
 				held = H_NONE;
-				railS = railSOld = 0;
 			}
 			else if (release)
 			{
 				DropMagOnGun(heldRounds, railS, true);
 				heldRounds = 0;
 				held = H_NONE;
+				railS = railSOld = 0;
 				ShowGunMag(plr, false);
 			}
-			else if (lat > 0.07 || s < -rMagRailLen - 0.05)
+			else if (lat > LEAVE || s < -rMagMouth - LEAVE)
 			{
 				held = H_MAG;
+				railS = railSOld = 0;
 				ShowGunMag(plr, false);
 				ShowHeld(plr, true, 1);
 			}
@@ -283,15 +341,15 @@ class RSQBW_Gun : Weapon abstract
 				ShowHeld(plr, false, 4);
 				break;
 			}
-			// the round's centre, seen from the gun
-			Vector3 rG = offG;
-			if ((rG - PortNow()).Length() < 0.06 && (!rPortNeedOpen || isOpen) && magRounds < rMagCap)
+			// the round's nose, seen from the gun
+			Vector3 rG = HandPt(rHeldTop);
+			if ((rG - PortNow()).Length() < CAPTURE && (!rPortNeedOpen || isOpen) && magRounds < rMagCap)
 			{
 				int n = min(heldRounds, rMagCap - magRounds);
 				magRounds += n;
 				heldRounds -= n;
 				Owner.A_StartSound(sLoad, CHAN_AUTO);
-				if (rAction == A_CLOSED && lockedBack && !chambered) ReleaseSlide();
+				if (rAction == A_CLOSED && lockedBack && !chambered && AutoSlide()) ReleaseSlide();
 				if (heldRounds <= 0)
 				{
 					held = H_NONE;
@@ -393,6 +451,12 @@ class RSQBW_Gun : Weapon abstract
 		}
 	}
 
+	bool AutoSlide()
+	{
+		let cv = CVar.GetCVar("rsqbw_autoslide", Owner ? Owner.player : null);
+		return cv && cv.GetBool();
+	}
+
 	void ReleaseSlide()
 	{
 		lockedBack = false;
@@ -404,6 +468,29 @@ class RSQBW_Gun : Weapon abstract
 	{
 		isOpen = !isOpen;
 		Owner.A_StartSound(isOpen ? sBoltBack : sBoltFwd, CHAN_AUTO);
+		if (isOpen && spent > 0)
+		{
+			// the fired cases fall out as it opens
+			class<Actor> cs = RSQBW_Util.ClsActor(rBreakCase);
+			for (int i = 0; cs && i < spent; i++)
+			{
+				let c = Spawn(cs, gp.ToWorld(rPort + (frandom(-0.01, 0.01), frandom(-0.01, 0.01), 0)), ALLOW_REPLACE);
+				if (c) { c.target = Owner; c.angle = gp.ang + 180 + frandom(-20, 20); c.Vel = (frandom(-1, 1), frandom(-1, 1), frandom(0, 1)); }
+			}
+			spent = 0;
+		}
+	}
+
+	bool LidOK() { return rExtra != X_LID || lidOpen; }
+	Vector3 LidGrabNow()
+	{
+		// the grab point rides the cover: up and forward as it opens (close enough for a 10 cm reach)
+		return rLidGrab + (0.04, 0, 0.08) * lidF;
+	}
+	void ToggleLid()
+	{
+		lidOpen = !lidOpen;
+		Owner.A_StartSound(lidOpen ? sBoltBack : sBoltFwd, CHAN_AUTO);
 	}
 
 	void SeatMag(int rounds)
@@ -411,7 +498,8 @@ class RSQBW_Gun : Weapon abstract
 		magIn = true;
 		magRounds = rounds;
 		Owner.A_StartSound(sMagIn, CHAN_AUTO);
-		if (rAction == A_CLOSED && lockedBack) ReleaseSlide();	// slide stop: drops on a fresh magazine
+		// the slide stays locked back on a fresh magazine: take it and let it go (rsqbw_autoslide 1 drops it for you)
+		if (rAction == A_CLOSED && lockedBack && (rSeatCloses || AutoSlide())) ReleaseSlide();
 	}
 
 	// ---- grabbing ------------------------------------------------------
@@ -420,11 +508,14 @@ class RSQBW_Gun : Weapon abstract
 	{
 		let plr = pm.player;
 
+		// the top cover: take it to swing it open or shut
+		if (rExtra == X_LID && (offG - LidGrabNow()).Length() < GRABR) { ToggleLid(); return; }
+
 		// action: bolt, slide, pump, barrels, cylinder
 		if (rAction != A_NONE && rBoltTravel + rHingeRot.Length() > 0)
 		{
 			Vector3 hg = rBoltGrab + rBoltAxis * (rAction == A_BREAK ? rBoltTravel * openF : bolt);
-			if ((offG - hg).Length() < 0.075)
+			if ((offG - hg).Length() < GRABR)
 			{
 				if (rAction == A_BREAK) { ToggleBreak(); return; }
 				held = H_BOLT;
@@ -433,13 +524,15 @@ class RSQBW_Gun : Weapon abstract
 			}
 		}
 
-		// seated magazine: pull it out along the rail
-		if (rFeed == F_MAG && magIn && !rMagConsume && (offG - rMagGrab).Length() < 0.08)
+		// seated magazine: take it where the hand would hold it, and pull it out along the rail
+		Vector3 mg = rMagTop - rMagRail * ((rHeldTop - rHeldGrip) dot rHeldAxis);
+		if (rFeed == F_MAG && magIn && !rMagConsume && LidOK() && ((offG - mg).Length() < GRABR || (offG - rMagGrab).Length() < GRABR))
 		{
 			magIn = false;
 			heldRounds = magRounds;
 			magRounds = 0;
 			held = H_RAIL;
+			railOut = false;
 			railS = railSOld = 0;
 			Owner.A_StartSound(sMagOut, CHAN_AUTO);
 			return;
@@ -450,7 +543,7 @@ class RSQBW_Gun : Weapon abstract
 		if (rFeed == F_MAG)
 		{
 			int n = min(rMagCap, have);
-			if (n <= 0) return;
+			if (n <= 0) { NoAmmo(pm); return; }
 			Ammo1.Amount -= n;
 			heldRounds = n;
 			held = H_MAG;
@@ -465,13 +558,36 @@ class RSQBW_Gun : Weapon abstract
 				per = sc ? clamp(sc.GetInt(), 1, 8) : 1;
 			}
 			int n = min(per, have);
-			if (n <= 0) return;
+			if (n <= 0) { NoAmmo(pm); return; }
 			Ammo1.Amount -= n;
 			heldRounds = n;
 			held = H_ROUND;
 			ShowHeld(plr, true, 4);
 		}
 		Owner.A_StartSound("rsqbw/pouch", CHAN_AUTO, CHANF_DEFAULT, 0.7);
+	}
+
+	// the reserve is empty: say so (a dry click and a line), at most once a second
+	void NoAmmo(PlayerPawn pm)
+	{
+		if (level.maptime - noAmmoTic < 35 && noAmmoTic > 0) return;
+		noAmmoTic = level.maptime;
+		pm.A_StartSound(sDry, CHAN_AUTO, CHANF_DEFAULT, 0.8);
+		String what = Ammo1 ? Ammo1.GetTag() : "ammo";
+		pm.A_Print(String.Format("No %s left", what), 1.5);
+	}
+
+	// a point / a direction given in the off hand's drawn frame (a right hand: the engine mirrors it left-right on the
+	// off controller), seen from the gun
+	Vector3 HandPt(Vector3 d) { return gp.ToLocal(op.ToWorld((d.x, -d.y, d.z))); }
+	Vector3 HandDir(Vector3 d) { return gp.DirToLocal(op.DirToWorld((d.x, -d.y, d.z))); }
+
+	// what the off hand shows: a hold frame (0 and up) while it has this gun's part, else -1 open, -2 fist
+	clearscope int HandLook()
+	{
+		if (held == H_MAG || held == H_RAIL || held == H_ROUND) return rHoldFrame;
+		if (held == H_BOLT) return -2;
+		return -1;
 	}
 
 	bool InPouch(PlayerPawn pm)
@@ -515,7 +631,9 @@ class RSQBW_Gun : Weapon abstract
 	// Loose magazines. The world mesh has its origin at the magazine's bottom centre.
 	void DropMagInHand(PlayerPawn pm, int rounds, bool fling)
 	{
-		SpawnMag(rounds, op.ToWorld(rMagBottom - rMagGrab), op.ang, op.pit, op.rol, fling);
+		// the magazine's bottom, from where it is in the hand
+		Vector3 hb = rHeldTop - rHeldAxis * ((rMagTop - rMagBottom) dot rMagRail);
+		SpawnMag(rounds, op.ToWorld((hb.x, -hb.y, hb.z)), op.ang, op.pit, op.rol, fling);
 	}
 
 	void DropMagOnGun(int rounds, double s, bool fling)
@@ -536,9 +654,11 @@ class RSQBW_Gun : Weapon abstract
 	void ReloadButton(PlayerPawn pm)
 	{
 		let cv = CVar.GetCVar("rsqbw_vrreload", pm.player);
-		bool quick = cv && !cv.GetBool();
+		// no hand to reload with (not in VR, or the off hand holds something else): the button does the whole reload
+		bool quick = (cv && !cv.GetBool()) || !handsOn;
 		if (quick) { QuickReload(pm); return; }
 		if (rAction == A_BREAK) { ToggleBreak(); return; }
+		if (rExtra == X_LID && !lidOpen) { ToggleLid(); return; }	// the button opens the cover; the box comes out by hand or on the next press
 		if (rFeed == F_MAG && magIn && !rMagConsume)
 		{
 			magIn = false;
@@ -592,6 +712,7 @@ class RSQBW_Gun : Weapon abstract
 	virtual bool CanShoot()
 	{
 		if (needRelease || held == H_BOLT) return false;
+		if (rExtra == X_LID && (lidOpen || lidF > 0.05)) return false;
 		switch (rFeed)
 		{
 		case F_DIRECT: return Ammo1 && Ammo1.Amount > 0;
@@ -640,6 +761,7 @@ class RSQBW_Gun : Weapon abstract
 			break;
 		default:
 			magRounds--;
+			if (rAction == A_BREAK) spent++;
 			break;
 		}
 		if (rFeed == F_MAG && magIn && magRounds <= 0 && !chambered)
@@ -664,30 +786,12 @@ class RSQBW_Gun : Weapon abstract
 	// Layers
 	// ------------------------------------------------------------------
 
+	// the hand itself is handed out and raised by the handler (RSQBW_Hands.Upkeep); here the gun only finds it
 	void EnsureHands(PlayerPawn pm)
 	{
-		let plr = pm.player;
-		if (!hands || hands.Owner != pm)
-		{
-			hands = RSQBW_Hands(pm.FindInventory("RSQBW_Hands"));
-			if (!hands)
-			{
-				hands = RSQBW_Hands(Spawn("RSQBW_Hands"));
-				if (!hands) return;
-				hands.AttachToOwner(pm);
-			}
-		}
-		hands.gun = self;
-		if (plr.OffhandWeapon == null || plr.OffhandWeapon == hands)
-		{
-			if (plr.OffhandWeapon != hands)
-			{
-				plr.OffhandWeapon = hands;
-				plr.SetPsprite(PSP_OFFHANDWEAPON, hands.GetReadyState());
-			}
-			else if (!plr.FindPSprite(PSP_OFFHANDWEAPON))
-				plr.SetPsprite(PSP_OFFHANDWEAPON, hands.GetReadyState());
-		}
+		if (!hands || hands.Owner != pm) hands = RSQBW_Hands(pm.FindInventory("RSQBW_Hands"));
+		handsOn = hands && pm.player.OffhandWeapon == hands;
+		if (hands) hands.gun = self;
 	}
 
 	void SetPart(PlayerInfo plr, int id, bool on, int frame, Actor caller)
@@ -710,7 +814,7 @@ class RSQBW_Gun : Weapon abstract
 	}
 
 	void ShowGunMag(PlayerInfo plr, bool on) { if (rFeed == F_MAG) SetPart(plr, L_MAG, on, 1, self); }
-	void ShowHeld(PlayerInfo plr, bool on, int frame) { if (hands) SetPart(plr, L_HELD, on, frame, hands); }
+	void ShowHeld(PlayerInfo plr, bool on, int frame) { if (hands) hands.Part(plr, L_HELD, on, sprIdx, frame); }
 
 	void ShowAll(PlayerInfo plr)
 	{
@@ -723,7 +827,7 @@ class RSQBW_Gun : Weapon abstract
 
 	void ShowExtra(PlayerInfo plr)
 	{
-		bool on = rExtra == X_SPIN || (rExtra == X_CHAMBER && chambered);
+		bool on = rExtra == X_SPIN || rExtra == X_LID || (rExtra == X_CHAMBER && chambered);
 		let psp = plr.FindPSprite(L_EXTRA);
 		if (on != (psp != null)) SetPart(plr, L_EXTRA, on, 3, self);
 	}
@@ -742,9 +846,11 @@ class RSQBW_Gun : Weapon abstract
 	{
 		double k = kickOld + (kick - kickOld) * ticfrac;
 		Vector3 g = (-k, 0, 0);
+		Vector3 ra = (0, 0, 0);		// this part's own rotation, about pv (gun frame)
+		Vector3 pv = (0, 0, 0);
 		if (layer == L_MAG)
 		{
-			double s = (held == H_RAIL) ? railSOld + (railS - railSOld) * ticfrac : 0;
+			double s = railSOld + (railS - railSOld) * ticfrac;
 			g += rMagRail * s;
 		}
 		else if (layer == L_BOLT)
@@ -753,7 +859,8 @@ class RSQBW_Gun : Weapon abstract
 			{
 				double o = openFOld + (openF - openFOld) * ticfrac;
 				g += rBoltAxis * (rBoltTravel * o);
-				r += (rHingeRot.x * o, rHingeRot.y * o, rHingeRot.z * o);
+				ra = rHingeRot * o;
+				pv = rHinge;
 			}
 			else
 			{
@@ -763,22 +870,16 @@ class RSQBW_Gun : Weapon abstract
 		}
 		else if (layer == L_EXTRA && rExtra == X_SPIN)
 		{
-			r.z += spinOld + (spin - spinOld) * ticfrac;
+			ra = (0, 0, spinOld + (spin - spinOld) * ticfrac);
+			pv = rSpinPivot;
 		}
-		return t + RSQBW_Util.ToHud(g), r;
-	}
-
-	override Vector3 ModifyBobPivotLayer3D(int layer, double ticfrac)
-	{
-		if (layer == L_BOLT && rAction == A_BREAK) return RSQBW_Util.ToHud(rHinge);
-		if (layer == L_EXTRA && rExtra == X_SPIN) return RSQBW_Util.ToHud(rSpinPivot);
-		return BobPivot3D;
-	}
-
-	// translation of the off-hand layer: the grab point sits at the off controller
-	clearscope Vector3 HeldTranslation()
-	{
-		return RSQBW_Util.ToHud(held == H_ROUND ? -rRoundGrab : -rMagGrab);
+		else if (layer == L_EXTRA && rExtra == X_LID)
+		{
+			ra = rLidRot * (lidFOld + (lidF - lidFOld) * ticfrac);
+			pv = rLidHinge;
+		}
+		// the pivot is folded into the translation (RSQBW_Util.PivotShift says why)
+		return t + RSQBW_Util.ToHud(g) + RSQBW_Util.PivotShift(RSQBW_Util.ToHud(pv + g), ra), r + ra;
 	}
 
 	// ------------------------------------------------------------------

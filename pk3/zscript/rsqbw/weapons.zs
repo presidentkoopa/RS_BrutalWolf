@@ -25,6 +25,7 @@ class RSQBW_WaltherP38 : RSQBW_Gun
 	{
 		RigAmmo('WaltherP38', '9mmMag', 'P38Ammo', 'RQP3', 8);
 		RigMag((0.015, 0.006, 0.05), (0.276, 0, 0.961), 0.06, (-0.016, 0.006, -0.06), (-0.002, 0.006, -0.093));
+		RigAction(A_CLOSED, (-0.03, 0, 0.09), (-1, 0, 0.03), 0.04); rLockBack = true;	// the slide (cut from the body 2026-12-04)
 		RigBullets("38FIRE", 1, 1, -1, 20, 'HITPUFF', 6, false, 'BW9MMCaseSpawn');
 		RigSounds("38R1", "38R2", "38R3", "38R3", "38R2");
 		rKick = 0.018;
@@ -54,6 +55,7 @@ class RSQBW_Revolver : RSQBW_Gun
 		RigAmmo('BWRevolver', 'RevolverReserve', 'RevolverAmmo', 'RQRV', 6);
 		RigPort((0.044, 0, 0.039), (0.067, 0, 0.13), 0, true);
 		RigAction(A_BREAK, (0.069, 0, 0.039), (0, 1, 0), 0.035);	// the cylinder swings out to the left
+		rBreakCase = 'PistolCaseSpawn';	// the empties fall out when it opens
 		RigBullets("REVF1", 2, 3, -1, 60, 'RevolverPUFF', 9, false, 'None');
 		RigSounds("REVR1", "REVR2", "REVR1", "REVR4", "REVR3");
 		rKick = 0.025;
@@ -82,7 +84,8 @@ class RSQBW_Thompson : RSQBW_Gun
 	override void SetupRig()
 	{
 		RigAmmo('BWThompson', 'ThompsonMag', 'TommyAmmo', 'RQTH', 30);
-		RigMag((0.139, 0, 0.12), (0, 0, 1), 0.09, (0.139, 0, -0.06), (0.139, 0, -0.094));
+		RigMag((0.139, 0, 0.124), (0, 0, 1), 0.09, (0.139, 0, -0.063), (0.139, 0, -0.093));
+		RigAction(A_OPEN, (0.0, -0.027, 0.115), (-1, 0, 0), 0.06);	// the bolt, its knob on the right (cut from the body 2026-12-04)
 		RigBullets("THOMF1", 3, 3, -1, 30, '1911PUFF', 3, true, '45acpCasingSpawn');
 		RigSounds("THOMR1", "THOMR2", "THOMR3", "THOMR3", "THOMR2");
 		rKick = 0.014;
@@ -137,8 +140,8 @@ class RSQBW_BAR : RSQBW_Gun
 	override void SetupRig()
 	{
 		RigAmmo('BWBAR', '3006Reserve', 'barAmmo', 'RQBA', 20);
-		RigMag((0.163, 0, 0.055), (0, 0, 1), 0.07, (0.163, 0, -0.05), (0.163, 0, -0.079));
-		RigAction(A_OPEN, (0.13, -0.045, 0.074), (-1, 0, 0), 0.08);
+		RigMag((0.163, 0, 0.061), (0, 0, 1), 0.07, (0.163, 0, -0.049), (0.163, 0, -0.079));
+		RigAction(A_OPEN, (0.13, -0.008, 0.074), (-1, 0, 0), 0.08);
 		RigBullets("BARF1", 5, 5, -1, 100, 'barpuff', 5, true, 'MauserCaseSpawn');
 		RigSounds("BARR1", "BARR2", "BARR3", "BARR4", "BARR2");
 		rKick = 0.02;
@@ -184,7 +187,8 @@ class RSQBW_M30 : RSQBW_Gun
 		RigPort((0.12, 0, 0.104), (0.122, 0, 0.104), 0, true);
 		RigAction(A_BREAK, (0.3, 0, 0.1), (0, 0, -1), 0.0);
 		rHinge = (0.11, 0, 0.088);
-		rHingeRot = (0, 35, 0);	// the barrels drop on the hinge
+		rHingeRot = (0, -35, 0);	// the barrels drop on the hinge (negative: what is ahead of the hinge goes down)
+		rBreakCase = 'ShotCaseSpawn';
 		RigBullets("M30F2", 10, 1, 9, 13, 'ShotgunPuff', 15, false, 'None'); rTracer = false;
 		RigSounds("M30R1", "M30R2", "M30R1", "M30R3", "M30R2");
 		rKick = 0.035;
@@ -214,6 +218,7 @@ class RSQBW_G43 : RSQBW_Gun
 	{
 		RigAmmo('BWG43', 'G43Reserve', 'G43Ammo', 'RQG4', 10);
 		RigMag((0.202, 0, 0.06), (0, 0, 1), 0.05, (0.202, 0, 0.0), (0.202, 0, -0.021));
+		RigAction(A_CLOSED, (0.10, 0, 0.096), (-1, 0, 0), 0.07); rLockBack = true;	// the bolt carrier (cut from the body 2026-12-04)
 		RigBullets("G43F1", 3, 3, -1, 80, 'G43Puff', 10, false, 'MauserCaseSpawn');
 		RigSounds("G43R1", "G43R2", "G43R3", "G43R4", "G43R2");
 		rKick = 0.022;
@@ -228,6 +233,7 @@ class RSQBW_Garand : RSQBW_Gun
 		RigAmmo('BWGarand', '3006Reserve', 'GarandAmmo', 'RQGA', 8);
 		RigMag((0.14, 0.008, 0.044), (0, 0, -1), 0.05, (0.14, 0.008, 0.09), (0.14, 0.008, 0.044));	// en-bloc clip, down from the top
 		rMagEjectEmpty = true;	// ping
+		RigAction(A_CLOSED, (0.15, -0.007, 0.095), (-1, 0, 0), 0.07); rLockBack = true; rSeatCloses = true;	// the bolt; a clip pushed home lets it fly forward, as on the real rifle
 		RigBullets("GARF1", 3, 3, -1, 100, 'G43Puff', 8, false, 'MauserCaseSpawn');
 		RigSounds("GARF2", "GARR2", "GARR3", "GARR3", "GARR2");
 		rKick = 0.024;
@@ -256,7 +262,10 @@ class RSQBW_MG42 : RSQBW_Gun
 	override void SetupRig()
 	{
 		RigAmmo('BWMG42', 'MG42Reserve', 'MG42Ammo', 'RQMG', 100);
-		RigMag((0.03, 0.09, 0.05), (0, 0, 1), 0.05, (0.03, 0.09, -0.05), (0.03, 0.09, -0.094));	// belt box
+		RigMag((0.028, 0.102, 0.05), (0, 0, 1), 0.05, (0.028, 0.102, -0.064), (0.028, 0.102, -0.094));	// belt box
+		RigAction(A_OPEN, (0.111, -0.088, 0.073), (-1, 0, 0), 0.08);	// the charging handle on the right (cut from the body 2026-12-04)
+		// the top cover: hinged at the front, latched at the back. Open it to change the belt box; it will not fire open.
+		rExtra = X_LID; rLidHinge = (0.222, 0, 0.10); rLidRot = (0, -55, 0); rLidGrab = (-0.06, 0, 0.125);
 		RigBullets("MG42F2", 6, 4, -1, 40, 'MG42Puff', 3, true, 'MG42CaseSpawn');
 		RigSounds("MG42R1", "MG42R2", "MG42R3", "MG42R3", "MG42R2");
 		rKick = 0.012;
@@ -285,7 +294,7 @@ class RSQBW_Panzerfaust : RSQBW_Gun
 	override void SetupRig()
 	{
 		RigAmmo('BWPANZERFAUST', 'FaustAmmo', 'None', 'RQPF', 1);
-		RigMag((0.161, 0.027, 0.06), (-1, 0, 0), 0.12, (0.7, 0.027, 0.06), (0.496, 0.027, -0.038));	// warhead, from the front
+		RigMag((0.159, 0, 0.061), (-1, 0, 0), 0.12, (0.581, 0, 0.061), (0.496, 0, -0.037));	// warhead, from the front
 		rMagConsume = true;
 		RigMissile("PANUP", 'PanzerFaustGrenade', 17, false);
 		RigSounds("PANUP", "PANUP", "PANUP", "PANUP", "PANUP");
@@ -299,7 +308,7 @@ class RSQBW_Panzerschreck : RSQBW_Gun
 	override void SetupRig()
 	{
 		RigAmmo('Panzerschreck', 'PanzerReserve', 'PanzerAmmo', 'RQPS', 1);
-		RigMag((0.03, 0, 0.145), (1, 0, 0), 0.25, (-0.55, 0, 0.145), (-0.305, 0, 0.104));	// rocket, in at the back
+		RigMag((0.031, 0.002, 0.112), (1, 0, 0), 0.25, (-0.54, 0.002, 0.112), (-0.305, 0.002, 0.071));	// rocket, in at the back
 		rMagConsume = true;
 		RigMissile("", 'PanRocket', 27, false);
 		RigSounds("PANUP", "PANUP", "PANUP", "PANUP", "PANUP");
@@ -361,7 +370,8 @@ class RSQBW_Sprites : Actor
 		RQMP ABCDEF 0; RQC1 ABCDEF 0; RQP3 ABCDEF 0; RQLU ABCDEF 0; RQRV ABCDEF 0; RQTH ABCDEF 0; RQPP ABCDEF 0;
 		RQSG ABCDEF 0; RQFG ABCDEF 0; RQBA ABCDEF 0; RQTR ABCDEF 0; RQA5 ABCDEF 0; RQM3 ABCDEF 0; RQAA ABCDEF 0;
 		RQG4 ABCDEF 0; RQGA ABCDEF 0; RQKA ABCDEF 0; RQMG ABCDEF 0; RQGT ABCDEF 0; RQPF ABCDEF 0; RQPS ABCDEF 0;
-		RQFL ABCDEF 0; RQTE ABCDEF 0; RQKN ABCDEF 0; RQAX ABCDEF 0; RQSD ABCDEF 0;
+		RQFL ABCDEF 0; RQTE ABCDEF 0; RQKN ABCDEF 0; RQAX ABCDEF 0; RQSD ABCDEF 0; RQFS ABCDEF 0;
+		RQWH ABC 0; RQWF ABCDEFGHIJKLMNOPQRSTUVWXY 0;	// the off hand: free, and its holds
 		Stop;
 	}
 }

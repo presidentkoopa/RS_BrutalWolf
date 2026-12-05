@@ -81,7 +81,7 @@ class RSQBW_Axe : RSQBW_Melee
 	{
 		RigAmmo('BWAxe2', 'None', 'None', 'RQAX', 0);
 		rFeed = F_DIRECT; rAuto = true; rTics = 14;
-		rHit = 'AxeAttack'; rBlade = (0.26, 0, 0.17); rSwing = 2.5; sSwing = "weapons/gswing";
+		rHit = 'AxeAttack'; rBlade = (0.30, 0, 0.11); rSwing = 2.5; sSwing = "weapons/gswing";
 		rKick = 0;
 	}
 	override bool CanShoot() { return true; }
@@ -98,4 +98,20 @@ class RSQBW_Spear : RSQBW_Melee
 		rKick = 0;
 	}
 	override bool CanShoot() { return true; }
+}
+
+// Bare hands: the gun hand as a fist (BD22 VR Weapons' hand mesh). Swing it to punch with Brutal Wolfenstein's own punch
+// (MeleeStrike2). Handed to every VR player by the handler; slot 1.
+class RSQBW_Fists : RSQBW_Melee
+{
+	Default { Weapon.SlotNumber 1; Weapon.SelectionOrder 3300; Tag "Fists"; +WEAPON.CHEATNOTWEAPON +INVENTORY.UNDROPPABLE +INVENTORY.UNTOSSABLE }
+	override void SetupRig()
+	{
+		RigAmmo('None', 'None', 'None', 'RQFS', 0);
+		rFeed = F_DIRECT; rAuto = true; rTics = 12;
+		rHit = 'MeleeStrike2'; rBlade = (0.02, 0.014, -0.043); rSwing = 2.5; sSwing = "fstatk";	// the knuckles; 2.5 m/s as BD22 VR
+		rKick = 0;
+	}
+	// swing to punch: the trigger throws no canned punch (BD22 VR's "No Trigger Punch")
+	override bool CanShoot() { return false; }
 }

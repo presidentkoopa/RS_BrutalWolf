@@ -1,1 +1,7 @@
 gun-frame origin (F L U m) 0 0 -0.06
+
+straighten.py: roll 0.00 yaw 2.00 pitch 0.00 deg, shift F 0.00 L 2.10 U 0.00 cm
+
+straighten.py: roll -90.00 yaw 0.00 pitch 0.00 deg, shift F 0.00 L 0.00 U 0.00 cm
+
+straighten.py: roll 0.00 yaw 0.00 pitch 0.00 deg, shift F 0.00 L -6.08 U 7.07 cm

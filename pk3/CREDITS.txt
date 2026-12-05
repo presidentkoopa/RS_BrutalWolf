@@ -31,4 +31,6 @@ Panzerschreck ... Tactical_Beard (Sketchfab) - CC-BY 4.0
 
 The CC-BY-SA meshes (G43, MG42) and their derivatives stay under CC-BY-SA 4.0.
 The Spear of Destiny mesh is non-commercial (CC BY-NC 4.0).
+VR hands (models/rs_hands): the baked hand frames of BD22 VR Weapons (RSQ_BD_VR_Reloaded, models/rsq/fbx), fitted there
+starting from Ermac's holds (Force Unleashed / Rusted Legacy, MIT).
 Code (zscript, MODELDEF, tools) by Radiant Silvergun.

@@ -1,0 +1,38 @@
+version "4.10"
+// TEST ONLY, never ships
+class BWProbe : EventHandler
+{
+	int every;
+	void Dump(PlayerPawn mo)
+	{
+		let p = mo.player;
+		let g = RSQBW_Gun(p.ReadyWeapon);
+		String ls = "";
+		for (let s = p.psprites; s; s = s.Next) ls = ls .. String.Format(" %d:%s", s.id, s.Caller ? s.Caller.GetClassName() : 'none');
+		Console.Printf("BWP t%d main %s off %s pend %s btn %x layers%s", level.maptime, p.ReadyWeapon ? p.ReadyWeapon.GetClassName() : 'none',
+			p.OffhandWeapon ? p.OffhandWeapon.GetClassName() : 'none', p.PendingWeapon == WP_NOCHANGE ? 'nochange' : p.PendingWeapon ? p.PendingWeapon.GetClassName() : 'null', p.cmd.buttons, ls);
+		Vector3 og = g ? g.gp.ToLocal(mo.OffhandPos) : (0,0,0);
+		if (g) Console.Printf("BWF t%d gun f %.2f %.2f %.2f l %.2f %.2f %.2f u %.2f %.2f %.2f | off f %.2f %.2f %.2f l %.2f %.2f %.2f u %.2f %.2f %.2f", level.maptime, g.gp.f.x, g.gp.f.y, g.gp.f.z, g.gp.l.x, g.gp.l.y, g.gp.l.z, g.gp.u.x, g.gp.u.y, g.gp.u.z, g.op.f.x, g.op.f.y, g.op.f.z, g.op.l.x, g.op.l.y, g.op.l.z, g.op.u.x, g.op.u.y, g.op.u.z);
+		if (g) Console.Printf("BWL t%d lid %d lidF %.2f spent %d open %d", level.maptime, g.lidOpen, g.lidF, g.spent, g.isOpen);
+		if (g) Console.Printf("BWG t%d held %d heldRounds %d magIn %d mag %d chamb %d cocked %d bolt %.3f res %d offG %.3f %.3f %.3f", level.maptime, g.held, g.heldRounds, g.magIn, g.magRounds, g.chambered, g.cocked, g.bolt,
+			g.Ammo1 ? g.Ammo1.Amount : -1, og.x, og.y, og.z);
+	}
+	override void NetworkProcess(ConsoleEvent e)
+	{
+		let mo = PlayerPawn(players[e.Player].mo);
+		if (!mo) return;
+		if (e.Name == "bwp") Dump(mo);
+		if (e.Name == "bwp_every") every = e.Args[0];
+	}
+	override void WorldThingSpawned(WorldEvent e)
+	{
+		if (!e.Thing) return;
+		Name n = e.Thing.GetClassName();
+		if (n == 'MeleeStrike2' || n == 'PistolCaseSpawn' || n == 'ShotCaseSpawn') Console.Printf("BWS t%d spawned %s", level.maptime, e.Thing.GetClassName());
+	}
+	override void WorldTick()
+	{
+		let mo = PlayerPawn(players[consoleplayer].mo);
+		if (mo && every > 0 && level.maptime % every == 0) Dump(mo);
+	}
+}

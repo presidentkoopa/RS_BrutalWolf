@@ -1,1 +1,7 @@
 gun-frame origin (F L U m) -0.06 0 -0.12
+
+straighten.py: roll 0.00 yaw -1.30 pitch 0.00 deg, shift F 0.00 L -10.10 U 0.00 cm
+
+straighten.py: mirrored left-right all parts
+
+straighten.py: part rocket moved F 0.00 L -8.93 U -3.12 cm

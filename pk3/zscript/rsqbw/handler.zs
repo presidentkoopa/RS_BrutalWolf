@@ -30,6 +30,9 @@ class RSQBW_Handler : EventHandler
 	// guns that arrive some other way (start items, give, scripts) are swapped in the inventory
 	override void WorldTick()
 	{
+		// the off hand, every tic (BD22 VR's Upkeep)
+		for (int p = 0; p < MAXPLAYERS; p++)
+			if (playeringame[p] && players[p].mo) RSQBW_Hands.Upkeep(players[p].mo);
 		if (level.maptime % 5) return;
 		for (int p = 0; p < MAXPLAYERS; p++)
 		{
