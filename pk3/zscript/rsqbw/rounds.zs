@@ -67,13 +67,20 @@ class RSQBW_Round : Actor
 	// something is within this tic's step: deliver the hitscan from 2 units short of it, for the rest of the range
 	void Arrive(double dist)
 	{
-		if (target && puffType)
+		let src = target;
+		if (src && puffType)
 		{
 			double back = max(0.0, dist - 2.0);
 			SetOrigin(pos + dir * back, false);
 			rangeLeft -= back;
 			RSQBW_Rounds.SetDelivering(true);
+			// 2026-12-12 code read: this LineAttack is made by the round, so from inside the shooter's own box (a gun
+			// pointed down, the drawn muzzle by the body) it hit him. BD22 VR's fix (3.0.4.2 / 2.0.6f, playerrounds.zs
+			// Arrive): he is not shootable for this one LineAttack.
+			bool shootable = src.bShootable;
+			src.bShootable = false;
 			LineAttack(shotAngle, max(rangeLeft, 4.0), shotPitch, dmg, dmgType, puffType, laf | LAF_ABSPOSITION | LAF_TARGETISSOURCE, null, pos.z, pos.x, pos.y);
+			src.bShootable = shootable;
 			RSQBW_Rounds.SetDelivering(false);
 		}
 		Destroy();

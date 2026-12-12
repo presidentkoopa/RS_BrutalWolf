@@ -645,7 +645,11 @@ class RSQBW_Gun : Weapon abstract
 	// the reserve is empty: say so (a dry click and a line), at most once a second
 	void NoAmmo(PlayerPawn pm)
 	{
-		if (level.maptime - noAmmoTic < 35 && noAmmoTic > 0) return;
+		// 2026-12-12 code read: the gun (and this stamp) goes on to the next map, where maptime starts again: the difference
+		// came out negative, always "under a second", and muted this until the new map's clock passed the old stamp.
+		// A stamp in the future is from the last map: long ago.
+		int dt = level.maptime - noAmmoTic;
+		if (noAmmoTic > 0 && dt >= 0 && dt < 35) return;
 		noAmmoTic = level.maptime;
 		pm.A_StartSound(sDry, CHAN_AUTO, CHANF_DEFAULT, 0.8);
 		String what = Ammo1 ? Ammo1.GetTag() : "ammo";
@@ -797,7 +801,8 @@ class RSQBW_Gun : Weapon abstract
 	void Snd(Sound snd)
 	{
 		if (!Owner || !snd) return;
-		if (snd == lastSnd && level.maptime - lastSndTic < 18) return;
+		int dt = level.maptime - lastSndTic;	// 2026-12-12 code read: a stamp from the last map (negative) is long ago, as NoAmmo
+		if (snd == lastSnd && dt >= 0 && dt < 18) return;
 		lastSnd = snd; lastSndTic = level.maptime;
 		Owner.A_StartSound(snd, CHAN_AUTO);
 	}
@@ -1077,6 +1082,8 @@ class RSQBW_Gun : Weapon abstract
 			if (rFireLoops) Owner.A_StopSound(CHAN_WEAPON);
 			if (sFireStop) Owner.A_StartSound(sFireStop, CHAN_AUTO);
 		}
+		// 2026-12-12 code read: a cycle due further off than rCycleAt was set on the last map (maptime starts again): drop it
+		if (cycleTic > 0 && cycleTic - level.maptime > rCycleAt) cycleTic = 0;
 		if (cycleTic > 0 && level.maptime >= cycleTic) { cycleTic = 0; if (sCycle && mine) Owner.A_StartSound(sCycle, CHAN_AUTO); }
 		if (sIdle)
 		{
@@ -1182,7 +1189,10 @@ class RSQBW_Gun : Weapon abstract
 			class<Actor> puff = RSQBW_Util.ClsActor(w.rPuff);
 			if (!puff) puff = "BulletPuff";
 			A_FireBullets(w.rSpreadXY, w.rSpreadZ, w.rBullets, w.rDamage, puff, FBF_NORANDOM);
-			if (w.rTracer)
+			// 2026-12-12 code read: with True Bullets on, Brutal Wolfenstein's DecorativeTracer (its own origin, 12 units off
+			// to the side, a random degree off the line) was a second streak beside the round: BD22 VR took its own out for
+			// the same reason (2.0.6i). Here we fire it ourselves, so it is skipped at the source (BW's other users untouched).
+			if (w.rTracer && !RSQBW_Rounds.On())
 			{
 				class<Actor> tr = RSQBW_Util.ClsActor('DecorativeTracer');
 				if (tr) A_FireProjectile(tr, frandom(-1, 1), false, 0, -12, 0, frandom(-1, 1));

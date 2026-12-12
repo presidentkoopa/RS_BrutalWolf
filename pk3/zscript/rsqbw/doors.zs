@@ -26,6 +26,15 @@ class RSQBW_Doors : EventHandler
 
 	override void WorldLoaded(WorldEvent e)
 	{
+		// 2026-12-12 code read: this also runs on a save load and on coming back to a hub map, and rebuilt the list
+		// from where each door stood THEN: a door left open became "shut" (could not be slid shut, could be dragged a
+		// further full slide through the wall). The list and its Lines are saved with the level, so keep them; only
+		// let go of any grab (nobody is holding a door at load). Rebuild only if nothing came back with the level.
+		if (e.IsSaveGame || e.IsReopen)
+		{
+			for (int n = 0; n < MAXPLAYERS; n++) { held[n] = null; wasDown[n] = false; }
+			if (doors.Size()) return;
+		}
 		doors.Clear();
 		for (int i = 0; i < level.Lines.Size(); i++)
 		{
