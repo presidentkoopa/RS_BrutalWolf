@@ -17,6 +17,11 @@ class RSQBW_Melee : RSQBW_Gun abstract
 		if (!pm || !pm.player || pm.player.ReadyWeapon != self || !rigReady) { Super.DoEffect(); return; }
 		Super.DoEffect();
 		Vector3 blade = gp.ToWorld(rBlade);
+		// 2026-12-12 code read: gp hangs off AttackPos, which only a rendered FRAME writes, against that frame's body; the
+		// swing is read against the body NOW, so running with the arm still read as a swing (false KnifeAttack / AxeAttack).
+		// Carried to the body now by RSQBW_HandSync (the series' template, as BD22 VR's RSVR_VRHand.HandPos does).
+		Vector3 raw = bOffhandWeapon ? pm.OffhandPos : pm.AttackPos;
+		blade += RSQBW_HandSync.Fix(pm, raw, bOffhandWeapon ? 1 : 0) - raw;
 		if (!swing) swing = new('RSQBW_Swing');
 		if (swing.Tick(pm, blade, rSwing, rJab)) Strike(pm, blade, swing.dir);
 	}

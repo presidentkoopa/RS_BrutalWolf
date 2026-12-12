@@ -101,7 +101,9 @@ class RSQ_Hands : Weapon
 		// the knuckles: 2 cm ahead of the controller, 4 cm below it (the fist frame's front)
 		Vector3 f = RSQBW_Pose.DirOf(pm.OffhandDir(pm, pm.angle, pm.pitch));
 		Vector3 u = RSQBW_Pose.DirOf(pm.OffhandDir(pm, pm.angle, pm.pitch + 90));
-		Vector3 k = pm.OffhandPos + RSQBW_Util.ToUnits(f * 0.02 - u * 0.043);
+		// 2026-12-12 code read: OffhandPos is the last rendered frame's, against that frame's body; the swing reads it against
+		// the body now, so running with the hand still threw jabs. RSQBW_HandSync carries it to the body now (BD22 VR's way).
+		Vector3 k = RSQBW_HandSync.Fix(pm, pm.OffhandPos, 1) + RSQBW_Util.ToUnits(f * 0.02 - u * 0.043);
 		if (!swing) swing = new('RSQBW_Swing');
 		if (!free || !PunchOn(p)) { swing.Reset(); handSpeed = 0; return; }
 		bool blow = swing.Tick(pm, k, 2.5, true);		// 2.5 m/s in the body frame: BD22 VR Weapons' PUNCH

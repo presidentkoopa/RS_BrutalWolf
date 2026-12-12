@@ -27,6 +27,16 @@ class RSQBW_Handler : EventHandler
 		}
 	}
 
+	// 2026-12-12 code read: the scan below turned all 100 names into classes for every player every 5 tics, all game.
+	// The classes do not change while the game runs: they are looked up once (null where Brutal Wolfenstein has no such class).
+	Array<class<Inventory> > cFrom, cTo;
+	void CacheClasses()
+	{
+		if (cFrom.Size() == kFrom.Size() && cTo.Size() == kTo.Size()) return;
+		cFrom.Clear(); cTo.Clear();
+		for (int i = 0; i < kFrom.Size(); i++) { cFrom.Push(RSQBW_Util.ClsInventory(kFrom[i])); cTo.Push(RSQBW_Util.ClsInventory(kTo[i])); }
+	}
+
 	// guns that arrive some other way (start items, give, scripts) are swapped in the inventory
 	override void WorldTick()
 	{
@@ -34,14 +44,15 @@ class RSQBW_Handler : EventHandler
 		for (int p = 0; p < MAXPLAYERS; p++)
 			if (playeringame[p] && players[p].mo) RSQ_Hands.Upkeep(players[p].mo);
 		if (level.maptime % 5) return;
+		CacheClasses();
 		for (int p = 0; p < MAXPLAYERS; p++)
 		{
 			if (!playeringame[p] || !players[p].mo) continue;
 			let pm = players[p].mo;
 			for (int i = 0; i < kFrom.Size(); i++)
 			{
-				class<Inventory> from = RSQBW_Util.ClsInventory(kFrom[i]);
-				class<Inventory> to = RSQBW_Util.ClsInventory(kTo[i]);
+				class<Inventory> from = cFrom[i];
+				class<Inventory> to = cTo[i];
 				if (!from || !to) continue;
 				let old = Weapon(pm.FindInventory(from, false));
 				if (!old || old.GetClass() != from) continue;
